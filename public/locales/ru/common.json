@@ -695,7 +695,9 @@
     "filters": {
       "all": "Все",
       "reading": "Чтение",
-      "qa": "Вопросы"
+      "qa": "Вопросы",
+      "clips": "Клипы",
+      "drawings": "Рисунки"
     },
     "types": {
       "reading": "Чтение",
@@ -703,7 +705,35 @@
       "qa": "Вопрос",
       "intro": "Вступление",
       "other": "Другое"
-    }
+    },
+    "speakers": {
+      "rav": "Рав",
+      "reader": "Чтец",
+      "student": "Ученик"
+    },
+    "clip": "Клип",
+    "clip-now": "Этот участок — клип",
+    "more-here_one": "ещё {{count}} здесь",
+    "more-here_few": "ещё {{count}} здесь",
+    "more-here_many": "ещё {{count}} здесь",
+    "more-here_other": "ещё {{count}} здесь",
+    "open-clip": "Открыть клип",
+    "drawing": "Рисунок {{n}}",
+    "drawing-now": "Доска сейчас",
+    "stage": "стадия {{n}} из {{total}}",
+    "stages_one": "{{count}} стадия",
+    "stages_few": "{{count}} стадии",
+    "stages_many": "{{count}} стадий",
+    "stages_other": "{{count}} стадии",
+    "open": "Открыть",
+    "open-drawing": "Открыть рисунок",
+    "show-drawing": "Показать",
+    "hide-drawing": "Скрыть",
+    "play-from": "Слушать с {{time}}",
+    "close": "Закрыть",
+    "prev-stage": "Предыдущая стадия",
+    "next-stage": "Следующая стадия",
+    "highlight": "Избранный отрывок"
   },
   "materials": {
     "summary": {

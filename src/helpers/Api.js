@@ -16,7 +16,7 @@ const PERSONAL_API_BACKEND      = process.env.REACT_APP_PERSONAL_API_BACKEND;
 const FILE_TRIMMER_API          = process.env.REACT_APP_FILE_TRIMMER_API;
 const MDB_REST_API_URL          = process.env.REACT_APP_MDB_REST_API_URL || `${API_BACKEND}mdb-api/`;
 
-const AI_TRNS_BACKEND           = process.env.REACT_APP_AI_TRNS_BACKEND;
+const ARCHIVE_STT_URL           = process.env.REACT_APP_ARCHIVE_STT_URL;
 
 const backendUrl                      = path => `${API_BACKEND}${path}`;
 const imaginaryUrl                    = path => `${IMAGINARY_URL}${path}`;
@@ -271,8 +271,18 @@ class Api {
 
   static getAsset = path => Requests.getAsset(path);
 
-  static getLessonMarkup = uid => axios(
-    AI_TRNS_BACKEND ? `${AI_TRNS_BACKEND}markup/${uid}` : Promise.reject(new Error('AI_TRNS_BACKEND is not defined'))
+  // archive-stt: the lesson's markup (paragraphs, speakers, chapters) on its original's time line
+  static getLessonMarkup = uid => (
+    ARCHIVE_STT_URL
+      ? axios(`${ARCHIVE_STT_URL}cus/${uid}/markup`)
+      : Promise.reject(new Error('REACT_APP_ARCHIVE_STT_URL is not defined'))
+  );
+
+  // archive-stt: the lesson's annotations (clips, drawings, ...); public: only accepted ones
+  static getLessonAnnotations = uid => (
+    ARCHIVE_STT_URL
+      ? axios(`${ARCHIVE_STT_URL}cus/${uid}/annotations`)
+      : Promise.reject(new Error('REACT_APP_ARCHIVE_STT_URL is not defined'))
   );
 
   static getUnzipUIDs = ({ path, ids }) => {

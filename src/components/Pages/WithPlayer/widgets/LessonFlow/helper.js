@@ -1,4 +1,4 @@
-// Lesson markup (chapters / paragraph timings) produced by the ai-trns service.
+// Lesson markup (chapters / paragraph timings) served by archive-stt: GET /cus/{uid}/markup.
 
 export const CHAPTER_TYPES = ['reading', 'commentary', 'qa', 'other'];
 

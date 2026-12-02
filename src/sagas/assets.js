@@ -102,6 +102,19 @@ function* fetchMarkup(action) {
   }
 }
 
+function* fetchAnnotations(action) {
+  const uid = action.payload;
+
+  try {
+    const { data } = yield call(Api.getLessonAnnotations, uid);
+    if (!Array.isArray(data)) throw new Error('invalid annotations');
+    yield put(actions.fetchAnnotationsSuccess({ uid, data }));
+  } catch (e) {
+    // 404 / network error = no annotations; the page stays unchanged
+    yield put(actions.fetchAnnotationsFailure({ uid, err: e?.message || 'error' }));
+  }
+}
+
 function* mergeKiteiMakor(action) {
   const { id, language } = action.payload;
 
@@ -145,6 +158,10 @@ function* watchFetchMarkup() {
   yield takeEvery(types['assets/fetchMarkup'], fetchMarkup);
 }
 
+function* watchFetchAnnotations() {
+  yield takeEvery(types['assets/fetchAnnotations'], fetchAnnotations);
+}
+
 function* watchMergeKiteiMakor() {
   yield takeLatest(types['assets/mergeKiteiMakor'], mergeKiteiMakor);
 }
@@ -158,5 +175,6 @@ export const sagas = [
   watchFetchAbout,
   watchFetchTimeCode,
   watchFetchMarkup,
+  watchFetchAnnotations,
   watchMergeKiteiMakor
 ];

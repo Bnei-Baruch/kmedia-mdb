@@ -4,19 +4,27 @@ import { useTranslation } from 'react-i18next';
 import { CHAPTER_FILTERS, chapterColor, chapterLabel, formatChapterTime } from './helper';
 import { seekToChapter, seekToTime } from './actions';
 import { noop } from '../../../../../helpers/utils';
+import { startingIn } from './annotations';
+import { ClipCard, ClipIcon, DrawingCard, DrawingIcon } from './AnnotationCards';
 
 // programmatic (auto) scroll is ignored by the "user scrolled" detection for this long
 const AUTO_SCROLL_GRACE_MS = 800;
 
-const FilterChips = ({ chapters, filter, setFilter }) => {
+// filters over the annotations: a flat list of the clips / drawings instead of the chapters
+const ANNOTATION_FILTERS = ['clips', 'drawings'];
+
+const FilterChips = ({ chapters, annotations, filter, setFilter }) => {
   const { t } = useTranslation();
 
-  const present = useMemo(() => new Set(chapters.map(c => c.type)), [chapters]);
-  const keys    = Object.keys(CHAPTER_FILTERS)
+  const present  = useMemo(() => new Set(chapters.map(c => c.type)), [chapters]);
+  let keys       = Object.keys(CHAPTER_FILTERS)
     .filter(k => k === 'all' || CHAPTER_FILTERS[k].some(type => present.has(type)));
+  // only "all" left -> nothing to filter by chapter type
+  if (keys.length < 3) keys = ['all'];
+  const extra    = ANNOTATION_FILTERS.filter(k => annotations?.[k]?.length > 0);
+  keys           = [...keys, ...extra];
 
-  // only "all" left -> nothing to filter
-  if (keys.length < 3) return null;
+  if (keys.length < 2 || (keys.length === 2 && chapters.length === 0)) return null;
 
   return (
     <div className="flex flex-wrap gap-1 px-2 pt-2 pb-1">
@@ -38,7 +46,8 @@ const FilterChips = ({ chapters, filter, setFilter }) => {
   );
 };
 
-const STUDENT = 'תלמיד';
+// archive-stt speaker codes: rav | reader | student
+const STUDENT = 'student';
 
 // the chapter's paragraphs with text, in order
 export const chapterParagraphs = (chapter, paragraphs) => {
@@ -97,41 +106,88 @@ const LinkActions = ({ link, i, time }) => {
   );
 };
 
-const Paragraph = ({ p, active, showSpeaker, link }) => (
-  <div className={`group flex items-start hover:bg-gray-100 ${active ? 'bg-yellow-50' : ''}`}>
-    <button
-      type="button"
-      data-pi={p.i}
-      onClick={() => seekToTime(p.start)}
-      className="block min-w-0 flex-1 px-3 py-1.5 text-start text-sm leading-relaxed"
-    >
-      {showSpeaker && p.speaker && <span className="me-2 text-xs font-medium text-gray-500">{p.speaker}:</span>}
-      <span dir="auto">{p.text}</span>
-    </button>
-    <span className={active ? '' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}>
-      <LinkActions link={link} i={p.i} time={p.start} />
-    </span>
-  </div>
-);
+const Paragraph = ({ p, active, showSpeaker, link }) => {
+  const { t }   = useTranslation();
+  const speaker = showSpeaker && p.speaker ? t(`lesson-flow.speakers.${p.speaker}`, { defaultValue: '' }) : '';
+  return (
+    <div className={`group flex items-start hover:bg-gray-100 ${active ? 'bg-yellow-50' : ''}`}>
+      <button
+        type="button"
+        data-pi={p.i}
+        onClick={() => seekToTime(p.start)}
+        className="block min-w-0 flex-1 px-3 py-1.5 text-start text-sm leading-relaxed"
+      >
+        {speaker && <span className="me-2 text-xs font-medium text-gray-500">{speaker}:</span>}
+        <span dir="auto">{p.text}</span>
+      </button>
+      <span className={active ? '' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}>
+        <LinkActions link={link} i={p.i} time={p.start} />
+      </span>
+    </div>
+  );
+};
 
 // The chapter's text: who speaks and what; for a question, the question / answer chain.
 // The playing paragraph is highlighted, a click plays from it.
-const ChapterText = ({ chapter, paragraphs, activePi, link }) => {
+// a clip / drawing card in the lesson flow
+const AnnotationCard = ({ a, annotations }) => (
+  a.kind === 'clip'
+    ? <ClipCard clip={a} annotations={annotations} />
+    : <DrawingCard drawing={a} annotations={annotations} />
+);
+
+// the clips and drawings starting in [start, end), by time, each with its kind
+export const annotationsIn = (annotations, start, end) => {
+  if (!annotations) return [];
+  return [
+    ...startingIn(annotations.clips, start, end).map(a => ({ ...a, kind: 'clip' })),
+    ...startingIn(annotations.drawings, start, end).map(a => ({ ...a, kind: 'drawing' }))
+  ].sort((a, b) => a.start - b.start);
+};
+
+// paragraphs with the cards between them: a card after the paragraph playing at its start
+const withCards = (items, cards) => {
+  const res  = [];
+  let k      = 0;
+  items.forEach((p, i) => {
+    const next = items[i + 1];
+    res.push({ p });
+    while (k < cards.length && (!next || cards[k].start < next.start)) res.push({ a: cards[k++] });
+  });
+  while (k < cards.length) res.push({ a: cards[k++] });
+  return res;
+};
+
+const ChapterText = ({ chapter, paragraphs, activePi, link, cards, annotations }) => {
   const { t } = useTranslation();
   const items = chapterParagraphs(chapter, paragraphs);
-  if (items.length === 0) return <div className="px-4 pb-3 text-xs text-gray-500">{t('lesson-flow.no-text')}</div>;
+  if (items.length === 0) {
+    return (
+      <div className="mb-2">
+        {cards.map(a => <AnnotationCard key={`${a.kind}${a.id}`} a={a} annotations={annotations} />)}
+        {cards.length === 0 && <div className="px-4 pb-3 text-xs text-gray-500">{t('lesson-flow.no-text')}</div>}
+      </div>
+    );
+  }
 
   const border = { borderColor: chapterColor(chapter.type) };
   if (chapter.type !== 'qa') {
     return (
       <div className="border-s-2 ms-5 me-2 mb-2" style={border}>
-        {items.map(p => <Paragraph key={p.i} p={p} active={p.i === activePi} showSpeaker link={link} />)}
+        {
+          withCards(items, cards).map(({ p, a }) => (
+            p
+              ? <Paragraph key={p.i} p={p} active={p.i === activePi} showSpeaker link={link} />
+              : <AnnotationCard key={`${a.kind}${a.id}`} a={a} annotations={annotations} />
+          ))
+        }
       </div>
     );
   }
 
   return (
     <div className="ms-5 me-2 mb-2 flex flex-col gap-1">
+      {cards.map(a => <AnnotationCard key={`${a.kind}${a.id}`} a={a} annotations={annotations} />)}
       {
         qaTurns(items).map(turn => (
           <div
@@ -148,10 +204,19 @@ const ChapterText = ({ chapter, paragraphs, activePi, link }) => {
   );
 };
 
-const ChapterRow = memo(({ chapter, idx, active, label, expanded, onToggle, paragraphs, activePi, link }) => {
+const Badge = ({ icon, count, className, title }) => (
+  <span title={title} className={`mt-0.5 flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-xs ${className}`}>
+    {icon}{count}
+  </span>
+);
+
+const ChapterRow = memo(({ chapter, idx, active, label, expanded, onToggle, paragraphs, activePi, link, cards, annotations }) => {
   const { t } = useTranslation();
   const items     = useMemo(() => chapterParagraphs(chapter, paragraphs), [chapter, paragraphs]);
   const hasText   = items.length > 0;
+  const clips     = cards.filter(a => a.kind === 'clip').length;
+  const drawings  = cards.length - clips;
+  const canExpand = hasText || cards.length > 0;
   const questions = chapter.type === 'qa' ? questionCount(items) : 0;
 
   return (
@@ -184,10 +249,12 @@ const ChapterRow = memo(({ chapter, idx, active, label, expanded, onToggle, para
               )
             }
           </span>
+          {clips > 0 && <Badge icon={<ClipIcon size={12} />} count={clips} className="bg-purple-50 text-purple-800" title={t('lesson-flow.filters.clips')} />}
+          {drawings > 0 && <Badge icon={<DrawingIcon size={12} />} count={drawings} className="bg-cyan-50 text-cyan-800" title={t('lesson-flow.filters.drawings')} />}
         </button>
         {hasText && <LinkActions link={link} i={items[0].i} time={chapter.start} />}
         {
-          hasText && (
+          canExpand && (
             <button
               type="button"
               data-no-follow="1"
@@ -201,7 +268,12 @@ const ChapterRow = memo(({ chapter, idx, active, label, expanded, onToggle, para
           )
         }
       </div>
-      {expanded && <ChapterText chapter={chapter} paragraphs={paragraphs} activePi={activePi} link={link} />}
+      {
+        expanded && (
+          <ChapterText chapter={chapter} paragraphs={paragraphs} activePi={activePi} link={link} cards={cards}
+            annotations={annotations} />
+        )
+      }
     </li>
   );
 });
@@ -226,7 +298,9 @@ const findParagraph = (chapter, paragraphs, time) => {
   return res;
 };
 
-const ChapterList = ({ chapters, currentIdx, time = 0, paragraphs = EMPTY, link = null, className = '' }) => {
+const NO_CARDS = [];
+
+const ChapterList = ({ chapters, currentIdx, time = 0, paragraphs = EMPTY, link = null, annotations = null, className = '' }) => {
   const { t } = useTranslation();
 
   const [filter, setFilter] = useState('all');
@@ -241,6 +315,19 @@ const ChapterList = ({ chapters, currentIdx, time = 0, paragraphs = EMPTY, link 
   const autoScrollTill = useRef(0);
 
   const visible = CHAPTER_FILTERS[filter] || CHAPTER_FILTERS.all;
+
+  // each chapter's clips and drawings (starting in it)
+  const cardsOf = useMemo(() => chapters.map((c, i) => (
+    annotations ? annotationsIn(annotations, i === 0 ? 0 : c.start, chapters[i + 1]?.start ?? Infinity) : NO_CARDS
+  )), [chapters, annotations]);
+
+  // flat list of the clips / drawings: filtered by kind, or the lesson has no chapters
+  const flat = ANNOTATION_FILTERS.includes(filter) || chapters.length === 0;
+  const flatCards = useMemo(() => {
+    if (!flat) return NO_CARDS;
+    const all = annotationsIn(annotations, 0, Infinity);
+    return ANNOTATION_FILTERS.includes(filter) ? all.filter(a => `${a.kind}s` === filter) : all;
+  }, [flat, filter, annotations]);
 
   const scrollToCurrent = (behavior = 'smooth') => {
     const box = scrollRef.current;
@@ -276,11 +363,18 @@ const ChapterList = ({ chapters, currentIdx, time = 0, paragraphs = EMPTY, link 
 
   return (
     <div className={`relative flex min-h-0 flex-col ${className}`}>
-      <FilterChips chapters={chapters} filter={filter} setFilter={setFilter} />
+      <FilterChips chapters={chapters} annotations={annotations} filter={filter} setFilter={setFilter} />
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
+        {
+          flat && (
+            <div className="py-1">
+              {flatCards.map(a => <AnnotationCard key={`${a.kind}${a.id}`} a={a} annotations={annotations} />)}
+            </div>
+          )
+        }
         <ul className="m-0 list-none p-0" onClick={handleSelect}>
           {
-            chapters.map((c, idx) => visible.includes(c.type) && (
+            !flat && chapters.map((c, idx) => visible.includes(c.type) && (
               <ChapterRow
                 key={idx}
                 idx={idx}
@@ -292,6 +386,8 @@ const ChapterList = ({ chapters, currentIdx, time = 0, paragraphs = EMPTY, link 
                 paragraphs={paragraphs}
                 activePi={idx === currentIdx ? activePi : null}
                 link={link}
+                cards={cardsOf[idx]}
+                annotations={annotations}
               />
             ))
           }

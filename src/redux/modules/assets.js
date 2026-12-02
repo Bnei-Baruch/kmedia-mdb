@@ -193,6 +193,20 @@ const assetsSlice = createSlice({
       state.markupById ||= {};
       state.markupById[uid] = { wip: false, data: null, err };
     },
+    fetchAnnotations       : (state, { payload: uid }) => {
+      state.annotationsById ||= {};
+      state.annotationsById[uid] = { wip: true, data: null, err: null };
+    },
+    fetchAnnotationsSuccess: (state, { payload }) => {
+      const { uid, data }        = payload;
+      state.annotationsById ||= {};
+      state.annotationsById[uid] = { wip: false, data, err: null };
+    },
+    fetchAnnotationsFailure: (state, { payload }) => {
+      const { uid, err }         = payload;
+      state.annotationsById ||= {};
+      state.annotationsById[uid] = { wip: false, data: null, err };
+    },
     mergeKiteiMakor       : (state, { payload }) => {
       const { id, language }                     = payload;
       state.mergedStatus[buildKey(id, language)] = 'wip';
@@ -220,6 +234,7 @@ const assetsSlice = createSlice({
     getAbout          : state => state.about,
     getTimeCode       : state => state.timeCode,
     getMarkupById     : state => state.markupById || {},
+    getAnnotationsById: state => state.annotationsById || {},
     getMergeStatus    : state => (id, lang) => state.mergedStatus[buildKey(id, lang)]
   }
 });

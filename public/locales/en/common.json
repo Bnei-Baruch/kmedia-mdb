@@ -680,7 +680,9 @@
     "filters": {
       "all": "All",
       "reading": "Reading",
-      "qa": "Questions"
+      "qa": "Questions",
+      "clips": "Clips",
+      "drawings": "Drawings"
     },
     "types": {
       "reading": "Reading",
@@ -688,7 +690,31 @@
       "qa": "Question",
       "intro": "Introduction",
       "other": "Other"
-    }
+    },
+    "speakers": {
+      "rav": "Rav",
+      "reader": "Reader",
+      "student": "Student"
+    },
+    "clip": "Clip",
+    "clip-now": "This part is a clip",
+    "more-here_one": "+{{count}} more here",
+    "more-here_other": "+{{count}} more here",
+    "open-clip": "Open clip",
+    "drawing": "Drawing {{n}}",
+    "drawing-now": "Board now",
+    "stage": "stage {{n}} of {{total}}",
+    "stages_one": "{{count}} stage",
+    "stages_other": "{{count}} stages",
+    "open": "Open",
+    "open-drawing": "Open the drawing",
+    "show-drawing": "Show",
+    "hide-drawing": "Hide",
+    "play-from": "Play from {{time}}",
+    "close": "Close",
+    "prev-stage": "Previous stage",
+    "next-stage": "Next stage",
+    "highlight": "Selected highlight"
   },
   "materials": {
     "summary": {

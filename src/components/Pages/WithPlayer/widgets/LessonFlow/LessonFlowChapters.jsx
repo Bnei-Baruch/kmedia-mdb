@@ -15,6 +15,7 @@ const LessonFlowChapters = ({ markup, className }) => {
       time={time}
       paragraphs={paragraphs}
       link={link}
+      annotations={markup.annotations}
       className={className}
     />
   );

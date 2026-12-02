@@ -3,6 +3,7 @@ import { ProgressBar } from './ProgressBar';
 import { stopBubbling } from '../../../helpers/utils';
 import { SlicesBar } from './SlicesBar';
 import ChaptersBar from '../../Pages/WithPlayer/widgets/LessonFlow/ChaptersBar';
+import AnnotationsBar from '../../Pages/WithPlayer/widgets/LessonFlow/AnnotationsBar';
 import { useSelector, shallowEqual } from 'react-redux';
 import { getDuration, seek } from '../../../pkg/jwpAdapter/adapter';
 import { playerGetPlayerWidthSelector } from '../../../redux/selectors';
@@ -53,6 +54,7 @@ const Child = () => {
         <div className="slider__wrapper" ref={widthRef}>
           <SlicesBar/>
           <ChaptersBar/>
+          <AnnotationsBar/>
           <ProgressBar left={left} right={right}/>
         </div>
       </div>

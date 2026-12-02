@@ -9,11 +9,13 @@ import {
 } from '../../../../../redux/selectors';
 import { UNIT_LESSONS_TYPE } from '../../../../../helpers/consts';
 import { getChapters } from './helper';
+import useLessonAnnotations from './useLessonAnnotations';
 
 /**
- * Markup (chapters / paragraph timings) of the current content unit.
- * Fetched once per lesson unit; returns null while loading or when the lesson
- * has no markup (404 / error) — callers then render the page unchanged.
+ * Markup (chapters / paragraph timings) of the current content unit, with its annotations (clips, drawings) in
+ * `annotations` (null if none). Fetched once per lesson unit; returns null while loading or when the lesson has
+ * neither (404 / error) — callers then render the page unchanged. A lesson with annotations and no markup gets one
+ * without chapters (`chapters: []`, `annotationsOnly: true`).
  */
 const useLessonMarkup = () => {
   const { cuId } = useSelector(playlistGetInfoSelector);
@@ -28,12 +30,15 @@ const useLessonMarkup = () => {
     if (cuId && isLesson && !entry) dispatch(actions.fetchMarkup(cuId));
   }, [cuId, isLesson, entry, dispatch]);
 
+  const annotations = useLessonAnnotations();
+
   const data = isLesson ? entry?.data : null;
   return useMemo(() => {
     const chapters = getChapters(data);
-    if (!data || chapters.length === 0) return null;
-    return { ...data, chapters };
-  }, [data]);
+    if (data && chapters.length > 0) return { ...data, chapters, annotations };
+    if (annotations) return { uid: cuId, chapters: [], paragraphs: [], annotations, annotationsOnly: true };
+    return null;
+  }, [data, annotations, cuId]);
 };
 
 export default useLessonMarkup;
