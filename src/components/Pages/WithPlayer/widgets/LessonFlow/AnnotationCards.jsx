@@ -7,6 +7,7 @@ import { canonicalLink } from '../../../../../helpers/links';
 import { formatChapterTime } from './helper';
 import { seekToTime } from './actions';
 import { CLIP_COLOR, DRAWING_COLOR, clipColor } from './annotations';
+import AiBadge from './AiBadge';
 
 export const ClipIcon = ({ size = 14, color = CLIP_COLOR }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"
@@ -164,6 +165,7 @@ export const DrawingViewer = ({ drawing, annotations, onClose, initial = drawing
           </div>
           <div className="text-sm text-gray-300" dir="ltr">{span(stage)}</div>
         </div>
+        <AiBadge dark />
         <button type="button" onClick={play}
           className="flex items-center gap-2 rounded-md bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-800">
           <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><polygon points="7,4 20,12 7,20" fill="#fff" /></svg>

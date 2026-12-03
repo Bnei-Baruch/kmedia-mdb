@@ -21,7 +21,7 @@ import {
 import NotFound from '../../../shared/NotFound';
 import { TEXT_PAGE_ADDITIONS_MODS } from '../../../../helpers/consts';
 
-const TextContentWeb = ({ playerPage }) => {
+const TextContentWeb = ({ playerPage, noContent = null }) => {
   const [parentTop, setParentTop] = useState(0);
 
   const { fontType, zoomSize } = useSelector(textPageGetSettings);
@@ -46,8 +46,9 @@ const TextContentWeb = ({ playerPage }) => {
     };
   }, [dispatch]);
 
+  // noContent: what the player page shows instead (the text archive-stt heard), with "not found" as its fallback
   if (!file)
-    return <NotFound textKey={playerPage && 'materials.transcription.no-content'}/>;
+    return noContent || <NotFound textKey={playerPage && 'materials.transcription.no-content'}/>;
   const handleDataRef = r => {
     if (!r) return;
 

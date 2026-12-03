@@ -7,13 +7,14 @@ import PDF from '../../../shared/PDF/PDF';
 import { startsFrom } from '../../../shared/PDF/helper';
 import NotFound from '../../../shared/NotFound';
 
-const TextContentMobile = ({ playerPage }) => {
+const TextContentMobile = ({ playerPage, noContent = null }) => {
   const { fontType, zoomSize } = useSelector(textPageGetSettings);
   const file                   = useSelector(textPageGetFileSelector);
   const subject                = useSelector(textPageGetSubjectSelector);
 
+  // noContent: what the player page shows instead (the text archive-stt heard), with "not found" as its fallback
   if (!file)
-    return <NotFound textKey={playerPage && 'materials.transcription.no-content'} />;
+    return noContent || <NotFound textKey={playerPage && 'materials.transcription.no-content'}/>;
 
   const { isPdf } = file;
   if (isPdf === undefined)

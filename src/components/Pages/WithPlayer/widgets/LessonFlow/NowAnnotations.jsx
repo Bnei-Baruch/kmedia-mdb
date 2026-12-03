@@ -9,6 +9,7 @@ import { MT_AUDIO } from '../../../../../helpers/consts';
 import { playerGetFileSelector } from '../../../../../redux/selectors';
 import { activeAt, clipColor, stageAt } from './annotations';
 import { ClipIcon, DrawingIcon, DrawingViewer, StageBar } from './AnnotationCards';
+import AiBadge from './AiBadge';
 
 // "this part is a clip": the clip(s) playing now, the first one's title and link
 const ClipNow = ({ clips, annotations }) => {
@@ -104,7 +105,7 @@ const DrawingNow = ({ drawing, time, annotations, expandedByDefault }) => {
 };
 
 // the clips and the drawing at `time`, under the player
-const NowAnnotations = ({ annotations, time }) => {
+const NowAnnotations = ({ annotations, time, aiBadge = false }) => {
   const { isMobile } = useContext(DeviceInfoContext);
   const file         = useSelector(playerGetFileSelector);
 
@@ -115,7 +116,8 @@ const NowAnnotations = ({ annotations, time }) => {
   if (clips.length === 0 && !drawing) return null;
 
   return (
-    <div className="my-2 flex flex-wrap gap-2">
+    <div className="my-2 flex flex-wrap items-center gap-2">
+      {aiBadge && <AiBadge compact />}
       {clips.length > 0 && <ClipNow clips={clips} annotations={annotations} />}
       {
         drawing && (

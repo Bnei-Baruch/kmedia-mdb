@@ -9,6 +9,8 @@ import { actions } from '../../../../../../redux/modules/textPage';
 import { useInitTextUrl } from '../../../../WithText/hooks/useInitTextUrl';
 import TextLayoutMobile from '../../../../WithText/TextLayoutMobile';
 import { transcriptionFileFilter } from './helper';
+import AiTranscript, { useAiTranscript } from './AiTranscript';
+import NotFound from '../../../../../shared/NotFound';
 
 const TranscriptionTab = ({ id }) => {
   const { isMobile } = useContext(DeviceInfoContext);
@@ -17,6 +19,10 @@ const TranscriptionTab = ({ id }) => {
   useInitTextUrl(linkMemo);
 
   const dispatch = useDispatch();
+  useAiTranscript(); // the AI transcript's language among the transcript's ones
+
+  // no transcript: the text archive-stt heard (marked as AI), else "no transcript"
+  const noContent = <AiTranscript fallback={<NotFound textKey="materials.transcription.no-content"/>}/>;
 
   useEffect(() => {
     dispatch(actions.setFileFilter(transcriptionFileFilter));
@@ -28,9 +34,9 @@ const TranscriptionTab = ({ id }) => {
     <div className="player_page_tab">
       {
         isMobile ? (
-          <TextLayoutMobile id={id} toolbar={<TranscriptionTabToolbarMobile />} playerPage={true} />
+          <TextLayoutMobile id={id} toolbar={<TranscriptionTabToolbarMobile />} playerPage={true} noContent={noContent} />
         ) : (
-          <TextLayoutWeb id={id} toolbar={<TranscriptionTabToolbarWeb />} playerPage={true} />
+          <TextLayoutWeb id={id} toolbar={<TranscriptionTabToolbarWeb />} playerPage={true} noContent={noContent} />
         )
       }
     </div>

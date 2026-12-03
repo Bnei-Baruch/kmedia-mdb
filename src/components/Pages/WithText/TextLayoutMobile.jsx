@@ -25,6 +25,7 @@ const TextLayoutMobile = props => {
     prevNext = null,
     breadcrumb = null,
     playerPage = false,
+    noContent = null,
     id,
   } = props;
 
@@ -58,7 +59,7 @@ const TextLayoutMobile = props => {
         <StickyBreadcrumbMobile breadcrumb={breadcrumb} />
         <TagsByUnit id={subject.id}></TagsByUnit>
         <AudioPlayer />
-        <TextContentMobile playerPage={playerPage} />
+        <TextContentMobile playerPage={playerPage} noContent={noContent} />
         {prevNext}
       </div>
       <StickyToolbarMobile toolbar={toolbar} playerPage={playerPage} slot="bottom" />

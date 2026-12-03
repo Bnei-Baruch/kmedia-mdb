@@ -276,3 +276,4 @@ export const textPageGetAdditionsModeSelector = createSelector([getTextPage], t 
 export const textPageGetScanFileSelector      = createSelector([getTextPage], t => textPageSel.getScanFile(t));
 export const textPageGetIsSearchSelector      = createSelector([getTextPage], t => textPageSel.getIsSearch(t));
 export const textPageGetFileFilterSelector    = createSelector([getTextPage], t => textPageSel.getFileFilter(t));
+export const textPageGetAiLanguageSelector    = createSelector([getTextPage], t => textPageSel.getAiLanguage(t));

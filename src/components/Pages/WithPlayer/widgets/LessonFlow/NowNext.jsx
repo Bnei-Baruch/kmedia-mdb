@@ -6,6 +6,7 @@ import { seekToChapter } from './actions';
 import useChapterTexts from './useChapterTexts';
 import { paragraphAt, useTranscriptLanguageForLinks, useTranscriptLink } from './transcriptLink';
 import NowAnnotations from './NowAnnotations';
+import AiBadge from './AiBadge';
 
 // "Now: <chapter>" + "Next: <chapter> m:ss ›" line under the player; the clip and the drawing playing now under it
 const NowNext = ({ markup }) => {
@@ -20,12 +21,13 @@ const NowNext = ({ markup }) => {
   const current = idx >= 0 ? chapters[idx] : null;
   const next    = chapters[idx + 1];
 
+  if (chapters.length === 0) return <NowAnnotations annotations={markup.annotations} time={time} aiBadge />;
   const now = <NowAnnotations annotations={markup.annotations} time={time} />;
-  if (chapters.length === 0) return now;
 
   return (
     <>
       <div className="my-2 flex flex-wrap items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm">
+        <AiBadge compact />
         {
           current && (
             <>

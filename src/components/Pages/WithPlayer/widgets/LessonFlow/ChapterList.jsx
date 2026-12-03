@@ -6,6 +6,7 @@ import { seekToChapter, seekToTime } from './actions';
 import { noop } from '../../../../../helpers/utils';
 import { startingIn } from './annotations';
 import { ClipCard, ClipIcon, DrawingCard, DrawingIcon } from './AnnotationCards';
+import AiBadge from './AiBadge';
 
 // programmatic (auto) scroll is ignored by the "user scrolled" detection for this long
 const AUTO_SCROLL_GRACE_MS = 800;
@@ -363,6 +364,7 @@ const ChapterList = ({ chapters, currentIdx, time = 0, paragraphs = EMPTY, link 
 
   return (
     <div className={`relative flex min-h-0 flex-col ${className}`}>
+      <div className="px-2 pt-2"><AiBadge /></div>
       <FilterChips chapters={chapters} annotations={annotations} filter={filter} setFilter={setFilter} />
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
         {

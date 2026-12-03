@@ -714,7 +714,13 @@
     "close": "Close",
     "prev-stage": "Previous stage",
     "next-stage": "Next stage",
-    "highlight": "Selected highlight"
+    "highlight": "Selected highlight",
+    "ai": {
+      "badge": "Generated with AI",
+      "short": "AI",
+      "hint": "Made automatically by AI (speech recognition, lesson structure, clips and drawings found on the media) and may contain mistakes",
+      "transcript": "There is no transcript in this language yet. Below is the text recognized automatically from the lesson's audio: it may contain mistakes."
+    }
   },
   "materials": {
     "summary": {

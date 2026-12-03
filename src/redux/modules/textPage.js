@@ -59,6 +59,8 @@ const textPageSlice = createSlice({
     scrollDir    : 0,
     match        : '',
     subject      : {},
+    // the lesson's text heard by archive-stt (no transcript in its language): {uid, language}
+    aiTranscript : null,
     wipErr       : {
       wip: false, err: null
     },
@@ -157,7 +159,8 @@ const textPageSlice = createSlice({
       }
     },
     fetchSubjectFailure: (state, { payload }) => void (state.wipErr = { wip: false, err: payload }),
-    setFileFilter      : (state, { payload }) => void (state.fileFilter = payload)
+    setFileFilter      : (state, { payload }) => void (state.fileFilter = payload),
+    setAiTranscript    : (state, { payload }) => void (state.aiTranscript = payload || null)
   },
   extraReducers: builder => {
     builder
@@ -190,7 +193,9 @@ const textPageSlice = createSlice({
     getAdditionsMode: state => state.additionsMode,
     getScanFile     : state => state.scanFile,
     getIsSearch     : state => state.isSearch,
-    getFileFilter   : state => state.fileFilter
+    getFileFilter   : state => state.fileFilter,
+    // the AI transcript's language, for the current subject only
+    getAiLanguage   : state => (state.aiTranscript && state.aiTranscript.uid === state.subject.id ? state.aiTranscript.language : null)
   }
 });
 

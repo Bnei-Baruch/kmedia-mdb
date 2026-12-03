@@ -28,6 +28,7 @@ const TextLayoutWeb = props => {
     prevNext = null,
     breadcrumb = null,
     playerPage = false,
+    noContent = null,
     id
   } = props;
 
@@ -58,7 +59,7 @@ const TextLayoutWeb = props => {
         <AudioPlayer />
         <ReadingTimeEstimate />
       </div>
-      <TextContentWeb playerPage={playerPage} />
+      <TextContentWeb playerPage={playerPage} noContent={noContent} />
       {prevNext}
 
       <NoteItemSticky />

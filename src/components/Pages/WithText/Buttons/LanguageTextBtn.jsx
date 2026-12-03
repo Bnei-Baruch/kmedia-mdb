@@ -3,22 +3,29 @@ import { useSelector, useDispatch } from 'react-redux';
 
 import { getOptions } from '../../../../helpers/language';
 import { actions } from '../../../../redux/modules/textPage';
-import { textPageGetSubjectSelector, textPageGetFileSelector } from '../../../../redux/selectors';
+import {
+  textPageGetSubjectSelector,
+  textPageGetFileSelector,
+  textPageGetAiLanguageSelector
+} from '../../../../redux/selectors';
 import ToolbarBtnTooltip from './ToolbarBtnTooltip';
 import { isEmpty } from '../../../../helpers/utils';
 
 const LanguageTextBtn = () => {
   const dispatch = useDispatch();
 
-  const { language }  = useSelector(textPageGetFileSelector);
-  const { languages } = useSelector(textPageGetSubjectSelector);
+  const { language: fileLanguage } = useSelector(textPageGetFileSelector);
+  const { languages = [] }         = useSelector(textPageGetSubjectSelector);
+  // no transcript in its language: the lesson's text heard by archive-stt (AI) is one more choice, shown without a file
+  const aiLanguage                 = useSelector(textPageGetAiLanguageSelector);
+  const language                   = fileLanguage || aiLanguage || undefined;
 
   const [open, setOpen] = useState(false);
 
   const onChange   = (event, { value }) => dispatch(actions.changeLanguage(value));
   const toggleOpen = () => setOpen(!open);
 
-  const options = getOptions({ languages });
+  const options = getOptions({ languages: aiLanguage ? [...languages, aiLanguage] : languages });
   const noLangs = isEmpty(options);
   return (
     <div className="text__language_popup relative">
