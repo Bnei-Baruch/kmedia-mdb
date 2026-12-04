@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import isEqual from 'lodash/isEqual';
+
+import { selectors as settings } from '../modules/settings';
 
 /**
  * For endpoints whose cache keeps only ids while the entities live in the mdb
@@ -30,3 +33,22 @@ export const useRefetchIfMdbWiped = ({ requestId, isSuccess, isFetching, refetch
     }
   }, [wiped, isSuccess, isFetching, refetch]);
 };
+
+/**
+ * RTK doesn't abort a request whose subscription went away (the sagas'
+ * takeLatest did). Call at the start of a queryFn; after each await, stale()
+ * says the response must not go into mdb: mdb was wiped since the start and
+ * these content languages are no longer the current ones. ("Show all content"
+ * keeps the same languages across a wipe; that response is still right.)
+ */
+export const mdbWriteGuard = ({ getState }, contentLanguages) => {
+  const wipes = getState().mdb.wipes;
+  return {
+    stale: () => {
+      const state = getState();
+      return state.mdb.wipes !== wipes && !isEqual(contentLanguages, settings.getContentLanguages(state.settings));
+    }
+  };
+};
+
+export const STALE_RESPONSE = { error: { status: 'CUSTOM_ERROR', error: 'content languages changed while loading' } };

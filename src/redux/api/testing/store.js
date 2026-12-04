@@ -15,6 +15,25 @@ import publications from '../../modules/publications';
 /** A fetch Response for fetchBaseQuery (same builder as mockServer). */
 export const respond = (status, body) => Promise.resolve(jsonResponse(status, body));
 
+/**
+ * A fetch whose requests wait until the test answers them, to resolve
+ * requests out of order: await answer(/url pattern/, body).
+ */
+export const deferredFetch = () => {
+  const pending = [];
+  const fetch   = jest.fn(req => new Promise(resolve => pending.push({ url: String(req.url), resolve })));
+  const answer  = async (re, body) => {
+    const i = pending.findIndex(p => re.test(p.url));
+    if (i === -1) {
+      throw new Error(`no pending request matches ${re}: ${pending.map(p => p.url).join(', ')}`);
+    }
+
+    pending.splice(i, 1)[0].resolve(await respond(200, body));
+    await new Promise(r => setTimeout(r, 0));
+  };
+  return { fetch, answer, pending };
+};
+
 export const fetchedUrl = (fetchMock, call = 0) => String(fetchMock.mock.calls[call][0].url);
 
 export const makeStore = () => configureStore({
