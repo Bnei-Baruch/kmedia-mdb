@@ -22,6 +22,20 @@ import { backendApi } from '../../redux/api/backendApi';
 import { wholeSimpleMode } from '../../redux/api/simpleMode';
 import { wholeMusic } from '../../redux/api/music';
 
+/**
+ * Content languages after picking `language` from "Add languages" (it moves to
+ * the end), or null when the list would stay the same: setContentLanguages
+ * wipes mdb and other slices even then, and queries whose args did not change
+ * would not fetch again.
+ */
+export const withLanguageAdded = (contentLanguages, language) => {
+  const newLanguages = contentLanguages.filter(lang => lang !== language);
+  newLanguages.push(language);
+  return newLanguages.length === contentLanguages.length && newLanguages.every((lang, i) => lang === contentLanguages[i])
+    ? null
+    : newLanguages;
+};
+
 const HandleLanguages = ({ t }) => {
   const [isActive, setIsActive] = useState(false);
   const { isMobileDevice }      = useContext(DeviceInfoContext);
@@ -42,8 +56,11 @@ const HandleLanguages = ({ t }) => {
   };
 
   const addLanguage = language => {
-    const newLanguages = contentLanguages.filter(lang => lang !== language);
-    newLanguages.push(language);
+    const newLanguages = withLanguageAdded(contentLanguages, language);
+    if (!newLanguages) {
+      return;
+    }
+
     dispatch(actions.setContentLanguages({ contentLanguages: newLanguages }));
     dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
   };
