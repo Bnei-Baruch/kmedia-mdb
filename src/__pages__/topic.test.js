@@ -99,4 +99,21 @@ describe('Topic page', () => {
     expect(await screen.findByText(/A talk about love/)).toBeTruthy();
     await waitFor(() => expect(dashboardCalls(server)).toHaveLength(1));
   });
+
+  it('the server applies the url filters, and the client reuses that result', async () => {
+    server         = mockServer(routes());
+    const path     = '/en/topics/tag1?content_type=LESSON_PART';
+    const ssrStore = createStore(undefined, createMemoryHistory({ initialEntries: [path] }));
+    await topicsPage(ssrStore, { params: { id: 'tag1' }, parsedURL: new URL(`http://kmedia.test${path}`) });
+    expect(dashboardCalls(server)).toHaveLength(1);
+    expect(dashboardCalls(server)[0]).toContain('content_type=LESSON_PART');
+
+    const state = JSON.parse(JSON.stringify(ssrStore.getState()));
+    delete state.router;
+    page(path, state);
+
+    expect(await screen.findByText(/A talk about love/)).toBeTruthy();
+    await new Promise(r => setTimeout(r, 50));
+    expect(dashboardCalls(server)).toHaveLength(1);
+  });
 });
