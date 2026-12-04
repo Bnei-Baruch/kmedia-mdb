@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Checkbox, Container, Header, List, Segment } from 'semantic-ui-react';
 
 import { actions } from '../../redux/modules/filtersAside';
-import { actions as searchActions } from '../../redux/modules/search';
+import { getQuery, stringify } from '../../helpers/url';
 import { FN_SORT_BY_FILTER, FN_TOPICS_MULTI, FN_SOURCES_MULTI } from '../../helpers/consts';
 
 import FiltersHydrator from '../Filters/FiltersHydrator';
@@ -15,17 +16,19 @@ import TagSourceFilter from '../FiltersAside/TopicsFilter/TagSourceFilter';
 import ContentType from '../FiltersAside/ContentTypeFilter/ContentType';
 import PersonFilter from '../FiltersAside/PersonFilter/Person';
 import OriginalLanguageFilter from '../FiltersAside/OriginalLanguageFilter/OriginalLanguage';
-import { filtersAsideGetWipErrSelector, searchGetSortBySelector } from '../../redux/selectors';
+import { filtersAsideGetWipErrSelector } from '../../redux/selectors';
 
 const SORTS = ['relevance', 'newertoolder', 'oldertonewer'];
 
-const SortBy = ({ namespace, t }) => {
-  const sortBy = useSelector(state => searchGetSortBySelector(state, namespace));
-
-  const dispatch = useDispatch();
+// Sort lives in the url (sort_by); the results page searches from the url.
+const SortBy = ({ t }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const urlQuery = getQuery(location);
+  const sortBy   = urlQuery.sort_by || 'relevance';
 
   const onSortByChange = (e, data) => {
-    dispatch(searchActions.setSortBy(data.value));
+    navigate({ search: stringify({ ...urlQuery, sort_by: data.value }) }, { replace: true });
   };
 
   const renderSortBy = () => (
@@ -60,12 +63,13 @@ const Filters = ({ namespace }) => {
   const { wip, err } = useSelector(state => filtersAsideGetWipErrSelector(state, namespace));
 
   const dispatch = useDispatch();
+  const query    = getQuery(useLocation()).q || '';
 
   useEffect(() => {
     if (isHydrated && !wip && !err) {
-      dispatch(actions.fetchElasticStats(namespace));
+      dispatch(actions.fetchElasticStats(namespace, query));
     }
-  }, [dispatch, isHydrated]);
+  }, [dispatch, isHydrated, query]);
 
   const handleOnHydrated = () => setIsHydrated(true);
 

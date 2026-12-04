@@ -14,7 +14,6 @@ import { isEmpty } from '../helpers/utils';
 import { filtersTransformer } from '../filters';
 import { selectors as filterSelectors } from '../redux/modules/filters';
 import { selectors as settingsSelectors } from '../redux/modules/settings';
-import { selectors as searchSelectors } from '../redux/modules/search';
 import { actions, types } from '../redux/modules/filtersAside';
 import { settingsGetUILangSelector, settingsGetContentLanguagesSelector } from '../redux/selectors';
 import { actions as mdbActions } from '../redux/modules/mdb';
@@ -176,7 +175,7 @@ export function* fetchElasticStat(action) {
   const filterParams     = filterKeyValues ? ` ${filterKeyValues}` : '';
   const uiLang           = yield select(settingsGetUILangSelector);
   const contentLanguages = yield select(state => settingsSelectors.getContentLanguages(state.settings));
-  const query            = yield select(state => searchSelectors.getQuery(state.search));
+  const query            = action.payload.query || '';
   const q                = query.trim() ? `${query.trim()}${filterParams}` : filterParams;
 
   try {

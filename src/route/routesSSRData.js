@@ -42,7 +42,6 @@ import { actions as listsActions } from './../redux/modules/lists';
 import { actions as mdbActions } from './../redux/modules/mdb';
 import { actions as prepareActions } from './../redux/modules/preparePage';
 import { actions as publicationsActions } from './../redux/modules/publications';
-import { actions as searchActions } from './../redux/modules/search';
 import { selectors as settings } from './../redux/modules/settings';
 import { actions as sources } from './../redux/modules/sources';
 import { actions as tagsActions } from './../redux/modules/tags';
@@ -50,7 +49,6 @@ import { actions as textPageActions } from '../redux/modules/textPage';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import * as publicationsSagas from './../sagas/publications';
-import * as searchSagas from './../sagas/search';
 import * as tagsSagas from './../sagas/tags';
 import * as assetsSagas from './../sagas/assets';
 import * as textPageSagas from './../sagas/textPage';
@@ -70,6 +68,8 @@ import { transcriptionFileFilter } from '../components/Pages/WithPlayer/widgets/
 import { simpleModeApi } from '../redux/api/simpleMode';
 import { musicApi } from '../redux/api/music';
 import { homeApi } from '../redux/api/home';
+import { searchApi } from '../redux/api/search';
+import { searchArgsFromUrl, SEARCH_NAMESPACE } from '../components/Search/searchArgs';
 
 export const home = store => {
   const state            = store.getState();
@@ -286,10 +286,20 @@ export const lessonsCollectionPage = (store, match) => {
   return collectionPage('lessons-collection')(store, match);
 };
 
-export const searchPage = store => (Promise.all([
-  store.sagaMiddleWare.run(searchSagas.hydrateUrl).done,
-  store.sagaMiddleWare.run(filtersSagas.hydrateFilters, filtersActions.hydrateFilters('search')).done
-]).then(() => store.dispatch(searchActions.search())));
+// Same args as SearchResults derives from the url, so the client reuses this result.
+export const searchPage = (store, match) => {
+  const state = store.getState();
+  const args  = searchArgsFromUrl(getQuery(match.parsedURL), {
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state),
+    pageSize        : settingsGetPageSizeSelector(state)
+  });
+
+  return Promise.all([
+    store.sagaMiddleWare.run(filtersSagas.hydrateFilters, filtersActions.hydrateFilters(SEARCH_NAMESPACE)).done,
+    args && store.dispatch(searchApi.endpoints.search.initiate(args))
+  ]);
+};
 
 function firstLeafId(sourceId, state) {
   const source = sourcesGetSourceByIdSelector(state)(sourceId);

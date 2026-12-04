@@ -9,7 +9,6 @@ import { sagas as filtersAside } from './filtersAside';
 import { sagas as lists } from './lists';
 import { sagas as tags } from './tags';
 import { sagas as settings } from './settings';
-import { sagas as search } from './search';
 import { sagas as assets } from './assets';
 import { sagas as recommended } from './recommended';
 import { sagas as my } from './my';
@@ -28,7 +27,6 @@ const allSagas = [
   ...lists,
   ...tags,
   ...settings,
-  ...search,
   ...assets,
   ...recommended,
   ...my,

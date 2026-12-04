@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { Trans, withTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Container, Divider } from 'semantic-ui-react';
 
 import {
@@ -14,11 +15,11 @@ import {
 } from '../../helpers/consts';
 import { isEmpty } from '../../helpers/utils';
 import logger from '../../helpers/logger';
-import { getQuery, isDebMode } from '../../helpers/url';
+import { getQuery, isDebMode, stringify } from '../../helpers/url';
 
-import { actions } from '../../redux/modules/search';
-
-import { filtersTransformer } from '../../filters';
+import { useSearchQuery } from '../../redux/api/search';
+import { toWipErr } from '../../redux/api/errors';
+import { searchArgsFromUrl } from './searchArgs';
 import WipErr from '../shared/WipErr/WipErr';
 import SectionFiltersWithMobile from '../shared/SectionFiltersWithMobile';
 import Pagination from '../Pagination/Pagination';
@@ -44,12 +45,9 @@ import {
   publicationsGetBlogPostSelector,
   mdbGetDenormCollectionSelector,
   mdbGetDenormContentUnitSelector,
-  filtersGetFiltersSelector,
-  searchGetPageNoSelector,
   settingsGetPageSizeSelector,
-  searchGetQueryResultSelector,
-  searchGetErrorSelector,
-  searchGetWipSelector
+  settingsGetUILangSelector,
+  settingsGetContentLanguagesSelector
 } from '../../redux/selectors';
 
 const cuMapFromState = (state, results) => (
@@ -102,31 +100,41 @@ const cMapFromState = (state, results) => (
 );
 
 const SearchResults = ({ t }) => {
-  const queryResult   = useSelector(searchGetQueryResultSelector) || false;
-  const searchResults = queryResult.search_result;
+  const location         = useLocation();
+  const navigate         = useNavigate();
+  const uiLanguage       = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
+  const pageSize         = useSelector(settingsGetPageSizeSelector);
+
+  // Everything the search depends on is in the url (the filters saga keeps
+  // filters there), so a page, sort, filter or language change refetches.
+  const urlQuery = getQuery(location);
+  const args     = useMemo(
+    () => searchArgsFromUrl(urlQuery, { uiLanguage, contentLanguages, pageSize }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [location.search, uiLanguage, contentLanguages, pageSize]
+  );
+
+  const { data, isFetching, error } = useSearchQuery(args ?? skipToken);
+  const queryResult                 = data || false;
+  const searchResults               = queryResult.search_result;
 
   const cMap    = useSelector(state => cMapFromState(state, searchResults));
   const cuMap   = useSelector(state => cuMapFromState(state, searchResults));
   const postMap = useSelector(state => postMapFromState(state, searchResults));
 
-  const wip = useSelector(searchGetWipSelector);
-  const err = useSelector(searchGetErrorSelector);
-
-  const pageNo   = useSelector(searchGetPageNoSelector);
-  const pageSize = useSelector(settingsGetPageSizeSelector);
-
-  const location = useLocation();
-  const dispatch = useDispatch();
+  const wip    = isFetching;
+  const err    = toWipErr(error);
+  const pageNo = args?.pageNo || 1;
 
   /* Requested by Mizrahi
     const [showNote, setShowNote] = useState(true);
    */
-  const filters          = useSelector(state => filtersGetFiltersSelector(state, 'search'));
   const areSourcesLoaded = useSelector(sourcesAreLoadedSelector);
   const areTagsLoaded    = useSelector(tagsAreLoadedSelector);
 
   const handlePageChange = page => {
-    dispatch(actions.setPage(page));
+    navigate({ search: stringify({ ...urlQuery, page: page > 1 ? page : null }) }, { replace: true });
   };
 
   const searchLanguageByIndex = (index, def) => index.split('_')[2] ?? def;
@@ -219,10 +227,10 @@ const SearchResults = ({ t }) => {
   }
 
   // Query from URL (not changed until pressed Enter)
-  const query = getQuery(location).q;
+  const query = urlQuery.q;
   const deb   = isDebMode(location);
 
-  if (query === '' && !Object.values(filtersTransformer.toApiParams(filters)).length) {
+  if (!args) {
     return <div>{t('search.results.empty-query')}</div>;
   }
 

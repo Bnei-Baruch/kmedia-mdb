@@ -14,7 +14,6 @@ import { selectors as recommendedSel } from './modules/recommended';
 import { selectors as playerSel } from './modules/player';
 import { selectors as assetsSel } from './modules/assets';
 import { selectors as chroniclesSel } from './modules/chronicles';
-import { selectors as searchSel } from './modules/search';
 import { selectors as listsSel } from './modules/lists';
 import { selectors as lessonsSel } from './modules/lessons';
 import { selectors as bookmarkFilterSel } from './modules/bookmarkFilter';
@@ -38,7 +37,6 @@ const getRecommended    = state => state.recommended;
 const getPlayer         = state => state.player;
 const getAssets         = state => state.assets;
 const getChronicles     = state => state.chronicles;
-const getSearch         = state => state.search;
 const getLists          = state => state.lists;
 const getLessons        = state => state.lessons;
 const getBookmarkFilter = state => state.bookmarkFilter;
@@ -195,19 +193,6 @@ export const chroniclesGetEventSelector       = createSelector([getChronicles], 
 export const chroniclesGetLastActionSelector  = createSelector([getChronicles], c => chroniclesSel.getLastAction(c));
 export const chroniclesGetActionCountSelector = createSelector([getChronicles], c => chroniclesSel.getActionsCount(c));
 
-// search
-export const searchGetSortBySelector           = createSelector(getSearch, _2, (s, ns) => searchSel.getSortBy(s, ns));
-export const searchGetQuerySelector            = createSelector([getSearch], s => searchSel.getQuery(s));
-export const searchGetDebSelector              = createSelector([getSearch], s => searchSel.getDeb(s));
-export const searchGetPrevQuerySelector        = createSelector([getSearch], s => searchSel.getPrevQuery(s));
-export const searchGetSuggestionsSelector      = createSelector([getSearch], s => searchSel.getSuggestions(s));
-export const searchGetAutocompleteWipSelector  = createSelector([getSearch], s => searchSel.getAutocompleteWip(s));
-export const searchGetQueryResultSelector      = createSelector([getSearch], s => searchSel.getQueryResult(s));
-export const searchGetWipSelector              = createSelector([getSearch], s => searchSel.getWip(s));
-export const searchGetErrorSelector            = createSelector([getSearch], s => searchSel.getError(s));
-export const searchGetPageNoSelector           = createSelector([getSearch], s => searchSel.getPageNo(s));
-export const searchGetPrevFilterParamsSelector = createSelector([getSearch], s => searchSel.getPrevFilterParams(s));
-
 // lists
 export const listsGetNamespaceStateSelector = createSelector(getLists, _2, (l, ns) => listsSel.getNamespaceState(l, ns));
 
@@ -215,7 +200,6 @@ export const listsGetNamespaceStateSelector = createSelector(getLists, _2, (l, n
 export const lessonsGetSeriesBySourceIdSelector = createSelector(getLessons, getMDB, getSources, (l, m, s) => lessonsSel.getSerieBySourceId(l, m, s));
 export const lessonsGetSeriesByTagIdSelector    = createSelector(getLessons, getMDB, getTags, (l, m, t) => lessonsSel.getSerieByTagId(l, m, t));
 export const lessonsGetWipSelector              = createSelector([getLessons], l => lessonsSel.getWip(l));
-export const lessonsGetSeriesLoaded             = createSelector([getLessons], l => lessonsSel.getSeriesLoaded(l));
 
 // bookmarkFilter
 export const bookmarkFilterGetByKeySelector = createSelector(getBookmarkFilter, _2, (b, ns) => bookmarkFilterSel.getByKey(b, ns));

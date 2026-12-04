@@ -1,12 +1,50 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { actions as recommended } from './recommended';
-import { actions as search } from './search';
 import { actions as player } from './player';
+import { searchApi } from '../api/search';
+
+// clientChronicles.onAction keys on these. They keep the shape the search saga
+// used to dispatch, now built from searchApi results.
+export const CHRONICLES_SEARCH       = 'search/searchSuccess';
+export const CHRONICLES_AUTOCOMPLETE = 'search/autocompleteSuccess';
 
 const onAction = (state, action) => {
   state.actionsCount += 1;
   state.lastAction   = action;
 };
+
+// Resolved per action: importing searchApi here is part of an import cycle.
+const fulfilled = name => action => searchApi.endpoints[name].matchFulfilled(action);
+
+const onSearch = (state, { payload, meta: { arg: { originalArgs: a } } }) => onAction(state, {
+  type   : CHRONICLES_SEARCH,
+  payload: {
+    searchResults: payload,
+    searchRequest: {
+      q                : a.q,
+      sortBy           : a.sortBy,
+      ui_language      : a.uiLanguage,
+      content_languages: a.contentLanguages,
+      deb              : a.deb,
+      pageNo           : a.pageNo,
+      pageSize         : a.pageSize,
+      searchId         : payload.search_result?.searchId
+    }
+  }
+});
+
+const onAutocomplete = (state, { payload, meta: { arg: { originalArgs: a } } }) => onAction(state, {
+  type   : CHRONICLES_AUTOCOMPLETE,
+  payload: {
+    suggestions: payload,
+    request    : {
+      q                : a.q,
+      ui_language      : a.uiLanguage,
+      content_languages: a.contentLanguages,
+      autocomplete_id  : payload.autocompleteId
+    }
+  }
+});
 
 const chronicles = createSlice({
   name        : 'chronicles',
@@ -24,14 +62,14 @@ const chronicles = createSlice({
     builder
       .addCase(recommended.fetchRecommendedSuccess, onAction)
 
-      .addCase(search.autocompleteSuccess, onAction)
-      .addCase(search.searchSuccess, onAction)
-
       .addCase(player.playerPlay, state => void (state.event = 'player-play'))
       .addCase(player.playerPause, state => void (state.event = 'player-stop'))
       .addCase(player.playerComplete, state => void (state.event = 'player-stop'))   // the end of the file ends the play
       .addCase(player.playerRemove, state => void (state.event = 'player-stop'))
-      .addCase(player.playerToggleMute, state => void (state.event = 'mute-unmute'));
+      .addCase(player.playerToggleMute, state => void (state.event = 'mute-unmute'))
+
+      .addMatcher(fulfilled('search'), onSearch)
+      .addMatcher(fulfilled('autocomplete'), onAutocomplete);
   },
   selectors    : {
     getLastAction  : state => state.lastAction,

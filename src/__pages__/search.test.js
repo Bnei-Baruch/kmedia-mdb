@@ -1,0 +1,242 @@
+import React from 'react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
+
+import SearchResults from '../components/Search/SearchResults';
+import OmniBox from '../components/Search/OmniBox';
+import { searchApi } from '../redux/api/search';
+import { searchArgsFromUrl } from '../components/Search/searchArgs';
+import { CHRONICLES_SEARCH } from '../redux/modules/chronicles';
+import { searchPage } from '../route/routesSSRData';
+import createStore from '../redux/createStore';
+import { actions as sources } from '../redux/modules/sources';
+import { actions as tags } from '../redux/modules/tags';
+import { SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG } from '../helpers/consts';
+import { mockServer } from '../testing/server';
+import { renderPage } from '../testing/renderPage';
+import * as fx from '../testing/fixtures';
+
+const hit = (uid, resultType, extra = {}) => ({
+  _index : 'prod_results_en',
+  _type  : 'result',
+  _score : 1,
+  _source: { mdb_uid: uid, result_type: resultType },
+  ...extra
+});
+
+const searchResponse = hits => ({
+  language     : 'en',
+  search_result: { hits: { total: hits.length, max_score: 1, hits }, took: 3, timed_out: false }
+});
+
+const routes = hits => [
+  [/api\.test\/search\?/, searchResponse(hits)],
+  [/api\.test\/content_units\?/, { content_units: [fx.unit('u1', { name: 'A unit about love' })], total: 1 }],
+  [/api\.test\/collections\?.*LESSONS_SERIES/, fx.seriesResponse()],
+  [/api\.test\/collections\?/, { collections: [], total: 0 }],
+  [/feed\.test\/views/, { views: [7] }],
+  [/api\.test\/autocomplete\?/, autocompleteResponse('love', ['love and unity'])],
+  [/api\.test\/elastic_stats|api\.test\/search_stats|stats/, {}]
+];
+
+function autocompleteResponse(text, titles) {
+  return {
+    suggest: {
+      title_suggest: [{
+        text,
+        options: titles.map(t => ({ text: t, _source: { title: t, result_type: 'units' } }))
+      }]
+    }
+  };
+}
+
+const Location = () => <div data-testid="location">{useLocation().pathname + useLocation().search}</div>;
+const location = () => screen.getByTestId('location').textContent;
+const searchCalls = server => server.calls.filter(u => /api\.test\/search\?/.test(u));
+
+
+const loadTaxonomies = store => act(() => {
+  store.dispatch(sources.receiveSources({ sources: fx.sources(), uiLang: 'en' }));
+  store.dispatch(tags.receiveTags([{ id: 'tag1', label: 'Love', children: [] }]));
+});
+
+const renderSearch = (path = '/en/search?q=love', ui = <SearchResults/>) => {
+  const page = renderPage(<>{ui}<Location/></>, { path });
+  loadTaxonomies(page.store);
+  return page;
+};
+
+const resultOf = (store, path) => {
+  const state = store.getState();
+  const args  = searchArgsFromUrl(Object.fromEntries(new URLSearchParams(path.split('?')[1])), {
+    uiLanguage      : state.settings.uiLang,
+    contentLanguages: state.settings.contentLanguages,
+    pageSize        : state.settings.pageSize
+  });
+  return searchApi.endpoints.search.select(args)(state);
+};
+
+describe('Search page', () => {
+  let server;
+  afterEach(() => server.close());
+
+  it('shows unit hits and loads what they need', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store } = renderSearch();
+
+    expect(await screen.findByText(/A unit about love/)).toBeTruthy();
+    expect(store.getState().recommended.views.u1).toBe(7);
+    expect(server.calls.find(u => u.includes('/search?'))).toContain('q=love');
+  });
+
+  it('shows lesson series hits by tag (empty before the lessons fix)', async () => {
+    server = mockServer(routes([hit('ser1', 'collections', { _type: SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG, _uid: 'tag1' })]));
+    const { store } = renderSearch();
+
+    expect(await screen.findByText(/A lesson series/)).toBeTruthy();
+    expect(store.getState().lessons.seriesIDs).toEqual(['ser1']);
+  });
+
+  it('a unit-less copy of the series landing last keeps its units', async () => {
+    const later = new Promise(r => setTimeout(() => r({
+      total      : 1,
+      collections: [fx.collection('ser1', { content_type: 'LESSONS_SERIES', name: 'A lesson series' })]
+    }), 30));
+    server      = mockServer([
+      [/collections\?page_size=1&id=ser1/, () => later],
+      ...routes([hit('ser1', 'collections', { _type: SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG, _uid: 'tag1' })])
+    ]);
+    const { store } = renderSearch();
+
+    expect(await screen.findByText(/A lesson series/)).toBeTruthy();
+    expect(store.getState().mdb.cById.ser1.cuIDs).toEqual(['sp1', 'sp2']);
+  });
+
+  it('shows several series of a tag as links', async () => {
+    const series = { total: 2, collections: [
+      fx.collection('ser1', { content_type: 'LESSONS_SERIES', name: 'A lesson series', tag_id: ['tag1'], content_units: [fx.unit('sp1')] }),
+      fx.collection('ser2', { content_type: 'LESSONS_SERIES', name: 'Another series', tag_id: ['tag1'], content_units: [fx.unit('sp2')] })
+    ] };
+    server = mockServer([[/LESSONS_SERIES/, series], ...routes([hit('ser1', 'collections', { _type: SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG, _uid: 'tag1' })])]);
+    renderSearch();
+
+    expect(await screen.findByText(/Another series/)).toBeTruthy();
+    expect(screen.getByText(/A lesson series/)).toBeTruthy();
+  });
+
+  it('shows the server error (searchFailure used to drop it)', async () => {
+    server = mockServer([[/\/search\?/, { status: 500, body: { error: 'elastic down' } }], ...routes([])]);
+    const { store, container } = renderSearch();
+
+    await waitFor(() => expect(resultOf(store, '/en/search?q=love').isError).toBe(true));
+    expect(resultOf(store, '/en/search?q=love').error.status).toBe(500);
+    await waitFor(() => expect(container.textContent).toContain('messages.server-error'));
+  });
+
+  it('searches from the url: query, page, sort and filters', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    renderSearch('/en/search?q=love&page=3&sort_by=newertoolder&content_type=LESSON_PART');
+
+    await screen.findByText(/A unit about love/);
+    const url = searchCalls(server)[0];
+    expect(url).toContain('page_no=3');
+    expect(url).toContain('sort_by=newertoolder');
+    expect(decodeURIComponent(url)).toMatch(/q=love[ +]content_type:LESSON_PART/);
+  });
+
+  it('nothing to search for: no request', async () => {
+    server = mockServer(routes([]));
+    const { container } = renderSearch('/en/search');
+
+    expect(container.textContent).toContain('search.results.empty-query');
+    expect(searchCalls(server)).toHaveLength(0);
+  });
+
+  it('tags the result with a searchId and logs it to chronicles', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store } = renderSearch();
+
+    await screen.findByText(/A unit about love/);
+    const { searchId } = resultOf(store, '/en/search?q=love').data.search_result;
+    expect(searchId).toBeTruthy();
+
+    const last = store.getState().chronicles.lastAction;
+    expect(last.type).toBe(CHRONICLES_SEARCH);
+    expect(last.payload.searchRequest).toMatchObject({ q: 'love', pageNo: 1, searchId });
+    expect(last.payload.searchResults.search_result.searchId).toBe(searchId);
+  });
+});
+
+describe('OmniBox', () => {
+  let server;
+  afterEach(() => server.close());
+
+  const type = text => fireEvent.change(screen.getByRole('textbox'), { target: { value: text } });
+  const enter = () => fireEvent.keyDown(screen.getByRole('textbox'), { keyCode: 13 });
+
+  it('suggests after a pause, not on every key', async () => {
+    server = mockServer(routes([]));
+    renderSearch('/en/', <OmniBox/>);
+
+    type('l');
+    type('lo');
+    type('love');
+    expect(await screen.findByText('love and unity')).toBeTruthy();
+    const calls = server.calls.filter(u => u.includes('/autocomplete?'));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain('q=love');
+  });
+
+  it('submitting goes to the search page and searches', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    renderSearch('/en/', <><OmniBox/><SearchResults/></>);
+
+    type('love');
+    enter();
+
+    expect(location()).toBe('/en/search?q=love');
+    expect(await screen.findByText(/A unit about love/)).toBeTruthy();
+    expect(searchCalls(server)).toHaveLength(1);
+  });
+
+  it('a new query drops page and filters, keeps sort', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    renderSearch('/en/search?q=old&page=4&sort_by=newertoolder&content_type=LESSON_PART', <OmniBox/>);
+
+    expect(screen.getByRole('textbox').value).toBe('old');
+    type('love');
+    enter();
+
+    expect(location()).toBe('/en/search?q=love&sort_by=newertoolder');
+  });
+
+  it('the same query keeps the page', async () => {
+    server = mockServer(routes([]));
+    renderSearch('/en/search?q=love&page=4', <OmniBox/>);
+
+    enter();
+
+    expect(location()).toBe('/en/search?q=love&page=4');
+  });
+});
+
+describe('Search SSR', () => {
+  let server;
+  afterEach(() => server.close());
+
+  it('the client reuses the server result', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const path      = '/en/search?q=love';
+    const ssrStore  = createStore(undefined, require('history').createMemoryHistory({ initialEntries: [path] }));
+    loadTaxonomies(ssrStore);
+    await searchPage(ssrStore, { parsedURL: new URL(`http://kmedia.test${path}`) });
+    expect(searchCalls(server)).toHaveLength(1);
+
+    const state = JSON.parse(JSON.stringify(ssrStore.getState()));
+    delete state.router;
+    renderPage(<SearchResults/>, { path, preloadedState: state });
+
+    expect(await screen.findByText(/A unit about love/)).toBeTruthy();
+    expect(searchCalls(server)).toHaveLength(1);
+  });
+});

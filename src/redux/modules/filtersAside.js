@@ -171,7 +171,7 @@ const filtersAsideSlice = createSlice({
 
   reducers: {
     fetchElasticStats       : {
-      prepare: namespace => ({ payload: { namespace } }),
+      prepare: (namespace, query = '') => ({ payload: { namespace, query } }),
       reducer: () => void ({})
     },
     fetchElasticStatsSuccess: onFetchElasticStatsSuccess,

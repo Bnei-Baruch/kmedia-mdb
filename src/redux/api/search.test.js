@@ -1,0 +1,107 @@
+import { searchApi } from './search';
+import { selectors as lessons } from '../modules/lessons';
+import { makeStore } from './testing/store';
+import { mockServer } from '../../testing/server';
+
+const hit = (uid, type) => ({ _index: 'prod_results_en', _type: 'result', _source: { mdb_uid: uid, result_type: type } });
+
+const searchResponse = hits => ({
+  language     : 'en',
+  search_result: { hits: { total: hits.length, max_score: 1, hits }, took: 3, timed_out: false }
+});
+
+const arg = { q: 'love', sortBy: 'relevance', uiLanguage: 'en', contentLanguages: ['en'], deb: false, pageNo: 1 };
+
+const routes = hits => [
+  [/api\.test\/search\?/, searchResponse(hits)],
+  [/api\.test\/content_units\?/, { content_units: [{ id: 'u1', name: 'Unit one' }], total: 1 }],
+  [/api\.test\/collections\?.*content_type=LESSONS_SERIES/, { collections: [{ id: 'ser1', name: 'Series' }], total: 1 }],
+  [/api\.test\/collections\?/, { collections: [{ id: 'c1', name: 'Coll one' }], total: 1 }],
+  [/api\.test\/posts\?/, { posts: [{ blog: 'laitman-com', wp_id: 5, title: 'Post' }], total: 1 }],
+  [/feed\.test\/views/, { views: [42] }]
+];
+
+describe('searchApi.search', () => {
+  let server;
+  afterEach(() => server.close());
+
+  it('loads everything the hits point at', async () => {
+    server = mockServer(routes([hit('u1', 'units'), hit('c1', 'collections'), hit('p5', 'posts'), hit('src9', 'sources')]));
+    const store = makeStore();
+
+    const { data } = await store.dispatch(searchApi.endpoints.search.initiate(arg));
+
+    expect(data.search_result.searchId).toMatch(/^\w{16}$/);
+    const state = store.getState();
+    expect(state.mdb.cuById.u1.name).toBe('Unit one');
+    expect(state.mdb.cById.c1.name).toBe('Coll one');
+    expect(state.mdb.cById.ser1).toBeDefined();
+    expect(lessons.getSeriesLoaded(state.lessons)).toBe(true);
+    expect(state.recommended.views.u1).toBe(42);
+    expect(state.publications.blog.posts).toHaveLength(1);
+
+    const search = server.calls.find(u => u.includes('/search?'));
+    expect(search).toBe('http://api.test/search?q=love&ui_language=en&content_languages=en&page_no=1&page_size=20&sort_by=relevance&deb=false');
+    // units and sources hits are both content units
+    expect(server.calls.find(u => u.includes('content_units?'))).toContain('id=u1&id=src9');
+    expect(server.unmatched).toEqual([]);
+  });
+
+  it('skips follow-ups when there are no hits', async () => {
+    server = mockServer(routes([]));
+    const store = makeStore();
+
+    const { data } = await store.dispatch(searchApi.endpoints.search.initiate(arg));
+
+    expect(data.search_result.hits.total).toBe(0);
+    expect(server.calls).toHaveLength(1);
+  });
+
+  it('does not reload series once loaded, nor views it has', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const store = makeStore();
+    await store.dispatch(searchApi.endpoints.search.initiate(arg));
+    const before = server.calls.length;
+
+    await store.dispatch(searchApi.endpoints.search.initiate({ ...arg, pageNo: 2 }));
+
+    const newCalls = server.calls.slice(before);
+    expect(newCalls.some(u => u.includes('LESSONS_SERIES'))).toBe(false);
+    expect(newCalls.some(u => u.includes('views'))).toBe(false);
+  });
+
+  it('fails when a follow-up fails, like the saga did', async () => {
+    server = mockServer([[/content_units/, { status: 502, body: {} }], ...routes([hit('u1', 'units')])]);
+    const store = makeStore();
+
+    const { error } = await store.dispatch(searchApi.endpoints.search.initiate(arg));
+
+    expect(error.status).toBe(502);
+  });
+
+  it('a failing views service only loses the counts', async () => {
+    server = mockServer([[/views/, { status: 500, body: {} }], ...routes([hit('u1', 'units')])]);
+    const store = makeStore();
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const { data } = await store.dispatch(searchApi.endpoints.search.initiate(arg));
+
+    expect(data).toBeDefined();
+    console.error.mockRestore();
+  });
+});
+
+describe('searchApi.autocomplete', () => {
+  let server;
+  afterEach(() => server.close());
+
+  it('asks for suggestions in the current languages', async () => {
+    server = mockServer([[/autocomplete\?/, { suggest: { title_suggest: [] } }]]);
+    const store = makeStore();
+
+    const { data } = await store.dispatch(searchApi.endpoints.autocomplete.initiate({ q: 'lo', uiLanguage: 'he', contentLanguages: ['he', 'en'] }));
+
+    expect(data).toEqual({ suggest: { title_suggest: [] }, autocompleteId: expect.any(String) });
+    expect(server.calls).toEqual(['http://api.test/autocomplete?q=lo&ui_language=he&content_languages=he&content_languages=en']);
+  });
+});
