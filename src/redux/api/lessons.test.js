@@ -82,4 +82,26 @@ describe('lessonsApi.allSeries + lessons slice', () => {
 
     expect(lessons.getSeriesLoaded(store.getState().lessons)).toBe(false);
   });
+
+  // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
+  // is still cached, but both language changes wiped mdb and the slice ids.
+  it('refetches after a language round trip', async () => {
+    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    const store  = makeStore();
+    const visit  = async contentLanguages => {
+      const sub = store.dispatch(lessonsApi.endpoints.allSeries.initiate({ ...args, contentLanguages }));
+      await sub;
+      sub.unsubscribe();
+    };
+
+    await visit(['en']);
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    await visit(['he', 'en']);
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['en'] }));
+    await visit(['en']);
+
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(store.getState().mdb.cById.s1).toBeDefined();
+    expect(lessons.getSeriesIDs(store.getState().lessons)).toEqual(['s1', 's2']);
+  });
 });
