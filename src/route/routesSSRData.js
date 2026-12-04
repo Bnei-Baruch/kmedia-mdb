@@ -55,7 +55,6 @@ import {
 } from '../redux/selectors';
 import MediaHelper from './../helpers/media';
 import { actions as filtersActions } from './../redux/modules/filters';
-import { actions as homeActions } from './../redux/modules/home';
 import { actions as listsActions } from './../redux/modules/lists';
 import { actions as mdbActions } from './../redux/modules/mdb';
 import { actions as prepareActions } from './../redux/modules/preparePage';
@@ -74,6 +73,7 @@ import * as searchSagas from './../sagas/search';
 import * as tagsSagas from './../sagas/tags';
 import * as textPageSagas from './../sagas/textPage';
 import logger from '../logger/logger.js';
+import { homeApi } from '../redux/api/home';
 
 const NAMESPACE = 'routesSSRData';
 
@@ -81,18 +81,12 @@ export const home = store => {
   const state = store.getState();
   const contentLanguages = settingsGetContentLanguagesSelector(state);
 
-  store.dispatch(homeActions.fetchData(true));
-  fetchSocialMedia(
-    'blog',
-    (type, id, options) => store.dispatch(publicationsActions.fetchBlogList(type, id, options)),
-    contentLanguages
-  );
-  fetchSocialMedia(
-    'tweet',
-    (type, id, options) => store.dispatch(publicationsActions.fetchTweets(type, id, options)),
-    contentLanguages
-  );
-  store.dispatch(homeActions.fetchBanners(contentLanguages));
+  const uiLanguage = settingsGetUILangSelector(state);
+  // The renderer waits for running RTK queries (getRunningQueriesThunk).
+  store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage, contentLanguages }));
+  store.dispatch(homeApi.endpoints.banners.initiate({ contentLanguages }));
+  fetchSocialMedia('blog', (type, id, options) => store.dispatch(publicationsActions.fetchBlogList(type, id, options)), contentLanguages);
+  fetchSocialMedia('tweet', (type, id, options) => store.dispatch(publicationsActions.fetchTweets(type, id, options)), contentLanguages);
 
   return Promise.resolve(null);
 };
