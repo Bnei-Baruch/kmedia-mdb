@@ -68,6 +68,16 @@ const windowEnvVariables = () => {
   return vars.join('');
 };
 
+// Queries started by other queries or thunks (e.g. a text page's labels,
+// started once its unit is in) are not in the first list: wait until none run.
+const settleQueries = async (store, rounds = 5) => {
+  for (let i = 0; i < rounds; i++) {
+    const running = store.dispatch(backendApi.util.getRunningQueriesThunk());
+    if (running.length === 0) return;
+    await Promise.all(running); // eslint-disable-line no-await-in-loop -- rounds are sequential by design
+  }
+};
+
 export default function serverRender(req, res, next, htmlData) {
   if (req.originalUrl.includes('anonymous')) return;
 
@@ -198,6 +208,7 @@ async function serverRenderAuthorised(req, res, next, htmlData, uiLang, bot) {
     logger.log('serverRender: fire ssrLoaders %ds %dms', hrend[0], hrend[1] / 1000000);
     hrstart = process.hrtime();
     Promise.all(promises)
+      .then(() => settleQueries(store))
       .then(() => {
         store.stopSagas();
         hrend = process.hrtime(hrstart);

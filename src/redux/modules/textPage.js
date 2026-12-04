@@ -8,6 +8,9 @@ import { isEmpty } from '../../helpers/utils';
 import { selectSuitableLanguage } from '../../helpers/language';
 import { CT_SOURCE, LOCALSTORAGE_KEY_ADDITIONS_MODS } from '../../helpers/consts';
 
+// createAsyncThunk prefix of fetchSubject (redux/api/textPage.js; importing it here would be a cycle).
+export const FETCH_SUBJECT = 'textPage/fetchSubject';
+
 const updateLocalStorage = state => {
   localStorage.setItem('library-settings', JSON.stringify(state.settings));
 };
@@ -48,6 +51,20 @@ const onChangeLanguage = (state, lang) => {
 
   const search         = state.urlInfo.isCastom ? state.urlInfo.search : {};
   state.urlInfo.search = buildUrlSearch(state, search);
+};
+
+const onSubjectSuccess = (state, { payload }) => {
+  const { subject, file, isGr } = payload;
+
+  subject.properties = isGr ? { uid_prefix: 'gr-' } : {};
+  state.subject      = subject;
+  state.wipErr       = { wip: false, err: null };
+  state.file         = file;
+  state.mp3          = selectMP3(subject.files, file?.language);
+  state.scanFile     = subject.files.find(f => f.insert_type === 'source-scan');
+  if (!state.urlInfo.isCastom) {
+    state.urlInfo.url = buildUrl(state);
+  }
 };
 
 const textPageSlice = createSlice({
@@ -128,36 +145,19 @@ const textPageSlice = createSlice({
       localStorage.setItem(LOCALSTORAGE_KEY_ADDITIONS_MODS, payload);
     },
     setIsSearch        : state => void (state.isSearch = !state.isSearch),
-    fetchSubject       : {
-      prepare: (_id, source_language) => {
-        const { uid: id, isGr } = checkRabashGroupArticles(_id);
-        return ({ payload: { id, source_language, isGr } });
-      },
-      reducer: (state, { payload }) => {
-        state.wip        = true;
-        state.err        = null;
-        state.isSearch   = false;
-        state.subject.id = payload.id;
-      }
-    },
-    fetchSubjectSuccess: (state, { payload }) => {
-      const { subject, file, isGr } = payload;
-
-      subject.properties = isGr ? { uid_prefix: 'gr-' } : {};
-      state.subject      = subject;
-      state.wipErr       = { wip: false, err: null };
-      state.file         = file;
-      state.mp3          = selectMP3(subject.files, file.language);
-      state.scanFile     = subject.files.find(f => f.insert_type === 'source-scan');
-      if (!state.urlInfo.isCastom) {
-        state.urlInfo.url = buildUrl(state);
-      }
-    },
-    fetchSubjectFailure: (state, { payload }) => void (state.wipErr = { wip: false, err: payload }),
     setFileFilter      : (state, { payload }) => void (state.fileFilter = payload)
   },
   extraReducers: builder => {
     builder
+      .addCase(`${FETCH_SUBJECT}/pending`, (state, { meta: { arg } }) => {
+        state.wipErr     = { wip: true, err: null };
+        state.isSearch   = false;
+        state.subject.id = checkRabashGroupArticles(arg.id).uid;
+      })
+      .addCase(`${FETCH_SUBJECT}/fulfilled`, onSubjectSuccess)
+      .addCase(`${FETCH_SUBJECT}/rejected`, (state, { payload, error }) => {
+        state.wipErr = { wip: false, err: payload ?? error };
+      })
       .addCase(
         assetsActions.mergeKiteiMakorSuccess,
         state => void (state.mp3 = assetUrl(`api/km_audio/file/${state.subject.id}?language=${state.file.language}`))
