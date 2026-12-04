@@ -2,6 +2,7 @@ import { lessonsApi } from './lessons';
 import { selectors as lessons } from '../modules/lessons';
 import { actions as settings } from '../modules/settings';
 import { fetchedUrl, makeStore, respond } from './testing/store';
+import { changeContentLanguages } from './contentLanguages';
 
 // The real fetch, put back after each test.
 const originalFetch = global.fetch;
@@ -84,5 +85,27 @@ describe('lessonsApi.allSeries + lessons slice', () => {
     store.dispatch(settings.setContentLanguages({ contentLanguages: ['he'] }));
 
     expect(lessons.getSeriesLoaded(store.getState().lessons)).toBe(false);
+  });
+
+  // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
+  // is still cached, but both language changes wiped mdb and the slice ids.
+  it('refetches after a language round trip', async () => {
+    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    const store  = makeStore();
+    const visit  = async contentLanguages => {
+      const sub = store.dispatch(lessonsApi.endpoints.allSeries.initiate({ ...args, contentLanguages }));
+      await sub;
+      sub.unsubscribe();
+    };
+
+    await visit(['en']);
+    store.dispatch(changeContentLanguages(['he', 'en']));
+    await visit(['he', 'en']);
+    store.dispatch(changeContentLanguages(['en']));
+    await visit(['en']);
+
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(store.getState().mdb.cById.s1).toBeDefined();
+    expect(lessons.getSeriesIDs(store.getState().lessons)).toEqual(['s1', 's2']);
   });
 });

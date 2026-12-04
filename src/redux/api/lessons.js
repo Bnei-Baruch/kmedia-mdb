@@ -1,4 +1,4 @@
-import { backendApi } from './backendApi';
+import { backendApi, MDB_TAG } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { CT_LESSONS_SERIES } from '../../helpers/consts';
 import { actions as mdbActions } from '../modules/mdb';
@@ -8,6 +8,8 @@ export const lessonsApi = backendApi.injectEndpoints({
     // All lesson series. Entities go to mdb; the cache and the lessons slice
     // (via its matchers) keep the ids.
     allSeries: builder.query({
+      providesTags: [MDB_TAG],
+
       queryFn: async ({ uiLanguage, contentLanguages, withUnits = false }, { dispatch }, _extra, baseQuery) => {
         const res = await baseQuery(`collections?${Requests.makeParams({
           content_type     : CT_LESSONS_SERIES,
