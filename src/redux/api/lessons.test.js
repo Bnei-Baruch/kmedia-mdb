@@ -64,16 +64,36 @@ describe('lessonsApi.allSeries + lessons slice', () => {
     expect(lessons.getSeriesLoaded(l)).toBe(false);
   });
 
+  // subscribe: false, as the search saga calls it: there RTK's condition
+  // rejection reaches the slice (a subscribing call drops it in the middleware).
   it('a second request while cached does not record an error', async () => {
     global.fetch = jest.fn(() => respond(200, seriesResponse));
     const store  = makeStore();
     const sub    = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
     await sub;
-    await store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
+    await store.dispatch(lessonsApi.endpoints.allSeries.initiate(args, { subscribe: false }));
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
     expect(lessons.getErrors(store.getState().lessons).series).toBeNull();
+    expect(lessons.getWip(store.getState().lessons).series).toBe(false);
     sub.unsubscribe();
+  });
+
+  it('a second request while the first is loading keeps it in progress, with no error', async () => {
+    let release;
+    global.fetch = jest.fn(() => new Promise(r => (release = () => r(respond(200, seriesResponse)))));
+    const store  = makeStore();
+    const first  = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args, { subscribe: false }));
+    const second = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args, { subscribe: false }));
+    await new Promise(r => setTimeout(r, 0));
+
+    expect(lessons.getWip(store.getState().lessons).series).toBe(true);
+    expect(lessons.getErrors(store.getState().lessons).series).toBeNull();
+
+    release();
+    await Promise.all([first, second]);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(lessons.getWip(store.getState().lessons).series).toBe(false);
   });
 
   it('a content language change forgets the series', async () => {
