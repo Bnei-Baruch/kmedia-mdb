@@ -3,10 +3,16 @@ import { cmsUrl, Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { refetchIfMdbWiped } from './mdbCache';
 
+// The home page refreshes every 10 minutes; its data stays cached as long, so
+// coming back to the page within that time shows it at once (as the old
+// home slice's fetch timestamp did).
+export const HOME_REFRESH_MS = 10 * 60 * 1000;
+
 export const homeApi = backendApi.injectEndpoints({
   endpoints: builder => ({
     home: builder.query({
-      forceRefetch: refetchIfMdbWiped,
+      keepUnusedDataFor: HOME_REFRESH_MS / 1000,
+      forceRefetch     : refetchIfMdbWiped,
 
       // queryFn, not query: the entities go to the mdb slice (the page's
       // denormalizing selectors read them there) before the query resolves,
@@ -35,6 +41,8 @@ export const homeApi = backendApi.injectEndpoints({
     }),
 
     banners: builder.query({
+      keepUnusedDataFor: HOME_REFRESH_MS / 1000,
+
       // CMS lives on another host; fetchBaseQuery uses an absolute url as is.
       query: ({ contentLanguages }) =>
         `${cmsUrl('banners-list')}?${Requests.makeParams({ content_languages: contentLanguages })}`
