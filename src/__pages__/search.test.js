@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
+import { createPath } from 'history';
 
 import SearchResults from '../components/Search/SearchResults';
 import OmniBox from '../components/Search/OmniBox';
@@ -12,6 +13,8 @@ import createStore from '../redux/createStore';
 import { actions as sources } from '../redux/modules/sources';
 import { actions as tags } from '../redux/modules/tags';
 import { actions as settings } from '../redux/modules/settings';
+import { actions as filters, selectors as filterSelectors } from '../redux/modules/filters';
+import { FN_CONTENT_TYPE } from '../helpers/consts';
 import { SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG } from '../helpers/consts';
 import { mockServer } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
@@ -246,6 +249,21 @@ describe('Search chronicles events', () => {
     expect(searchCalls(server)).toHaveLength(2);
   });
 
+  it('a content language change is a new search with a new id', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store } = renderSearch();
+    const events    = recordSearchEvents(store);
+    await waitFor(() => expect(events).toHaveLength(1));
+
+    act(() => {
+      store.dispatch(settings.setContentLanguages({ contentLanguages: ['he'] }));
+    });
+
+    await waitFor(() => expect(events).toHaveLength(2));
+    expect(searchCalls(server)[1]).toContain('content_languages=he');
+    expect(events[1].searchId).not.toBe(events[0].searchId);
+  });
+
   // Stats come from the filters saga (takeLatest) for the url's query. A
   // fetched result remounts the filters (the page shows its loader); a cached
   // one does not, so the stats must follow the query by themselves.
@@ -270,6 +288,37 @@ describe('Search chronicles events', () => {
     await waitFor(() => expect(statsCalls(server)).toHaveLength(3));
     expect(statsCalls(server)[2]).toContain('q=love');
     expect(searchCalls(server)).toHaveLength(2);
+  });
+});
+
+describe('Search filters and the url', () => {
+  let server;
+  afterEach(() => server.close());
+
+  const contentTypes = store => filterSelectors.getFilterByName(store.getState().filters, 'search', FN_CONTENT_TYPE)?.values || [];
+
+  // Back to a cached result neither fetches nor remounts the filters.
+  it('Back to a cached search brings the filters back to the url', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store, history } = renderSearch('/en/search?q=love');
+    await screen.findByText(/A unit about love/);
+
+    act(() => {
+      store.dispatch(filters.setFilterValueMulti('search', FN_CONTENT_TYPE, ['LESSON_PART']));
+    });
+    await waitFor(() => expect(createPath(history.location)).toBe('/en/search?q=love&content_type=LESSON_PART'));
+    await waitFor(() => expect(searchCalls(server)).toHaveLength(2));
+    await screen.findByText(/A unit about love/);
+
+    await act(async () => history.back());
+    await waitFor(() => expect(createPath(history.location)).toBe('/en/search?q=love'));
+    expect(searchCalls(server)).toHaveLength(2);
+    await waitFor(() => expect(contentTypes(store)).toEqual([]));
+
+    act(() => {
+      store.dispatch(filters.setFilterValueMulti('search', FN_CONTENT_TYPE, ['CLIP']));
+    });
+    await waitFor(() => expect(createPath(history.location)).toBe('/en/search?q=love&content_type=CLIP'));
   });
 });
 

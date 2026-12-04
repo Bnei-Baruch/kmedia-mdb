@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Trans, withTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
+import isEqual from 'lodash/isEqual';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Container, Divider } from 'semantic-ui-react';
@@ -17,12 +18,14 @@ import { isEmpty } from '../../helpers/utils';
 import logger from '../../helpers/logger';
 import { getQuery, isDebMode, stringify } from '../../helpers/url';
 import { GenerateSearchId } from '../../helpers/search';
+import { filtersTransformer } from '../../filters';
+import { actions as filtersActions, selectors as filtersSelectors } from '../../redux/modules/filters';
 
 import { useSearchQuery } from '../../redux/api/search';
 import { useRefetchIfMdbWiped } from '../../redux/api/mdbCache';
 import { toWipErr } from '../../redux/api/errors';
 import { actions as chroniclesActions } from '../../redux/modules/chronicles';
-import { searchArgsFromUrl } from './searchArgs';
+import { SEARCH_NAMESPACE, searchArgsFromUrl } from './searchArgs';
 import WipErr from '../shared/WipErr/WipErr';
 import SectionFiltersWithMobile from '../shared/SectionFiltersWithMobile';
 import Pagination from '../Pagination/Pagination';
@@ -124,23 +127,40 @@ const SearchResults = ({ t }) => {
 
   // One chronicles search event, with its own searchId, per search the user
   // runs: each navigation to a result (new query, the same query again, page,
-  // sort, back) has its own location key, whether the result came from the
-  // network or the cache. A refetch for the same location (mdb wiped) is not
-  // a new search. Result clicks report the shown search's id.
+  // sort, back) has its own location key, and a content language change new
+  // args; from the network or the cache. A refetch for the same location and
+  // args (mdb wiped under "Show all content") is not a new search. Result
+  // clicks report the shown search's id.
   const dispatch          = useDispatch();
   const [shown, setShown] = useState({ key: null, searchId: null });
   const { currentData }   = searchQuery;
+  const searchKey         = `${location.key}|${JSON.stringify(args)}`;
   useEffect(() => {
-    if (!args || !currentData || isFetching || shown.key === location.key) {
+    if (!args || !currentData || isFetching || shown.key === searchKey) {
       return;
     }
 
     const searchId = GenerateSearchId();
-    setShown({ key: location.key, searchId });
+    setShown({ key: searchKey, searchId });
     const result = { ...currentData, search_result: { ...currentData.search_result, searchId } };
     dispatch(chroniclesActions.searchShown({ args, result }));
-  }, [args, currentData, isFetching, location.key, shown.key, dispatch]);
-  const shownSearchId = shown.key === location.key ? shown.searchId : null;
+  }, [args, currentData, isFetching, searchKey, shown.key, dispatch]);
+  const shownSearchId = shown.key === searchKey ? shown.searchId : null;
+
+  // The filters UI (checkboxes, labels, stats, the next filter click) reads
+  // the filters in redux; the hits follow the url. Filters hydrate from the
+  // url when they mount, which a cached result (e.g. Back) doesn't cause:
+  // bring redux to the url whenever they differ.
+  const store = useStore();
+  useEffect(() => {
+    const fromUrl   = filtersTransformer.fromQueryParams(getQuery(location));
+    const inRedux   = filtersSelectors.getNotEmptyFilters(store.getState().filters, SEARCH_NAMESPACE);
+    const fromRedux = filtersTransformer.fromQueryParams(filtersTransformer.toQueryParams(inRedux));
+    if (!isEqual(fromUrl, fromRedux)) {
+      dispatch(filtersActions.setHydratedFilterValues(SEARCH_NAMESPACE, fromUrl));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
   const queryResult                 = data || false;
   const searchResults               = queryResult.search_result;
 
