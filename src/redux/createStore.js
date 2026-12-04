@@ -19,7 +19,6 @@ import lists from './modules/lists';
 import sources from './modules/sources';
 import tags from './modules/tags';
 import mdb from './modules/mdb';
-import search from './modules/search';
 import assets from './modules/assets';
 import recommended from './modules/recommended';
 import chronicles from './modules/chronicles';
@@ -77,7 +76,6 @@ const setupReducers = history => ({
   sources,
   tags,
   mdb,
-  search,
   assets,
   recommended,
   chronicles,

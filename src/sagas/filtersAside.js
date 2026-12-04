@@ -14,7 +14,6 @@ import { isEmpty } from '../helpers/utils';
 import { filtersTransformer } from '../filters';
 import { selectors as filterSelectors } from '../redux/modules/filters';
 import { selectors as settingsSelectors } from '../redux/modules/settings';
-import { selectors as searchSelectors } from '../redux/modules/search';
 import { actions, types } from '../redux/modules/filtersAside';
 import { settingsGetUILangSelector, settingsGetContentLanguagesSelector } from '../redux/selectors';
 import { actions as mdbActions } from '../redux/modules/mdb';
@@ -170,13 +169,10 @@ export function* fetchLanguageStat(params, namespace, dataL = {}, isPrepare, cou
 }
 
 export function* fetchElasticStat(action) {
-  const filters          = yield select(state => filterSelectors.getFilters(state.filters, 'search'));
-  const apiParams        = filtersTransformer.toApiParams(filters);
-  const filterKeyValues  = Object.entries(apiParams).map(([v, k]) => `${v}:${k}`).join(' ');
-  const filterParams     = filterKeyValues ? ` ${filterKeyValues}` : '';
+  // The query and filters come from the url (Filters), like the hits.
+  const { query = '', filterParams = '' } = action.payload;
   const uiLang           = yield select(settingsGetUILangSelector);
   const contentLanguages = yield select(state => settingsSelectors.getContentLanguages(state.settings));
-  const query            = yield select(state => searchSelectors.getQuery(state.search));
   const q                = query.trim() ? `${query.trim()}${filterParams}` : filterParams;
 
   try {
