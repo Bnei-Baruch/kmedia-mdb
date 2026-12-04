@@ -655,6 +655,7 @@ export function* search(action) {
 
       if (!seriesLoaded) {
         // Load lesson series if were not loaded yet or language was changed.
+        // putResolve waits for the query.
         requests.push(putResolve(lessonsApi.endpoints.allSeries.initiate(
           { uiLanguage: uiLang, contentLanguages, withUnits: true },
           { subscribe: false }
