@@ -1,7 +1,7 @@
 import { lessonsApi } from './lessons';
 import { selectors as lessons } from '../modules/lessons';
 import { actions as settings } from '../modules/settings';
-import { fetchedUrl, makeStore, respond } from './testing/store';
+import { deferredFetch, fetchedUrl, makeStore, respond } from './testing/store';
 
 const args = { uiLanguage: 'en', contentLanguages: ['en'], withUnits: true };
 
@@ -103,5 +103,29 @@ describe('lessonsApi.allSeries + lessons slice', () => {
     expect(global.fetch).toHaveBeenCalledTimes(3);
     expect(store.getState().mdb.cById.s1).toBeDefined();
     expect(lessons.getSeriesIDs(store.getState().lessons)).toEqual(['s1', 's2']);
+  });
+
+  it('drops a response that lands after a content language change, without an error', async () => {
+    const { fetch, answer } = deferredFetch();
+    global.fetch = fetch;
+    const store  = makeStore();
+    const named  = name => ({ total: 1, collections: [{ id: 's1', name, tag_id: ['t1'] }] });
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['en'] }));
+
+    const en = store.dispatch(lessonsApi.endpoints.allSeries.initiate({ ...args, contentLanguages: ['en'] }));
+    await new Promise(r => setTimeout(r, 0));
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['he'] }));
+    const he = store.dispatch(lessonsApi.endpoints.allSeries.initiate({ ...args, contentLanguages: ['he'] }));
+    await new Promise(r => setTimeout(r, 0));
+
+    await answer(/content_languages=he/, named('HE'));
+    await answer(/content_languages=en/, named('EN'));
+    await Promise.all([en, he]);
+
+    const state = store.getState();
+    expect(state.mdb.cById.s1.name).toBe('HE');
+    expect(lessons.getErrors(state.lessons).series).toBeNull();
+    expect(lessons.getWip(state.lessons).series).toBe(false);
+    expect(lessons.getSeriesIDs(state.lessons)).toEqual(['s1']);
   });
 });
