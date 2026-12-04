@@ -183,7 +183,7 @@
     ],
     "snapshotSerializers": [],
     "transformIgnorePatterns": [
-      "node_modules/(?!(axios|@standard-schema)/)"
+      "[/\\\\]node_modules[/\\\\](?!(@standard-schema|axios)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$"
     ]
   },
   "browserslist": {

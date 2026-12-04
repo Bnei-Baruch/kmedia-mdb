@@ -7,7 +7,10 @@ import MediaHelper from '../../helpers/media';
 import { actions as settingsActions } from './settings';
 import { actions as ssrActions } from './ssr';
 import { isEmpty } from '../../helpers/utils';
-import { backendApi } from '../api/backendApi';
+// Import the endpoint modules themselves: matching on the shared api's
+// endpoints only worked if something else had injected them first.
+import { simpleModeApi } from '../api/simpleMode';
+import { musicApi } from '../api/music';
 
 const freshStore = () => ({
   cById       : {},
@@ -491,7 +494,7 @@ const mdbSlice = createSlice({
       .addCase(ssrActions.prepare, onSSRPrepare)
       .addCase(settingsActions.setContentLanguages, () => freshStore())
       .addMatcher(
-        backendApi.endpoints.simpleMode.matchFulfilled,
+        simpleModeApi.endpoints.simpleMode.matchFulfilled,
         (state, { payload }) => {
           const { lessons, others } = payload;
           onReceiveCollections(state, lessons);
@@ -499,7 +502,7 @@ const mdbSlice = createSlice({
         }
       )
       .addMatcher(
-        backendApi.endpoints.music.matchFulfilled,
+        musicApi.endpoints.music.matchFulfilled,
         (state, { payload }) => {
           const { music } = payload;
           onReceiveCollections(state, music);
