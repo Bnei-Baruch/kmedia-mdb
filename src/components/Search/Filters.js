@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Checkbox, Container, Header, List, Segment } from 'semantic-ui-react';
 
 import { actions } from '../../redux/modules/filtersAside';
+import { filterParamsFromUrl } from './searchArgs';
 import { getQuery, stringify } from '../../helpers/url';
 import { FN_SORT_BY_FILTER, FN_TOPICS_MULTI, FN_SOURCES_MULTI } from '../../helpers/consts';
 
@@ -61,15 +62,19 @@ const Filters = ({ namespace }) => {
   const { t }        = useTranslation();
 
   const dispatch = useDispatch();
-  const query    = getQuery(useLocation()).q || '';
+  const urlQuery     = getQuery(useLocation());
+  const query        = urlQuery.q || '';
+  const filterParams = filterParamsFromUrl(urlQuery);
 
-  // Stats for the current query. The saga takes the latest request, so a
-  // query change while loading, or after a failure, still refetches.
+  // Stats for the url's query and filters, as the hits. Not the filters in
+  // redux: SearchResults syncs those from the url in its own effect, which
+  // runs after this one. The saga takes the latest request, so a change while
+  // loading, or after a failure, still refetches.
   useEffect(() => {
     if (isHydrated) {
-      dispatch(actions.fetchElasticStats(namespace, query));
+      dispatch(actions.fetchElasticStats(namespace, query, filterParams));
     }
-  }, [dispatch, isHydrated, namespace, query]);
+  }, [dispatch, isHydrated, namespace, query, filterParams]);
 
   const handleOnHydrated = () => setIsHydrated(true);
 

@@ -169,13 +169,10 @@ export function* fetchLanguageStat(params, namespace, dataL = {}, isPrepare, cou
 }
 
 export function* fetchElasticStat(action) {
-  const filters          = yield select(state => filterSelectors.getFilters(state.filters, 'search'));
-  const apiParams        = filtersTransformer.toApiParams(filters);
-  const filterKeyValues  = Object.entries(apiParams).map(([v, k]) => `${v}:${k}`).join(' ');
-  const filterParams     = filterKeyValues ? ` ${filterKeyValues}` : '';
+  // The query and filters come from the url (Filters), like the hits.
+  const { query = '', filterParams = '' } = action.payload;
   const uiLang           = yield select(settingsGetUILangSelector);
   const contentLanguages = yield select(state => settingsSelectors.getContentLanguages(state.settings));
-  const query            = action.payload.query || '';
   const q                = query.trim() ? `${query.trim()}${filterParams}` : filterParams;
 
   try {

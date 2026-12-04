@@ -320,6 +320,21 @@ describe('Search filters and the url', () => {
     });
     await waitFor(() => expect(createPath(history.location)).toBe('/en/search?q=love&content_type=CLIP'));
   });
+
+  // Filters (a child) fetch stats before SearchResults syncs redux from the
+  // url: the stats must take their filters from the url.
+  it('Back to a cached filtered search fetches the stats with its filters', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { history } = renderSearch('/en/search?q=love&content_type=LESSON_PART');
+    await screen.findByText(/A unit about love/);
+
+    await act(async () => history.push('/en/search?q=peace'));
+    await waitFor(() => expect(searchCalls(server)).toHaveLength(2));
+    await screen.findByText(/A unit about love/);
+    await act(async () => history.back());
+    await waitFor(() => expect(decodeURIComponent(statsCalls(server).at(-1))).toMatch(/q=love[ +]content_type:LESSON_PART&/));
+    expect(searchCalls(server)).toHaveLength(2);
+  });
 });
 
 describe('OmniBox', () => {
@@ -363,6 +378,20 @@ describe('OmniBox', () => {
     enter();
 
     expect(location()).toBe('/en/search?q=love&sort_by=newertoolder');
+  });
+
+  it('a new query clears the filters in redux too', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store } = renderSearch('/en/search?q=old&content_type=LESSON_PART', <OmniBox/>);
+    act(() => {
+      store.dispatch(filters.setHydratedFilterValues('search', { [FN_CONTENT_TYPE]: ['LESSON_PART'] }));
+    });
+
+    type('love');
+    enter();
+
+    expect(location()).toBe('/en/search?q=love');
+    expect(filterSelectors.getFilterByName(store.getState().filters, 'search', FN_CONTENT_TYPE)?.values || []).toEqual([]);
   });
 
   it('the same query keeps the page', async () => {
