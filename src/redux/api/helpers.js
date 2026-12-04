@@ -18,7 +18,8 @@ export const byIdsUrl = (path, ids, { uiLanguage, contentLanguages }, extra = {}
   ...extra
 })}`;
 
-// View counts for units we don't have yet. Failures only lose the counts.
+// View counts for units we don't have yet. Failures only lose the counts:
+// this runs in the search's and dashboard's Promise.all, so nothing may throw.
 export const fetchViews = async (uids, api) => {
   const { dispatch, getState } = api;
   const state   = getState();
@@ -27,15 +28,20 @@ export const fetchViews = async (uids, api) => {
     return;
   }
 
-  // The feed is not under API_BACKEND; its url may be relative.
-  const res = await anyUrlQuery({ url: feedUrl('views'), method: 'POST', body: { uids: missing } }, api, {});
-  if (res.error) {
-    logger.error('error load views', res.error);
-    return;
-  }
+  try {
+    // The feed is not under API_BACKEND. A relative url works in the browser
+    // only; on the server building the request throws (caught here).
+    const res = await anyUrlQuery({ url: feedUrl('views'), method: 'POST', body: { uids: missing } }, api, {});
+    if (res.error) {
+      logger.error('error load views', res.error);
+      return;
+    }
 
-  const { views } = res.data;
-  if (Array.isArray(views) && views.length > 0) {
-    dispatch(recommendedActions.receiveViews(Object.fromEntries(missing.map((uid, i) => [uid, views[i]]))));
+    const views = res.data?.views;
+    if (Array.isArray(views) && views.length > 0) {
+      dispatch(recommendedActions.receiveViews(Object.fromEntries(missing.map((uid, i) => [uid, views[i]]))));
+    }
+  } catch (err) {
+    logger.error('error load views', err);
   }
 };

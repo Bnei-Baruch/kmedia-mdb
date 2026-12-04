@@ -91,6 +91,17 @@ describe('searchApi.search', () => {
     console.error.mockRestore();
   });
 
+  it('a views service answering 200 with no body only loses the counts', async () => {
+    server = mockServer([[/views/, null], ...routes([hit('u1', 'units')])]);
+    const store = makeStore();
+
+    const { data, error } = await store.dispatch(searchApi.endpoints.search.initiate(arg));
+
+    expect(error).toBeUndefined();
+    expect(data.search_result.hits.hits).toHaveLength(1);
+    expect(store.getState().mdb.cuById.u1).toBeDefined();
+  });
+
   // Content languages en -> he,en -> en within keepUnusedDataFor: the en result
   // is still cached, but both language changes wiped the units it points at.
   it('drops units that land after a content language change', async () => {
