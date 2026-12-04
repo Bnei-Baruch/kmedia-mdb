@@ -93,6 +93,30 @@ describe('searchApi.search', () => {
 
   // Content languages en -> he,en -> en within keepUnusedDataFor: the en result
   // is still cached, but both language changes wiped the units it points at.
+  it('drops units that land after a content language change', async () => {
+    let releaseEn;
+    const enUnits = new Promise(r => {
+      releaseEn = () => r({ content_units: [{ id: 'u1', name: 'EN' }], total: 1 });
+    });
+    server = mockServer([
+      [/content_units\?.*content_languages=en(&|$)/, () => enUnits],
+      [/content_units\?.*content_languages=he(&|$)/, { content_units: [{ id: 'u1', name: 'HE' }], total: 1 }],
+      ...routes([hit('u1', 'units')])
+    ]);
+    const store = makeStore();
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['en'] }));
+
+    const en = store.dispatch(searchApi.endpoints.search.initiate(arg));
+    await new Promise(r => setTimeout(r, 0));
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['he'] }));
+    const he = await store.dispatch(searchApi.endpoints.search.initiate({ ...arg, contentLanguages: ['he'] }));
+    releaseEn();
+    await en;
+
+    expect(he.error).toBeUndefined();
+    expect(store.getState().mdb.cuById.u1.name).toBe('HE');
+  });
+
   it('refetches after a language round trip', async () => {
     server = mockServer(routes([hit('u1', 'units')]));
     const store = makeStore();

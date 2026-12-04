@@ -1,7 +1,7 @@
 import { backendApi } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { byIdsUrl, fetchViews } from './helpers';
-import { refetchIfMdbWiped } from './mdbCache';
+import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
 import { GenerateSearchId } from '../../helpers/search';
 import { actions as mdbActions } from '../modules/mdb';
 import { actions as postsActions } from '../modules/publications';
@@ -34,6 +34,7 @@ export const searchApi = backendApi.injectEndpoints({
 
       queryFn: async (arg, api, _extra, baseQuery) => {
         const { q, sortBy, uiLanguage, contentLanguages, deb, pageNo, pageSize = 20 } = arg;
+        const guard = mdbWriteGuard(api, contentLanguages);
 
         const res = await baseQuery(`search?${Requests.makeParams({
           q,
@@ -72,6 +73,10 @@ export const searchApi = backendApi.injectEndpoints({
         const failed = [units, collections, posts].find(r => r?.error);
         if (failed) {
           return failed;
+        }
+
+        if (guard.stale()) {
+          return STALE_RESPONSE;
         }
 
         units && api.dispatch(mdbActions.receiveContentUnits(units.data.content_units));
