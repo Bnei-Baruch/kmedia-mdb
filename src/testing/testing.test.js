@@ -8,6 +8,7 @@ import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 // Deliberately no import of any api/* module first: renderPage has to work in a fresh file.
 import { renderPage } from './renderPage';
 import { mockServer } from './server';
+import { respond } from '../redux/api/testing/store';
 
 const Where = () => {
   const { pathname } = useLocation();
@@ -105,4 +106,11 @@ test('a route that answers undefined is an empty 200 for RTK Query and axios', a
   expect(res.data).toBeUndefined();
 
   server.close();
+});
+
+test('respond() without a body is an empty 200 for RTK Query', async () => {
+  const api    = { signal: new AbortController().signal, dispatch: () => {}, getState: () => ({}) };
+  const result = await fetchBaseQuery({ fetchFn: () => respond(200) })('http://api.test/x', api, {});
+  expect(result.error).toBeUndefined();
+  expect(result.data).toBeNull();
 });

@@ -16,6 +16,20 @@ import axios from 'axios';
  * fetch is a plain function, not jest.fn: CRA's resetMocks would empty a mock
  * between tests, so a server made in beforeAll would stop answering.
  */
+/**
+ * A minimal fetch Response, enough for RTK's fetchBaseQuery. An undefined body
+ * is empty, as with axios (JSON.stringify(undefined) would give undefined).
+ */
+export const jsonResponse = (status, body) => ({
+  ok     : status < 400,
+  status,
+  headers: new Map([['content-type', 'application/json']]),
+  clone() {
+    return this;
+  },
+  text: () => Promise.resolve(body === undefined ? '' : JSON.stringify(body))
+});
+
 export const mockServer = routes => {
   const calls     = [];
   const unmatched = [];
@@ -36,16 +50,7 @@ export const mockServer = routes => {
   const originalAdapter = axios.defaults.adapter;
   const originalFetch   = global.fetch;
 
-  global.fetch = req => Promise.resolve(answer(String(req.url || req))).then(({ status, body }) => ({
-    ok     : status < 400,
-    status,
-    headers: new Map([['content-type', 'application/json']]),
-    clone() {
-      return this;
-    },
-    // A route that answers undefined is an empty body, as with axios (JSON.stringify gives undefined).
-    text: () => Promise.resolve(body === undefined ? '' : JSON.stringify(body))
-  }));
+  global.fetch = req => Promise.resolve(answer(String(req.url || req))).then(({ status, body }) => jsonResponse(status, body));
 
   axios.defaults.adapter = config => {
     const url = axios.getUri(config);
