@@ -4,7 +4,6 @@ import { sagas as mdb } from './mdb';
 import { sagas as preparePage } from './preparePage';
 import { sagas as publications } from './publications';
 import { sagas as events } from './events';
-import { sagas as lessons } from './lessons';
 import { sagas as filters } from './filters';
 import { sagas as filtersAside } from './filtersAside';
 import { sagas as lists } from './lists';
@@ -24,7 +23,6 @@ const allSagas = [
   ...preparePage,
   ...publications,
   ...events,
-  ...lessons,
   ...filters,
   ...filtersAside,
   ...lists,
