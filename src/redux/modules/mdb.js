@@ -492,7 +492,8 @@ const mdbSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(ssrActions.prepare, onSSRPrepare)
-      .addCase(settingsActions.setContentLanguages, () => freshStore())
+      // wipedAt: cached RTK entries older than this point at entities that are gone.
+      .addCase(settingsActions.setContentLanguages, (state, { meta }) => ({ ...freshStore(), wipedAt: meta?.at ?? 0 }))
       .addMatcher(
         simpleModeApi.endpoints.simpleMode.matchFulfilled,
         (state, { payload }) => {

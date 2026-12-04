@@ -1,10 +1,13 @@
 import { backendApi } from './backendApi';
 import { cmsUrl, Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
+import { refetchIfMdbWiped } from './mdbCache';
 
 export const homeApi = backendApi.injectEndpoints({
   endpoints: builder => ({
     home: builder.query({
+      forceRefetch: refetchIfMdbWiped,
+
       // queryFn, not query: the entities go to the mdb slice (the page's
       // denormalizing selectors read them there) before the query resolves,
       // so SSR, which waits for running queries, renders them. The cache keeps
