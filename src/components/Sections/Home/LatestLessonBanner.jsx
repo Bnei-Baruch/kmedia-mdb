@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { useInterval } from '../../../helpers/timer';
 import { useSelector } from 'react-redux';
 import Promoted from './Promoted';
-import { homeGetBannerSelector } from '../../../redux/selectors';
+import { useBannersQuery } from '../../../redux/api/home';
+import { settingsGetContentLanguagesSelector } from '../../../redux/selectors';
 
 const SWITCH_BANNERS_TIMEOUT = 5 * 1000; // every 5 sec
 
 const LatestLessonBanner = () => {
 
-  const banners = useSelector(homeGetBannerSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
+  const { data }         = useBannersQuery({ contentLanguages });
+  const banners          = { data: data || [] };
 
   const [idx, setIdx] = useState(0);
 
