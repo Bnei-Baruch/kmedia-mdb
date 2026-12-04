@@ -22,7 +22,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
   });
 
   it('fills mdb and the lessons slice series ids', async () => {
-    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    global.fetch = vi.fn(() => respond(200, seriesResponse));
     const store  = makeStore();
 
     const pending = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
@@ -43,7 +43,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
   });
 
   it('series by tag now find their collections', async () => {
-    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    global.fetch = vi.fn(() => respond(200, seriesResponse));
     const store  = makeStore();
     await store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
 
@@ -53,7 +53,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
   });
 
   it('records the error', async () => {
-    global.fetch = jest.fn(() => respond(500, { error: 'boom' }));
+    global.fetch = vi.fn(() => respond(500, { error: 'boom' }));
     const store  = makeStore();
 
     await store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
@@ -67,7 +67,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
   // subscribe: false, as the search saga calls it: there RTK's condition
   // rejection reaches the slice (a subscribing call drops it in the middleware).
   it('a second request while cached does not record an error', async () => {
-    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    global.fetch = vi.fn(() => respond(200, seriesResponse));
     const store  = makeStore();
     const sub    = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
     await sub;
@@ -81,7 +81,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
 
   it('a second request while the first is loading keeps it in progress, with no error', async () => {
     let release;
-    global.fetch = jest.fn(() => new Promise(r => (release = () => r(respond(200, seriesResponse)))));
+    global.fetch = vi.fn(() => new Promise(r => (release = () => r(respond(200, seriesResponse)))));
     const store  = makeStore();
     const first  = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args, { subscribe: false }));
     const second = store.dispatch(lessonsApi.endpoints.allSeries.initiate(args, { subscribe: false }));
@@ -97,7 +97,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
   });
 
   it('a content language change forgets the series', async () => {
-    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    global.fetch = vi.fn(() => respond(200, seriesResponse));
     const store  = makeStore();
     await store.dispatch(lessonsApi.endpoints.allSeries.initiate(args));
 
@@ -109,7 +109,7 @@ describe('lessonsApi.allSeries + lessons slice', () => {
   // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
   // is still cached, but both language changes wiped mdb and the slice ids.
   it('refetches after a language round trip', async () => {
-    global.fetch = jest.fn(() => respond(200, seriesResponse));
+    global.fetch = vi.fn(() => respond(200, seriesResponse));
     const store  = makeStore();
     const visit  = async contentLanguages => {
       const sub = store.dispatch(lessonsApi.endpoints.allSeries.initiate({ ...args, contentLanguages }));
