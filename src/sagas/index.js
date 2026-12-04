@@ -14,7 +14,6 @@ import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
 import { sagas as playlist } from './playlist';
 import { sagas as fetchImage } from './fetchImage';
-import { sagas as textPage } from './textPage';
 
 const allSagas = [
   ...mdb,
@@ -30,8 +29,7 @@ const allSagas = [
   ...my,
   ...myNotes,
   ...playlist,
-  ...fetchImage,
-  ...textPage
+  ...fetchImage
 ];
 
 export function* rootSaga() {

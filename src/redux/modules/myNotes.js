@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { actions as textPageActions } from './textPage';
+import { FETCH_SUBJECT } from './textPage';
 
 export const NOTE_STATUS = {
   edit     : 1,
@@ -80,7 +80,7 @@ const myNotesService = createSlice({
     setStatus    : (state, { payload }) => void (state.noteStatus = payload ?? NOTE_STATUS.none)
   },
   extraReducers: builder => {
-    builder.addCase(textPageActions.fetchSubject, state => void (state.noteStatus = NOTE_STATUS.none));
+    builder.addCase(`${FETCH_SUBJECT}/pending`, state => void (state.noteStatus = NOTE_STATUS.none));
   },
 
   selectors: {
