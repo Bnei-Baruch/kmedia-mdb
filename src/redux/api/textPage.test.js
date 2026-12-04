@@ -1,5 +1,6 @@
 import { waitFor } from '@testing-library/react';
 import { fetchSubject } from './textPage';
+import { mdbApi } from './mdb';
 import createStore from '../createStore';
 import { createMemoryHistory } from 'history';
 import { actions as mdbActions } from '../modules/mdb';
@@ -97,6 +98,47 @@ describe('textPage fetchSubject', () => {
     expect(server.calls.filter(u => u.includes('labels?'))).toHaveLength(3);
     expect(s.getState().textPage.subject.id).toBe('t1');
     expect(s.getState().mdb.labelById.l1).toBeTruthy();
+  });
+
+  it('loads the unit again when the content languages change meanwhile', async () => {
+    let releaseEn;
+    server  = mockServer([
+      [/content_units\/t1\?.*content_languages=en(&|$)/, () => new Promise(r => (releaseEn = () => r({ ...textUnit(), name: 'EN' })))],
+      [/content_units\/t1\?.*content_languages=he(&|$)/, { ...textUnit(), name: 'HE' }],
+      ...routes()
+    ]);
+    const s = store();
+
+    const pending = s.dispatch(fetchSubject('t1'));
+    await new Promise(r => setTimeout(r, 0));
+    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+    releaseEn();
+    await pending;
+    await new Promise(r => setTimeout(r, 0));
+
+    expect(server.calls.filter(u => u.includes('content_units/t1'))).toHaveLength(2);
+    expect(s.getState().textPage.wipErr).toEqual({ wip: false, err: null });
+    expect(s.getState().mdb.cuById.t1.name).toBe('HE');
+    expect(server.calls.filter(u => u.includes('labels?')).every(u => /content_languages=he(&|$)/.test(u))).toBe(true);
+  });
+
+  it('drops labels that land after a content language change', async () => {
+    let releaseEn;
+    server  = mockServer([
+      [/labels\?.*content_languages=en(&|$)/, () => new Promise(r => (releaseEn = () => r({ labels: [{ id: 'l1', name: 'EN' }] })))],
+      [/labels\?.*content_languages=he(&|$)/, { labels: [{ id: 'l1', name: 'HE' }] }]
+    ]);
+    const s    = store();
+    const args = { content_unit: 't1', uiLanguage: 'en' };
+
+    const en = s.dispatch(mdbApi.endpoints.labels.initiate({ ...args, contentLanguages: ['en'] }));
+    await new Promise(r => setTimeout(r, 0));
+    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+    await s.dispatch(mdbApi.endpoints.labels.initiate({ ...args, contentLanguages: ['he'] }));
+    releaseEn();
+    await en;
+
+    expect(s.getState().mdb.labelById.l1.name).toBe('HE');
   });
 
   it('is in progress while loading and resets the note status', async () => {
