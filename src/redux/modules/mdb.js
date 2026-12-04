@@ -504,8 +504,8 @@ const mdbSlice = createSlice({
       .addMatcher(
         musicApi.endpoints.music.matchFulfilled,
         (state, { payload }) => {
-          const { music } = payload;
-          onReceiveCollections(state, music);
+          // The endpoint returns the /collections response as is.
+          onReceiveCollections(state, payload.collections);
         }
       );
   },
