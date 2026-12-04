@@ -39,7 +39,7 @@ export const tagsApi = backendApi.injectEndpoints({
           cuIDs.length ? baseQuery(byIdsUrl('content_units', cuIDs, langs)) : null,
           cIDs.length ? baseQuery(byIdsUrl('collections', cIDs, langs)) : null,
           labelIDs.length ? baseQuery(`labels?${Requests.makeParams({ id: labelIDs, ...langParams(langs) })}`) : null,
-          mediaIDs.length ? fetchViews(mediaIDs, api, baseQuery) : null
+          mediaIDs.length ? fetchViews(mediaIDs, api) : null
         ]);
 
         units?.data && api.dispatch(mdbActions.fetchUnitsByIDsSuccess({ data: units.data.content_units }));
