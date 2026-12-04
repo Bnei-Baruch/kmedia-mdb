@@ -6,6 +6,7 @@ import isEqual from 'lodash/isEqual';
 import { filtersTransformer } from '../../../filters';
 import { getPageFromLocation } from '../../Pagination/withPagination';
 import { useTagDashboardQuery } from '../../../redux/api/tags';
+import { useRefetchIfMdbWiped } from '../../../redux/api/mdbCache';
 import {
   filtersGetFiltersSelector,
   settingsGetContentLanguagesSelector,
@@ -47,5 +48,6 @@ export const useTopicDashboard = () => {
   );
 
   const result = useTagDashboardQuery(args);
+  useRefetchIfMdbWiped(result);
   return { ...result, dashboard: result.data || EMPTY_DASHBOARD };
 };
