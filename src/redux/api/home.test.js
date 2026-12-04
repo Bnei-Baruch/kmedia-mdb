@@ -1,5 +1,6 @@
 import { homeApi } from './home';
 import { fetchedUrl, makeStore, respond } from './testing/store';
+import { actions as settingsActions } from '../modules/settings';
 
 // The real fetch, put back after each test.
 const originalFetch = global.fetch;
@@ -49,6 +50,41 @@ describe('homeApi', () => {
     ]);
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  describe('cached ids after mdb was wiped', () => {
+    const visit = async (store, contentLanguages) => {
+      const sub = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages }));
+      await sub;
+      sub.unsubscribe();
+    };
+
+    it('reuses the cache while mdb still has the entities', async () => {
+      global.fetch = jest.fn(() => respond(200, homeData(1)));
+      const store  = makeStore();
+
+      await visit(store, ['en']);
+      await visit(store, ['en']);
+
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
+    // is still cached, but both language changes wiped mdb.
+    it('refetches after a language round trip', async () => {
+      global.fetch = jest.fn(() => respond(200, homeData(1)));
+      const store  = makeStore();
+
+      await visit(store, ['en']);
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+      await visit(store, ['he', 'en']);
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+      await visit(store, ['en']);
+
+      expect(global.fetch).toHaveBeenCalledTimes(3);
+      expect(store.getState().mdb.cById.lesson1).toBeDefined();
+      expect(store.getState().mdb.cuById.unit1).toBeDefined();
+    });
   });
 
   it('fetches banners from the CMS host', async () => {
