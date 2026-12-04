@@ -15,7 +15,8 @@ describe('simpleModeApi', () => {
     consoleError.mockRestore();
   });
 
-  // Was `provideTags` (typo), so the SSR renderer's invalidateTags did nothing.
+  // Was `provideTags` (typo), so invalidating the tag on a language change
+  // (HandleLanguages) did not refetch simple mode.
   it('refetches when its tag is invalidated', async () => {
     global.fetch = jest.fn(() => respond(200, { lessons: [], others: [] }));
     const store  = makeStore();

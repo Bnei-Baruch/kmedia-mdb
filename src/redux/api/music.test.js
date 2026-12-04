@@ -26,7 +26,8 @@ describe('musicApi', () => {
     expect(store.getState().mdb.cById.song1).toBeDefined();
   });
 
-  it('refetches when its tag is invalidated (SSR renderer does this)', async () => {
+  // HandleLanguages invalidates this tag when the UI or content languages change.
+  it('refetches when its tag is invalidated', async () => {
     global.fetch = jest.fn(() => respond(200, { collections: [] }));
     const store  = makeStore();
 
