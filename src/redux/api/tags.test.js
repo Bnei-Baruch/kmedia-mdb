@@ -3,6 +3,7 @@ import createStore from '../createStore';
 import { createMemoryHistory } from 'history';
 import { mockServer, reply } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
+import { actions as settings } from '../modules/settings';
 
 const dashboard = items => ({ items, media_total: 7, text_total: 3 });
 const item      = (cu, extra = {}) => ({ content_unit_id: cu, is_text: false, ...extra });
@@ -81,5 +82,30 @@ describe('tagsApi.tagDashboard', () => {
     const res = await store.dispatch(tagsApi.endpoints.tagDashboard.initiate(args));
 
     expect(res.error.status).toBe(500);
+  });
+
+  // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
+  // is still cached, but both language changes wiped the units it points at.
+  it('refetches after a language round trip', async () => {
+    server = mockServer([
+      [/tags\/dashboard\?/, dashboard([item('u1')])],
+      [/content_units\?/, { content_units: [fx.unit('u1')], total: 1 }],
+      [/feed\.test\/views/, { views: [1] }]
+    ]);
+    const store = createStore(undefined, createMemoryHistory());
+    const visit = async contentLanguages => {
+      const sub = store.dispatch(tagsApi.endpoints.tagDashboard.initiate({ ...args, contentLanguages }));
+      await sub;
+      sub.unsubscribe();
+    };
+
+    await visit(['en']);
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    await visit(['he', 'en']);
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['en'] }));
+    await visit(['en']);
+
+    expect(server.calls.filter(u => u.includes('tags/dashboard'))).toHaveLength(3);
+    expect(store.getState().mdb.cuById.u1).toBeDefined();
   });
 });

@@ -2,6 +2,7 @@ import { backendApi } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { byIdsUrl, fetchViews, langParams } from './helpers';
+import { refetchIfMdbWiped } from './mdbCache';
 import logger from '../../helpers/logger';
 
 export const tagsApi = backendApi.injectEndpoints({
@@ -12,6 +13,8 @@ export const tagsApi = backendApi.injectEndpoints({
      * Returns { items: [{ cuID, cID, lID, isText }], mediaTotal, textTotal }.
      */
     tagDashboard: builder.query({
+      forceRefetch: refetchIfMdbWiped,
+
       queryFn: async ({ tag, pageNo, pageSize, filterParams = {}, ...langs }, api, _extra, baseQuery) => {
         const res = await baseQuery(`tags/dashboard?${Requests.makeParams({
           tag,
