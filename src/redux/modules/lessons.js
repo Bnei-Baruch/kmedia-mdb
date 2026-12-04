@@ -9,6 +9,7 @@ import { selectors as sources } from './sources';
 import { selectors as tags } from './tags';
 import { actions as ssrActions } from './ssr';
 import { lessonsApi } from '../api/lessons';
+import { isStaleResponse } from '../api/mdbCache';
 
 // Resolved per action, not at import: api/lessons -> mdb -> helpers -> filters
 // -> selectors -> this file is a cycle, so lessonsApi is undefined right now.
@@ -268,6 +269,10 @@ const lessonsSlice = createSlice({
       .addMatcher(matchRejected, (state, { payload, error, meta }) => {
         if (meta.condition) {
           return; // already cached, nothing was requested
+        }
+
+        if (isStaleResponse(payload)) {
+          return; // an older language's response, dropped; a newer request owns wip
         }
 
         state.wip.series    = false;
