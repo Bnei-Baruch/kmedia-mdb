@@ -66,7 +66,7 @@ export const searchApi = backendApi.injectEndpoints({
           lessonsSelectors.getSeriesLoaded(api.getState().lessons)
             ? null
             : api.dispatch(lessonsApi.endpoints.allSeries.initiate({ ...langs, withUnits: true }, { subscribe: false })),
-          cuIDs.length ? fetchViews(cuIDs, api, baseQuery) : null
+          cuIDs.length ? fetchViews(cuIDs, api) : null
         ]);
 
         const failed = [units, collections, posts].find(r => r?.error);

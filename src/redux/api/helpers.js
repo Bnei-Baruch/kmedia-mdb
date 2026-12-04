@@ -1,6 +1,7 @@
 import { feedUrl, Requests } from '../../helpers/Api';
 import { actions as recommendedActions, selectors as recommendedSelectors } from '../modules/recommended';
 import logger from '../../helpers/logger';
+import { anyUrlQuery } from './backendApi';
 
 // Shared pieces of queryFns that load mdb entities by id.
 
@@ -18,14 +19,16 @@ export const byIdsUrl = (path, ids, { uiLanguage, contentLanguages }, extra = {}
 })}`;
 
 // View counts for units we don't have yet. Failures only lose the counts.
-export const fetchViews = async (uids, { dispatch, getState }, baseQuery) => {
+export const fetchViews = async (uids, api) => {
+  const { dispatch, getState } = api;
   const state   = getState();
   const missing = uids.filter(uid => recommendedSelectors.getViews(state.recommended, uid) === -1);
   if (missing.length === 0) {
     return;
   }
 
-  const res = await baseQuery({ url: feedUrl('views'), method: 'POST', body: { uids: missing } });
+  // The feed is not under API_BACKEND; its url may be relative.
+  const res = await anyUrlQuery({ url: feedUrl('views'), method: 'POST', body: { uids: missing } }, api, {});
   if (res.error) {
     logger.error('error load views', res.error);
     return;
