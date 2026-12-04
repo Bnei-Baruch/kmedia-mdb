@@ -27,7 +27,7 @@ require('@babel/register')({
   ],
 });
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const app = process.env.NODE_ENV === 'development'
   ? require('./app-dev')
