@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { withTranslation } from 'react-i18next';
@@ -11,7 +11,7 @@ import {
   LANG_UKRAINIAN,
   DEFAULT_CONTENT_LANGUAGE
 } from '../../../helpers/consts';
-import { useHomeQuery } from '../../../redux/api/home';
+import { HOME_REFRESH_MS, useHomeQuery } from '../../../redux/api/home';
 import { toWipErr } from '../../../redux/api/errors';
 import { actions as publicationsActions } from '../../../redux/modules/publications';
 import WipErr from '../../shared/WipErr/WipErr';
@@ -25,8 +25,6 @@ import {
   settingsGetContentLanguagesSelector,
   settingsGetUILangSelector
 } from '../../../redux/selectors';
-
-const FETCH_TIMEOUT = 10 * 60 * 1000; // every 10 min
 
 const TWITTER_BY_LANG = new Map([
   [LANG_HEBREW, { username: 'laitman_co_il' }],
@@ -64,9 +62,9 @@ const HomePageContainer = ({ t }) => {
 
   // Polling replaces the saga-era fetch timestamp + useInterval. A language
   // change is a new cache key, so it fetches on its own.
-  const { data, isLoading, error } = useHomeQuery(
+  const { data, isLoading, isFetching, error } = useHomeQuery(
     { uiLanguage: uiLang, contentLanguages },
-    { pollingInterval: FETCH_TIMEOUT }
+    { pollingInterval: HOME_REFRESH_MS }
   );
 
   const latestLesson = useSelector(state => mdbLatestLessonSelector(state, data?.latestLessonID));
@@ -79,11 +77,18 @@ const HomePageContainer = ({ t }) => {
   const fetchTweetsList = useCallback((type, id, options) => dispatch(publicationsActions.fetchTweets(type, id, options)), [dispatch]);
   const latestTweets    = useSelector(publicationsLatestTweetsSelector);
 
-  // Blog and tweets are still sagas (publications module).
+  // Blog and tweets are still sagas (publications module). They refresh with
+  // the home feed: after /home was fetched here, not when it came from the
+  // cache or the server render (those already brought them).
+  const homeWasFetching = useRef(false);
   useEffect(() => {
-    fetchSocialMedia('blog', fetchBlogList, contentLanguages);
-    fetchSocialMedia('tweet', fetchTweetsList, contentLanguages);
-  }, [contentLanguages, fetchBlogList, fetchTweetsList]);
+    if (homeWasFetching.current && !isFetching) {
+      fetchSocialMedia('blog', fetchBlogList, contentLanguages);
+      fetchSocialMedia('tweet', fetchTweetsList, contentLanguages);
+    }
+
+    homeWasFetching.current = isFetching;
+  }, [isFetching, contentLanguages, fetchBlogList, fetchTweetsList]);
 
   const wipErr = WipErr({ wip: isLoading, err: toWipErr(error), t });
   if (wipErr) {
