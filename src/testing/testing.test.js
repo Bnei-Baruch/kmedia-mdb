@@ -3,6 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { Link, useLocation } from 'react-router-dom';
 import { push } from '@lagunovsky/redux-react-router';
 import axios from 'axios';
+import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 
 // Deliberately no import of any api/* module first: renderPage has to work in a fresh file.
 import { renderPage } from './renderPage';
@@ -63,18 +64,45 @@ describe('mockServer created in beforeAll', () => {
     expect(server.unmatched).toEqual(['http://api.test/nope']);
   });
 
-  test('close() puts the original fetch back', () => {
+  test('close() of a nested server puts the outer server back', () => {
+    const outerFetch   = global.fetch;
+    const outerAdapter = axios.defaults.adapter;
+    expect(outerFetch).not.toBe(originalFetch);
+
     const other = mockServer([]);
-    expect(global.fetch).not.toBe(originalFetch);
+    expect(global.fetch).not.toBe(outerFetch);
+    expect(axios.defaults.adapter).not.toBe(outerAdapter);
+
     other.close();
-    // The outer server's fetch is back, not undefined.
-    expect(typeof global.fetch).toBe('function');
+    expect(global.fetch).toBe(outerFetch);
+    expect(axios.defaults.adapter).toBe(outerAdapter);
   });
 });
 
-test('close() restores the fetch that was there before', () => {
-  const before = global.fetch;
+test('close() restores the fetch and axios adapter that were there before', () => {
+  const beforeFetch   = global.fetch;
+  const beforeAdapter = axios.defaults.adapter;
+
   const server = mockServer([]);
+  expect(global.fetch).not.toBe(beforeFetch);
+  expect(axios.defaults.adapter).not.toBe(beforeAdapter);
+
   server.close();
-  expect(global.fetch).toBe(before);
+  expect(global.fetch).toBe(beforeFetch);
+  expect(axios.defaults.adapter).toBe(beforeAdapter);
+});
+
+test('a route that answers undefined is an empty 200 for RTK Query and axios', async () => {
+  const server = mockServer([[/\/ping/, () => undefined]]);
+  const api    = { signal: new AbortController().signal, dispatch: () => {}, getState: () => ({}) };
+
+  const result = await fetchBaseQuery()('http://api.test/ping', api, {});
+  expect(result.error).toBeUndefined();
+  expect(result.data).toBeNull();
+
+  const res = await axios.get('http://api.test/ping');
+  expect(res.status).toBe(200);
+  expect(res.data).toBeUndefined();
+
+  server.close();
 });
