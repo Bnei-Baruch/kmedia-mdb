@@ -18,6 +18,7 @@ import logger from '../../helpers/logger';
 import { getQuery, isDebMode, stringify } from '../../helpers/url';
 
 import { useSearchQuery } from '../../redux/api/search';
+import { useRefetchIfMdbWiped } from '../../redux/api/mdbCache';
 import { toWipErr } from '../../redux/api/errors';
 import { searchArgsFromUrl } from './searchArgs';
 import WipErr from '../shared/WipErr/WipErr';
@@ -115,7 +116,9 @@ const SearchResults = ({ t }) => {
     [location.search, uiLanguage, contentLanguages, pageSize]
   );
 
-  const { data, isFetching, error } = useSearchQuery(args ?? skipToken);
+  const searchQuery                 = useSearchQuery(args ?? skipToken);
+  const { data, isFetching, error } = searchQuery;
+  useRefetchIfMdbWiped(searchQuery);
   const queryResult                 = data || false;
   const searchResults               = queryResult.search_result;
 

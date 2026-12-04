@@ -11,6 +11,7 @@ import { searchPage } from '../route/routesSSRData';
 import createStore from '../redux/createStore';
 import { actions as sources } from '../redux/modules/sources';
 import { actions as tags } from '../redux/modules/tags';
+import { actions as settings } from '../redux/modules/settings';
 import { SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG } from '../helpers/consts';
 import { mockServer } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
@@ -87,6 +88,26 @@ describe('Search page', () => {
     expect(await screen.findByText(/A unit about love/)).toBeTruthy();
     expect(store.getState().recommended.views.u1).toBe(7);
     expect(server.calls.find(u => u.includes('/search?'))).toContain('q=love');
+  });
+
+  // Show all content: the search args are all languages before and after.
+  it('searches again when content languages change under "Show all content"', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store } = renderSearch();
+    act(() => {
+      store.dispatch(settings.setShowAllContent(true));
+    });
+    await screen.findByText(/A unit about love/);
+    await waitFor(() => expect(store.getState().mdb.cuById.u1).toBeDefined());
+    const calls = searchCalls(server).length;
+
+    act(() => {
+      store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    });
+
+    await waitFor(() => expect(searchCalls(server).length).toBe(calls + 1));
+    await waitFor(() => expect(store.getState().mdb.cuById.u1).toBeDefined());
+    expect(screen.getByText(/A unit about love/)).toBeTruthy();
   });
 
   it('shows lesson series hits by tag (empty before the lessons fix)', async () => {
