@@ -17,8 +17,10 @@ describe('search saga', () => {
   let server;
   afterEach(() => server.close());
 
-  // The only app caller of allSeries: it waits for the query (putResolve).
-  it('loads the lesson series along with the hits', async () => {
+  // The only app caller of allSeries. SSR collects running queries before
+  // the saga starts allSeries, so only the saga waiting (putResolve) keeps
+  // the render until the series arrive: they must be there when the results are.
+  it('has the lesson series when the results land', async () => {
     server = mockServer([
       [/api\.test\/search\?/, searchResponse],
       [/content_units\?/, { content_units: [fx.unit('u1')], total: 1 }],
@@ -27,13 +29,21 @@ describe('search saga', () => {
     ]);
     const store = createStore(undefined, createMemoryHistory({ initialEntries: ['/en/search?q=love'] }));
 
+    let atResults;
+    const unsubscribe = store.subscribe(() => {
+      const state = store.getState();
+      if (atResults === undefined && searchSelectors.getQueryResult(state.search)?.search_result) {
+        atResults = { seriesIDs: lessons.getSeriesIDs(state.lessons), unit: state.mdb.cuById.u1 };
+      }
+    });
+
     store.dispatch(searchActions.updateQuery({ query: 'love', autocomplete: false }));
     store.dispatch(searchActions.search('love'));
 
-    await waitFor(() => expect(searchSelectors.getQueryResult(store.getState().search)).toBeTruthy());
-    const state = store.getState();
-    expect(lessons.getSeriesIDs(state.lessons)).toEqual(['ser1']);
-    expect(lessons.getErrors(state.lessons).series).toBeNull();
-    expect(state.mdb.cuById.u1).toBeDefined();
+    await waitFor(() => expect(atResults).toBeDefined());
+    unsubscribe();
+    expect(atResults.seriesIDs).toEqual(['ser1']);
+    expect(atResults.unit).toBeDefined();
+    expect(lessons.getErrors(store.getState().lessons).series).toBeNull();
   });
 });
