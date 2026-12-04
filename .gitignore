@@ -15,9 +15,11 @@ cc-test-reporter
 .claude/
 .DS_Store
 .env
-.env.local
-.env.staging
-.env.production
+# Local env files (.env.local, .env.production, .env.<name>, ...); shared ones are listed below.
+.env.*
+!.env.sample
+!.env.suitcase
+!.env.test
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
