@@ -358,6 +358,12 @@ const mdbSlice = createSlice({
       state.wip.units ||= {};
       state.wip.units[action.payload] = true;
     },
+    // Same wip flag as fetchUnit, without starting the mdb saga's own fetch
+    // (for mdbApi.unit, which fetches itself).
+    unitRequested   : (state, action) => {
+      state.wip.units ||= {};
+      state.wip.units[action.payload] = true;
+    },
     fetchUnitSuccess: (state, action) => {
       onReceiveContentUnits(state, [action.payload.data]);
       state.wip.units[action.payload.id]     = false;

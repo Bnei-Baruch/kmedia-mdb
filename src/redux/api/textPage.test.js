@@ -43,6 +43,8 @@ describe('textPage fetchSubject', () => {
 
     await s.dispatch(fetchSubject('t1'));
 
+    // Once: dispatching mdb's fetchUnit for the wip flag also started the mdb saga's fetch.
+    expect(server.calls.filter(u => u.includes('content_units/t1'))).toHaveLength(1);
     const { subject, file, wipErr } = s.getState().textPage;
     expect(subject.id).toBe('t1');
     expect(subject.languages).toEqual(['he', 'en']);
@@ -74,6 +76,27 @@ describe('textPage fetchSubject', () => {
 
     expect(server.calls.some(u => u.includes('content_units/t1'))).toBe(false);
     expect(s.getState().textPage.file.id).toBe('fen');
+  });
+
+  // Content languages en -> he,en -> en within keepUnusedDataFor: the en unit
+  // and labels entries are still cached, but both changes wiped mdb.
+  it('refetches the unit and labels after a language round trip', async () => {
+    server  = mockServer(routes());
+    const s = store();
+    const visit = async contentLanguages => {
+      s.dispatch(settingsActions.setContentLanguages({ contentLanguages }));
+      await s.dispatch(fetchSubject('t1'));
+      await new Promise(r => setTimeout(r, 0)); // labels are not awaited
+    };
+
+    await visit(['en']);
+    await visit(['he', 'en']);
+    await visit(['en']);
+
+    expect(server.calls.filter(u => u.includes('content_units/t1'))).toHaveLength(3);
+    expect(server.calls.filter(u => u.includes('labels?'))).toHaveLength(3);
+    expect(s.getState().textPage.subject.id).toBe('t1');
+    expect(s.getState().mdb.labelById.l1).toBeTruthy();
   });
 
   it('is in progress while loading and resets the note status', async () => {
