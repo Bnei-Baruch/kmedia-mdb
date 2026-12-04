@@ -21,4 +21,8 @@ export const mdbWriteGuard = ({ getState }, contentLanguages) => ({
   stale: () => !isEqual(contentLanguages, settings.getContentLanguages(getState().settings))
 });
 
-export const STALE_RESPONSE = { error: { status: 'CUSTOM_ERROR', error: 'content languages changed while loading' } };
+const STALE_MESSAGE         = 'content languages changed while loading';
+export const STALE_RESPONSE = { error: { status: 'CUSTOM_ERROR', error: STALE_MESSAGE } };
+
+/** For slices that match a query's rejection: a dropped stale response is no error. */
+export const isStaleResponse = payload => payload?.status === 'CUSTOM_ERROR' && payload.error === STALE_MESSAGE;

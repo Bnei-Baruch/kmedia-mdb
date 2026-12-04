@@ -2,6 +2,7 @@ import { backendApi, MDB_TAG } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { CT_LESSONS_SERIES } from '../../helpers/consts';
 import { actions as mdbActions } from '../modules/mdb';
+import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
 
 export const lessonsApi = backendApi.injectEndpoints({
   endpoints: builder => ({
@@ -10,7 +11,12 @@ export const lessonsApi = backendApi.injectEndpoints({
     allSeries: builder.query({
       providesTags: [MDB_TAG],
 
-      queryFn: async ({ uiLanguage, contentLanguages, withUnits = false }, { dispatch }, _extra, baseQuery) => {
+      queryFn: async ({ uiLanguage, contentLanguages, withUnits = false }, api, _extra, baseQuery) => {
+        const guard = mdbWriteGuard(api, contentLanguages);
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
         const res = await baseQuery(`collections?${Requests.makeParams({
           content_type     : CT_LESSONS_SERIES,
           ui_language      : uiLanguage,
@@ -23,7 +29,11 @@ export const lessonsApi = backendApi.injectEndpoints({
           return res;
         }
 
-        dispatch(mdbActions.receiveCollections(res.data.collections));
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
+        api.dispatch(mdbActions.receiveCollections(res.data.collections));
         return { data: res.data.collections.map(x => x.id) };
       }
     })
