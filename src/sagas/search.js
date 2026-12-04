@@ -1,4 +1,4 @@
-import { all, call, put, putResolve, select, takeEvery, takeLatest } from 'redux-saga/effects';
+import { all, call, put, select, takeEvery, takeLatest } from 'redux-saga/effects';
 
 import Api from '../helpers/Api';
 import { getQuery, updateQuery as urlUpdateQuery } from './helpers/url';
@@ -189,7 +189,8 @@ export function* search(action) {
 
       if (!seriesLoaded) {
         // Load lesson series if were not loaded yet or language was changed.
-        requests.push(putResolve(lessonsApi.endpoints.allSeries.initiate(
+        // put.resolve: redux-saga 0.16 has no putResolve; it waits for the query.
+        requests.push(put.resolve(lessonsApi.endpoints.allSeries.initiate(
           { uiLanguage: uiLang, contentLanguages, withUnits: true },
           { subscribe: false }
         )));
