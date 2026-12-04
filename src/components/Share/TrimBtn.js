@@ -1,10 +1,10 @@
 import React, { useContext, useState } from 'react';
 import moment from 'moment/moment';
 import { withTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { Button, Popup } from 'semantic-ui-react';
 
-import { actions } from '../../redux/modules/trim';
+import { useTrimMutation } from '../../redux/api/trim';
 import { ClientChroniclesContext } from '../../helpers/app-contexts';
 import { toHumanReadableTime } from '../../helpers/time';
 import { noop } from '../../helpers/utils';
@@ -21,7 +21,7 @@ const TrimBtn = ({ t }) => {
   const file                             = useSelector(playerGetFileSelector);
   const { language, quality, mediaType } = useSelector(playlistGetInfoSelector);
 
-  const dispatch = useDispatch();
+  const [trim] = useTrimMutation();
 
   const end = _end === Infinity ? file.duration : _end;
 
@@ -41,7 +41,7 @@ const TrimBtn = ({ t }) => {
       (mediaType === MT_VIDEO) && (params.video = quality.toLowerCase());
     }
 
-    dispatch(actions.trim(params));
+    trim(params);
     chroniclesAppend('download', {
       url   : file.src,
       uid   : file.id,

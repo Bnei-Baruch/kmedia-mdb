@@ -17,7 +17,6 @@ import { sagas as recommended } from './recommended';
 import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
 import { sagas as likutim } from './likutim';
-import { sagas as trim } from './trim';
 import { sagas as playlist } from './playlist';
 import { sagas as fetchImage } from './fetchImage';
 import { sagas as textPage } from './textPage';
@@ -40,7 +39,6 @@ const allSagas = [
   ...my,
   ...myNotes,
   ...likutim,
-  ...trim,
   ...playlist,
   ...fetchImage,
   ...textPage
