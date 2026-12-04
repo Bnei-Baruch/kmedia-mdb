@@ -15,6 +15,7 @@ import { actions as settings } from '../redux/modules/settings';
 import { SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG } from '../helpers/consts';
 import { mockServer } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
+import { ClientChroniclesContext } from '../helpers/app-contexts';
 import * as fx from '../testing/fixtures';
 
 const hit = (uid, resultType, extra = {}) => ({
@@ -53,6 +54,24 @@ function autocompleteResponse(text, titles) {
 
 const Location = () => <div data-testid="location">{useLocation().pathname + useLocation().search}</div>;
 const location = () => screen.getByTestId('location').textContent;
+// The chronicles search events, in order: [{ pageNo, searchId }].
+const recordSearchEvents = store => {
+  const events = [];
+  let last     = store.getState().chronicles.lastAction;
+  store.subscribe(() => {
+    const action = store.getState().chronicles.lastAction;
+    if (action !== last && action?.type === CHRONICLES_SEARCH) {
+      const { pageNo, searchId } = action.payload.searchRequest;
+      events.push({ pageNo, searchId });
+    }
+
+    last = action;
+  });
+  return events;
+};
+
+const statsCalls = server => server.calls.filter(u => u.includes('stats/search_class'));
+
 const searchCalls = server => server.calls.filter(u => /api\.test\/search\?/.test(u));
 
 
@@ -94,12 +113,14 @@ describe('Search page', () => {
   it('searches again when content languages change under "Show all content"', async () => {
     server = mockServer(routes([hit('u1', 'units')]));
     const { store } = renderSearch();
+    const events    = recordSearchEvents(store);
     act(() => {
       store.dispatch(settings.setShowAllContent(true));
     });
     await screen.findByText(/A unit about love/);
     await waitFor(() => expect(store.getState().mdb.cuById.u1).toBeDefined());
     const calls = searchCalls(server).length;
+    await waitFor(() => expect(events).toHaveLength(1));
 
     act(() => {
       store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
@@ -108,6 +129,9 @@ describe('Search page', () => {
     await waitFor(() => expect(searchCalls(server).length).toBe(calls + 1));
     await waitFor(() => expect(store.getState().mdb.cuById.u1).toBeDefined());
     expect(screen.getByText(/A unit about love/)).toBeTruthy();
+    // The same search refetched for the same location: not a new search event.
+    await new Promise(r => setTimeout(r, 50));
+    expect(events).toHaveLength(1);
   });
 
   it('shows lesson series hits by tag (empty before the lessons fix)', async () => {
@@ -173,18 +197,23 @@ describe('Search page', () => {
     expect(searchCalls(server)).toHaveLength(0);
   });
 
-  it('tags the result with a searchId and logs it to chronicles', async () => {
+  it('logs the search to chronicles and result clicks report its searchId', async () => {
     server = mockServer(routes([hit('u1', 'units')]));
-    const { store } = renderSearch();
+    const chronicles = { searchSelected: jest.fn() };
+    const { store }  = renderSearch('/en/search?q=love', (
+      <ClientChroniclesContext.Provider value={chronicles}><SearchResults/></ClientChroniclesContext.Provider>
+    ));
 
     await screen.findByText(/A unit about love/);
-    const { searchId } = resultOf(store, '/en/search?q=love').data.search_result;
+    await waitFor(() => expect(store.getState().chronicles.lastAction?.type).toBe(CHRONICLES_SEARCH));
+    const last         = store.getState().chronicles.lastAction;
+    const { searchId } = last.payload.searchRequest;
     expect(searchId).toBeTruthy();
-
-    const last = store.getState().chronicles.lastAction;
-    expect(last.type).toBe(CHRONICLES_SEARCH);
-    expect(last.payload.searchRequest).toMatchObject({ q: 'love', pageNo: 1, searchId });
+    expect(last.payload.searchRequest).toMatchObject({ q: 'love', pageNo: 1 });
     expect(last.payload.searchResults.search_result.searchId).toBe(searchId);
+
+    fireEvent.click(screen.getByText(/A unit about love/));
+    expect(chronicles.searchSelected).toHaveBeenCalledWith(expect.objectContaining({ mdbUid: 'u1', searchId }));
   });
 });
 
@@ -199,16 +228,7 @@ describe('Search chronicles events', () => {
   it('logs each search the user runs, cached or not', async () => {
     server = mockServer(routes([hit('u1', 'units')]));
     const { store, history } = renderSearch('/en/search?q=love', <><OmniBox/><SearchResults/></>);
-    const events = [];
-    let last     = store.getState().chronicles.lastAction;
-    store.subscribe(() => {
-      const action = store.getState().chronicles.lastAction;
-      if (action !== last && action?.type === CHRONICLES_SEARCH) {
-        events.push(action.payload.searchRequest.pageNo);
-      }
-
-      last = action;
-    });
+    const events = recordSearchEvents(store);
     const shown = async n => waitFor(() => expect(events).toHaveLength(n));
 
     await shown(1);
@@ -220,7 +240,35 @@ describe('Search chronicles events', () => {
     await shown(4);
 
     await new Promise(r => setTimeout(r, 50));
-    expect(events).toEqual([1, 2, 1, 1]);
+    expect(events.map(e => e.pageNo)).toEqual([1, 2, 1, 1]);
+    // Each search has its own id, as each saga run did; clicks report it.
+    expect(new Set(events.map(e => e.searchId)).size).toBe(4);
+    expect(searchCalls(server)).toHaveLength(2);
+  });
+
+  // Stats come from the filters saga (takeLatest) for the url's query. A
+  // fetched result remounts the filters (the page shows its loader); a cached
+  // one does not, so the stats must follow the query by themselves.
+  // Requests.get turns HTTP errors into responses: only a network failure
+  // is a stats error.
+  it('filter stats follow the query to a cached result, also after a failure', async () => {
+    let statsDown = true;
+    server        = mockServer([
+      [/stats\/search_class/, () => (statsDown ? Promise.reject(new Error('network')) : {})],
+      ...routes([hit('u1', 'units')])
+    ]);
+    const { store, history } = renderSearch('/en/search?q=love');
+    await waitFor(() => expect(store.getState().filtersAside.search?.err).toBeTruthy());
+    await screen.findByText(/A unit about love/);
+    statsDown = false;
+
+    await act(async () => history.push('/en/search?q=peace'));
+    await waitFor(() => expect(statsCalls(server)).toHaveLength(2));
+    await screen.findByText(/A unit about love/);
+
+    await act(async () => history.push('/en/search?q=love'));
+    await waitFor(() => expect(statsCalls(server)).toHaveLength(3));
+    expect(statsCalls(server)[2]).toContain('q=love');
     expect(searchCalls(server)).toHaveLength(2);
   });
 });

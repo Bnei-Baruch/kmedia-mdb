@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Trans, withTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,6 +16,7 @@ import {
 import { isEmpty } from '../../helpers/utils';
 import logger from '../../helpers/logger';
 import { getQuery, isDebMode, stringify } from '../../helpers/url';
+import { GenerateSearchId } from '../../helpers/search';
 
 import { useSearchQuery } from '../../redux/api/search';
 import { useRefetchIfMdbWiped } from '../../redux/api/mdbCache';
@@ -121,20 +122,25 @@ const SearchResults = ({ t }) => {
   const { data, isFetching, error } = searchQuery;
   useRefetchIfMdbWiped(searchQuery);
 
-  // One chronicles search event per search the user runs: each navigation to
-  // a result (new query, the same query again, page, sort, back) has its own
-  // location key, whether the result came from the network or the cache.
-  const dispatch  = useDispatch();
-  const loggedKey = useRef(null);
-  const { currentData } = searchQuery;
+  // One chronicles search event, with its own searchId, per search the user
+  // runs: each navigation to a result (new query, the same query again, page,
+  // sort, back) has its own location key, whether the result came from the
+  // network or the cache. A refetch for the same location (mdb wiped) is not
+  // a new search. Result clicks report the shown search's id.
+  const dispatch          = useDispatch();
+  const [shown, setShown] = useState({ key: null, searchId: null });
+  const { currentData }   = searchQuery;
   useEffect(() => {
-    if (!args || !currentData || isFetching || loggedKey.current === location.key) {
+    if (!args || !currentData || isFetching || shown.key === location.key) {
       return;
     }
 
-    loggedKey.current = location.key;
-    dispatch(chroniclesActions.searchShown({ args, result: currentData }));
-  }, [args, currentData, isFetching, location.key, dispatch]);
+    const searchId = GenerateSearchId();
+    setShown({ key: location.key, searchId });
+    const result = { ...currentData, search_result: { ...currentData.search_result, searchId } };
+    dispatch(chroniclesActions.searchShown({ args, result }));
+  }, [args, currentData, isFetching, location.key, shown.key, dispatch]);
+  const shownSearchId = shown.key === location.key ? shown.searchId : null;
   const queryResult                 = data || false;
   const searchResults               = queryResult.search_result;
 
@@ -259,7 +265,7 @@ const SearchResults = ({ t }) => {
     return null;
   }
 
-  const { searchId, hits: { total, hits } } = results;
+  const { hits: { total, hits } }          = results;
   // Elastic too slow and might fails on more than 1k results.
   const totalForPagination                  = Math.min(1000, total);
 
@@ -286,7 +292,7 @@ const SearchResults = ({ t }) => {
         {total !== 0 && <ResultsPageHeader pageNo={pageNo} total={total} pageSize={pageSize} t={t}/>}
         <FilterLabels namespace={'search'}/>
         {/* Requested by Mizrahi renderTopNote() */}
-        {wipErr || hits.map((h, rank) => renderHit(h, rank, searchId, searchLanguage, deb))}
+        {wipErr || hits.map((h, rank) => renderHit(h, rank, shownSearchId, searchLanguage, deb))}
         <Divider fitted/>
         <Container className="padded pagination-wrapper" textAlign="center">
           {total > 0 && <Pagination

@@ -32,7 +32,7 @@ describe('searchApi.search', () => {
 
     const { data } = await store.dispatch(searchApi.endpoints.search.initiate(arg));
 
-    expect(data.search_result.searchId).toMatch(/^\w{16}$/);
+    expect(data.search_result.searchId).toBeUndefined(); // per shown search, not per fetch (SearchResults)
     const state = store.getState();
     expect(state.mdb.cuById.u1.name).toBe('Unit one');
     expect(state.mdb.cById.c1.name).toBe('Coll one');

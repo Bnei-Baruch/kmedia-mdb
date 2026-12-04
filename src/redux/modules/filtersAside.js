@@ -177,9 +177,9 @@ const filtersAsideSlice = createSlice({
     fetchElasticStatsSuccess: onFetchElasticStatsSuccess,
     fetchElasticStatsFailure: {
       prepare: (namespace, err) => ({ payload: { namespace, err } }),
+      // The namespace may have no state yet (the first stats request failed).
       reducer: (state, { payload: { namespace, err } }) => {
-        state[namespace].wip = false;
-        state[namespace].err = err;
+        state[namespace] = { ...state[namespace], wip: false, err };
       }
     },
 

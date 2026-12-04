@@ -27,7 +27,8 @@ export const searchApi = backendApi.injectEndpoints({
     /**
      * Search, then load what the hits point at (units, collections, posts,
      * views, lesson series) so the results page can render them from mdb.
-     * Returns the search response with a fresh searchId (for analytics).
+     * Returns the search response. Its searchId (analytics) is per search
+     * the user runs, not per fetch: SearchResults makes it.
      */
     search: builder.query({
       forceRefetch: refetchIfMdbWiped,
@@ -49,7 +50,7 @@ export const searchApi = backendApi.injectEndpoints({
           return res;
         }
 
-        const data = { ...res.data, search_result: { ...res.data.search_result, searchId: GenerateSearchId() } };
+        const { data } = res;
         const hits = data.search_result.hits?.hits;
         if (!Array.isArray(hits) || hits.length === 0) {
           return { data };

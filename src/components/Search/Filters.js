@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Checkbox, Container, Header, List, Segment } from 'semantic-ui-react';
 
@@ -16,7 +16,6 @@ import TagSourceFilter from '../FiltersAside/TopicsFilter/TagSourceFilter';
 import ContentType from '../FiltersAside/ContentTypeFilter/ContentType';
 import PersonFilter from '../FiltersAside/PersonFilter/Person';
 import OriginalLanguageFilter from '../FiltersAside/OriginalLanguageFilter/OriginalLanguage';
-import { filtersAsideGetWipErrSelector } from '../../redux/selectors';
 
 const SORTS = ['relevance', 'newertoolder', 'oldertonewer'];
 
@@ -60,16 +59,17 @@ const Filters = ({ namespace }) => {
   const [isHydrated, setIsHydrated] = useState(false);
 
   const { t }        = useTranslation();
-  const { wip, err } = useSelector(state => filtersAsideGetWipErrSelector(state, namespace));
 
   const dispatch = useDispatch();
   const query    = getQuery(useLocation()).q || '';
 
+  // Stats for the current query. The saga takes the latest request, so a
+  // query change while loading, or after a failure, still refetches.
   useEffect(() => {
-    if (isHydrated && !wip && !err) {
+    if (isHydrated) {
       dispatch(actions.fetchElasticStats(namespace, query));
     }
-  }, [dispatch, isHydrated, query]);
+  }, [dispatch, isHydrated, namespace, query]);
 
   const handleOnHydrated = () => setIsHydrated(true);
 
