@@ -1,6 +1,6 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
+import { ReduxRouter } from '@lagunovsky/redux-react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import { createMemoryHistory } from 'history';
 import { render } from '@testing-library/react';
@@ -18,6 +18,8 @@ const deviceInfo = {
 
 /**
  * Render a page with the app's real store (sagas + RTK Query) and providers.
+ * Routing goes through ReduxRouter on the store's history, as in App.js, so
+ * links, saga push() and state.router stay in step.
  * Pair with mockServer() for the network.
  */
 export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = {}) => {
@@ -30,9 +32,9 @@ export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = 
     <Provider store={store}>
       <HelmetProvider>
         <DeviceInfoContext.Provider value={{ ...deviceInfo, ...device }}>
-          <MemoryRouter initialEntries={[path]}>
+          <ReduxRouter history={history}>
             {ui}
-          </MemoryRouter>
+          </ReduxRouter>
         </DeviceInfoContext.Provider>
       </HelmetProvider>
     </Provider>

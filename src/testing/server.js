@@ -11,6 +11,10 @@ import axios from 'axios';
  *   [/slow/, () => promise]  // a route may answer later (resolve to body or { status, body })
  *   server.calls      // every url requested
  *   server.unmatched  // urls no route answered (404)
+ *   server.close()    // puts the original fetch and axios adapter back
+ *
+ * fetch is a plain function, not jest.fn: CRA's resetMocks would empty a mock
+ * between tests, so a server made in beforeAll would stop answering.
  */
 export const mockServer = routes => {
   const calls     = [];
@@ -30,8 +34,9 @@ export const mockServer = routes => {
   };
 
   const originalAdapter = axios.defaults.adapter;
+  const originalFetch   = global.fetch;
 
-  global.fetch = jest.fn(req => Promise.resolve(answer(String(req.url || req))).then(({ status, body }) => ({
+  global.fetch = req => Promise.resolve(answer(String(req.url || req))).then(({ status, body }) => ({
     ok     : status < 400,
     status,
     headers: new Map([['content-type', 'application/json']]),
@@ -39,7 +44,7 @@ export const mockServer = routes => {
       return this;
     },
     text: () => Promise.resolve(JSON.stringify(body))
-  })));
+  }));
 
   axios.defaults.adapter = config => {
     const url = axios.getUri(config);
@@ -60,7 +65,7 @@ export const mockServer = routes => {
     calls,
     unmatched,
     close() {
-      delete global.fetch;
+      global.fetch = originalFetch;
       axios.defaults.adapter = originalAdapter;
     }
   };
