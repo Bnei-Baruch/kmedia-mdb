@@ -3,9 +3,8 @@ import PropTypes from 'prop-types';
 import { withTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-import { isEmpty } from '../../../helpers/utils';
 import HierarchicalFilter from './HierarchicalFilter';
-import { statsGetCUSelector, sourcesGetRootsSelector, sourcesGetSourceByIdSelector } from '../../../redux/selectors';
+import { sourcesGetRootsSelector, sourcesGetSourceByIdSelector } from '../../../redux/selectors';
 
 const getTree = (roots, getSourceById, cuStats, t) => {
   const root = {
@@ -28,9 +27,10 @@ const buildNode = (id, getSourceById, cuStats) => {
 };
 
 const SourcesFilter = props => {
-  const { namespace, t } = props;
-  let cuStats            = useSelector(state => statsGetCUSelector(state, namespace)) || undefined;
-  cuStats                = isEmpty(cuStats) || isEmpty(cuStats.data) ? null : cuStats.data.sources;
+  const { t } = props;
+  // No per-source counts: nothing has fetched stats for these namespaces since
+  // the filters moved to FiltersAside. Use useUnitsStatsQuery to bring them back.
+  const cuStats = null;
 
   const roots         = useSelector(sourcesGetRootsSelector);
   const getSourceById = useSelector(sourcesGetSourceByIdSelector);

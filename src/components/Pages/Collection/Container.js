@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
 import { actions as mdbActions } from '../../../redux/modules/mdb';
-import { actions as statsActions } from '../../../redux/modules/stats';
 import Page from './Page';
 import { mdbGetCollectionByIdSelector, mdbGetErrorsSelector, mdbGetWipFn } from '../../../redux/selectors';
 
@@ -16,10 +15,6 @@ const CollectionContainer = ({ namespace, renderUnit, id }) => {
   const errors     = useSelector(mdbGetErrorsSelector);
 
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(statsActions.clearCUStats(namespace));
-  }, [namespace, dispatch]);
 
   useEffect(() => {
     if (!Object.prototype.hasOwnProperty.call(wip.collections, id)) {
