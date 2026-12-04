@@ -141,6 +141,21 @@ export const getPromises = (store, originalUrl, { route, params }) => {
     : Promise.resolve(null);
 };
 
+// Queries started by other queries or thunks (e.g. a text page's labels,
+// started once its unit is in) are not in the first list: wait until none run.
+const settleQueries = async (store, rounds = 5) => {
+  for (let i = 0; i < rounds; i++) {
+    const running = store.dispatch(backendApi.util.getRunningQueriesThunk());
+    if (running.length === 0) {
+      return;
+    }
+
+    // Rounds are sequential by design.
+    // eslint-disable-next-line no-await-in-loop
+    await Promise.allSettled(running);
+  }
+};
+
 // Waits for all SSR data loaders. Returns true when one reported a missing entity (NotFoundError);
 // any other failure is rethrown (-> 500).
 const awaitDataPromises = async promises => {
@@ -218,6 +233,7 @@ export async function renderSSR(req, extraInitialState = {}) {
   // A missing entity (NotFoundError) still renders the page, but with HTTP 404; the catch-all route is a 404 too.
   let status = branch.some(b => b.route.notFound) ? 404 : 200;
   if (await awaitDataPromises(promises)) status = 404;
+  await settleQueries(store);
   t.mark('await data fetches');
 
   try {
@@ -356,6 +372,7 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
 
   // Headers are already sent: a missing entity can't change the status here, just keep rendering.
   await awaitDataPromises(promises);
+  await settleQueries(store);
   t.mark('await data fetches');
 
   try {
