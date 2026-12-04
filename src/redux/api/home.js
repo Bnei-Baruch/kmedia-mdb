@@ -1,7 +1,7 @@
 import { anyUrlQuery, backendApi } from './backendApi';
 import { cmsUrl, Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
-import { refetchIfMdbWiped } from './mdbCache';
+import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
 
 // The home page refreshes every 10 minutes; its data stays cached as long, so
 // coming back to the page within that time shows it at once (as the old
@@ -18,7 +18,8 @@ export const homeApi = backendApi.injectEndpoints({
       // denormalizing selectors read them there) before the query resolves,
       // so SSR, which waits for running queries, renders them. The cache keeps
       // only the ids, as the old home slice did.
-      queryFn: async ({ uiLanguage, contentLanguages }, { dispatch }, _extra, baseQuery) => {
+      queryFn: async ({ uiLanguage, contentLanguages }, api, _extra, baseQuery) => {
+        const guard = mdbWriteGuard(api, contentLanguages);
         const res = await baseQuery(`home?${Requests.makeParams({
           ui_language      : uiLanguage,
           content_languages: contentLanguages
@@ -27,6 +28,11 @@ export const homeApi = backendApi.injectEndpoints({
           return res;
         }
 
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
+        const { dispatch } = api;
         const { latest_daily_lesson, latest_cos, latest_units } = res.data;
         dispatch(mdbActions.receiveCollections([latest_daily_lesson, ...latest_cos]));
         dispatch(mdbActions.receiveContentUnits(latest_units));

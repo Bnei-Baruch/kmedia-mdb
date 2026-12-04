@@ -1,5 +1,5 @@
 import { homeApi } from './home';
-import { fetchedUrl, makeStore, respond } from './testing/store';
+import { deferredFetch, fetchedUrl, makeStore, respond } from './testing/store';
 import { actions as settingsActions } from '../modules/settings';
 
 const homeData = n => ({
@@ -109,6 +109,53 @@ describe('homeApi', () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(3);
     expect(store.getState().mdb.cById.lesson1).toBeDefined();
+  });
+
+  describe('a response that lands after a content language change', () => {
+    const named = name => ({
+      latest_daily_lesson: { id: 'lesson1', name, content_units: [] },
+      latest_cos         : [],
+      latest_units       : [{ id: 'unit1', name }]
+    });
+
+    it('does not write the old language over the new one', async () => {
+      const { fetch, answer } = deferredFetch();
+      global.fetch = fetch;
+      const store  = makeStore();
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+
+      const en = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages: ['en'] }));
+      await new Promise(r => setTimeout(r, 0));
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+      const he = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages: ['he'] }));
+      await new Promise(r => setTimeout(r, 0));
+
+      await answer(/content_languages=he$/, named('HE'));
+      await answer(/content_languages=en$/, named('EN'));
+      await Promise.all([en, he]);
+
+      const { mdb } = store.getState();
+      expect(mdb.cuById.unit1.name).toBe('HE');
+      expect(mdb.cById.lesson1.name).toBe('HE');
+      expect((await he).data.latestUnitIDs).toEqual(['unit1']);
+      expect((await en).error).toBeDefined();
+    });
+
+    // "Show all content": the args are all languages before and after the wipe.
+    it('writes a response whose languages are still the current ones', async () => {
+      const { fetch, answer } = deferredFetch();
+      global.fetch = fetch;
+      const store  = makeStore();
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+
+      const sub = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages: ['en'] }));
+      await new Promise(r => setTimeout(r, 0));
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+      await answer(/content_languages=en$/, named('EN'));
+
+      expect((await sub).data.latestUnitIDs).toEqual(['unit1']);
+      expect(store.getState().mdb.cuById.unit1.name).toBe('EN');
+    });
   });
 
   it('fetches banners from the CMS host', async () => {
