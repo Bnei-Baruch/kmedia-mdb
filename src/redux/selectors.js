@@ -7,7 +7,6 @@ import { selectors as mdbSel } from './modules/mdb';
 import { selectors as publicationsSel } from './modules/publications';
 import { selectors as filtersSel } from './modules/filters';
 import { selectors as filtersAsideSel } from './modules/filtersAside';
-import { selectors as eventsSel } from './modules/events';
 import { selectors as tagsSel } from './modules/tags';
 import { selectors as sourcesSel } from './modules/sources';
 import { selectors as statsSel } from './modules/stats';
@@ -29,7 +28,6 @@ import { selectors as textPageSel } from './modules/textPage';
 // Select part of state (first parameter)
 export const getMDB     = state => state.mdb;
 const getAuth           = state => state.auth;
-const getEvents         = state => state.events;
 const getFilters        = state => state.filters;
 const getFiltersAside   = state => state.filtersAside;
 const getHome           = state => state.home;
@@ -135,9 +133,6 @@ export const filtersAsideGetTreeSelector          = createSelector(getFiltersAsi
 export const filtersAsideGetIsReadySelector       = createSelector(getFiltersAside, _2, (fa, ns) => filtersAsideSel.isReady(fa, ns));
 export const filtersAsideCitiesByCountrySelector  = createSelector(getFiltersAside, _2, _3, (fa, ns, name) => filtersAsideSel.citiesByCountry(fa, ns, name));
 export const filtersAsideGetWipErrSelector        = createSelector(getFiltersAside, _2, (fa, ns) => filtersAsideSel.getWipErr(fa, ns));
-
-// events
-export const eventsGetEventByTypeSelector = createSelector(getEvents, _2, (e, name) => eventsSel.getEventsByType(e)[name]);
 
 // tags
 export const tagsGetTagsSelector         = createSelector([getTags], t => tagsSel.getTags(t));
