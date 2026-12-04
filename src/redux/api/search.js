@@ -1,6 +1,7 @@
 import { backendApi } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { byIdsUrl, fetchViews } from './helpers';
+import { refetchIfMdbWiped } from './mdbCache';
 import { GenerateSearchId } from '../../helpers/search';
 import { actions as mdbActions } from '../modules/mdb';
 import { actions as postsActions } from '../modules/publications';
@@ -29,6 +30,8 @@ export const searchApi = backendApi.injectEndpoints({
      * Returns the search response with a fresh searchId (for analytics).
      */
     search: builder.query({
+      forceRefetch: refetchIfMdbWiped,
+
       queryFn: async (arg, api, _extra, baseQuery) => {
         const { q, sortBy, uiLanguage, contentLanguages, deb, pageNo, pageSize = 20 } = arg;
 

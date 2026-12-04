@@ -1,6 +1,7 @@
 import { searchApi } from './search';
 import { selectors as lessons } from '../modules/lessons';
 import { makeStore } from './testing/store';
+import { actions as settings } from '../modules/settings';
 import { mockServer } from '../../testing/server';
 
 const hit = (uid, type) => ({ _index: 'prod_results_en', _type: 'result', _source: { mdb_uid: uid, result_type: type } });
@@ -88,6 +89,27 @@ describe('searchApi.search', () => {
 
     expect(data).toBeDefined();
     console.error.mockRestore();
+  });
+
+  // Content languages en -> he,en -> en within keepUnusedDataFor: the en result
+  // is still cached, but both language changes wiped the units it points at.
+  it('refetches after a language round trip', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const store = makeStore();
+    const visit = async contentLanguages => {
+      const sub = store.dispatch(searchApi.endpoints.search.initiate({ ...arg, contentLanguages }));
+      await sub;
+      sub.unsubscribe();
+    };
+
+    await visit(['en']);
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    await visit(['he', 'en']);
+    store.dispatch(settings.setContentLanguages({ contentLanguages: ['en'] }));
+    await visit(['en']);
+
+    expect(server.calls.filter(u => u.includes('/search?'))).toHaveLength(3);
+    expect(store.getState().mdb.cuById.u1).toBeDefined();
   });
 });
 
