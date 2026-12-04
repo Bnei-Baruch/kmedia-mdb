@@ -23,6 +23,20 @@ import LanguageItem from './LanguageItem';
 import LanguagesBtn from './LanguagesBtn';
 import LanguagesDropdown from './LanguagesDropdown';
 
+/**
+ * Content languages after picking `language` from "Add languages" (it moves to
+ * the end), or null when the list would stay the same: setContentLanguages
+ * wipes mdb and other slices even then, and queries whose args did not change
+ * would not fetch again.
+ */
+export const withLanguageAdded = (contentLanguages, language) => {
+  const newLanguages = contentLanguages.filter(lang => lang !== language);
+  newLanguages.push(language);
+  return newLanguages.length === contentLanguages.length && newLanguages.every((lang, i) => lang === contentLanguages[i])
+    ? null
+    : newLanguages;
+};
+
 const HandleLanguages = () => {
   const { t } = useTranslation();
 
@@ -46,8 +60,11 @@ const HandleLanguages = () => {
   };
 
   const addLanguage = language => {
-    const newLanguages = contentLanguages.filter(lang => lang !== language);
-    newLanguages.push(language);
+    const newLanguages = withLanguageAdded(contentLanguages, language);
+    if (!newLanguages) {
+      return;
+    }
+
     dispatch(actions.setContentLanguages({ contentLanguages: newLanguages }));
     dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
   };
