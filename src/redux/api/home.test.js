@@ -87,6 +87,33 @@ describe('homeApi', () => {
     });
   });
 
+  // The entry may come from the server render, fetched on another clock.
+  it('refetches after a language round trip when the entry came from a clock ahead', async () => {
+    global.fetch = jest.fn(() => respond(200, homeData(1)));
+    const store  = makeStore();
+    const visit  = async contentLanguages => {
+      const sub = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages }));
+      await sub;
+      sub.unsubscribe();
+    };
+
+    const realNow = Date.now;
+    Date.now      = () => realNow() + 2 * 60 * 1000;
+    try {
+      await visit(['en']);
+    } finally {
+      Date.now = realNow;
+    }
+
+    store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    await visit(['he', 'en']);
+    store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+    await visit(['en']);
+
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(store.getState().mdb.cById.lesson1).toBeDefined();
+  });
+
   it('fetches banners from the CMS host', async () => {
     global.fetch = jest.fn(() => respond(200, [{ id: 'b1' }]));
     const store  = makeStore();

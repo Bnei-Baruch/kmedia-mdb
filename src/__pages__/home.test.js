@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 
 import HomePage from '../components/Sections/Home/Container';
 import { actions as settings } from '../redux/modules/settings';
@@ -55,6 +55,38 @@ describe('Home page', () => {
 
     await waitFor(() => expect(callsTo(server, /\/home\?/)).toContain('http://api.test/home?ui_language=en&content_languages=he&content_languages=en'));
     await waitFor(() => expect(callsTo(server, /banners-list/)).toContain('http://cms.test/banners-list?content_languages=he&content_languages=en'));
+  });
+
+  // The old home slice skipped all four requests for 10 minutes after a fetch.
+  it('coming back within 10 minutes shows the page at once, with no requests', async () => {
+    server = mockServer(routes());
+    const Away = () => {
+      const [home, setHome] = React.useState(true);
+      return (
+        <>
+          <button onClick={() => setHome(h => !h)}>toggle</button>
+          {home && <HomePage/>}
+        </>
+      );
+    };
+    renderPage(<Away/>);
+    await screen.findByText('A blog post title');
+    const before = server.calls.length;
+
+    jest.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByText('toggle'));
+      act(() => {
+        jest.advanceTimersByTime(60 * 1000);
+      });
+      fireEvent.click(screen.getByText('toggle'));
+    } finally {
+      jest.useRealTimers();
+    }
+
+    expect(screen.getByText('Latest collection title')).toBeTruthy();
+    await new Promise(r => setTimeout(r, 0));
+    expect(server.calls.slice(before)).toEqual([]);
   });
 
   it('renders nothing when the home API fails (current behavior)', async () => {
