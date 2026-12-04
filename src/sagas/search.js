@@ -1,4 +1,4 @@
-import { all, call, put, select, spawn, takeEvery, takeLatest } from 'redux-saga/effects';
+import { all, call, put, putResolve, select, spawn, takeEvery, takeLatest } from 'redux-saga/effects';
 
 import Api from '../helpers/Api';
 import { getQuery, updateQuery as urlUpdateQuery } from './helpers/url';
@@ -8,8 +8,7 @@ import { types as settingsTypes } from '../redux/modules/settings';
 import { actions as mbdActions } from '../redux/modules/mdb';
 import { actions as postsActions } from '../redux/modules/publications';
 import { actions as filterActions, types as filterTypes } from '../redux/modules/filters';
-import { actions as lessonsActions } from '../redux/modules/lessons';
-import { fetchAllSeries } from './lessons';
+import { lessonsApi } from '../redux/api/lessons';
 import { fetchViewsByUIDs } from './recommended';
 import { filtersTransformer } from '../filters';
 import { push } from '@lagunovsky/redux-react-router';
@@ -656,7 +655,10 @@ export function* search(action) {
 
       if (!seriesLoaded) {
         // Load lesson series if were not loaded yet or language was changed.
-        requests.push(call(fetchAllSeries, lessonsActions.fetchAllSeries({ with_units: true })));
+        requests.push(putResolve(lessonsApi.endpoints.allSeries.initiate(
+          { uiLanguage: uiLang, contentLanguages, withUnits: true },
+          { subscribe: false }
+        )));
       }
 
       if (cuIDsToFetch.length > 0) {
