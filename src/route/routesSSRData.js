@@ -49,7 +49,6 @@ import { actions as textPageActions } from '../redux/modules/textPage';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import * as publicationsSagas from './../sagas/publications';
-import * as tagsSagas from './../sagas/tags';
 import * as assetsSagas from './../sagas/assets';
 import * as textPageSagas from './../sagas/textPage';
 import { fetchSocialMedia } from '../components/Sections/Home/Container';
@@ -62,13 +61,16 @@ import {
   settingsGetPageSizeSelector,
   mdbGetCollectionByIdSelector,
   mdbGetLastLessonIdSelector,
-  sourcesGetSourceByIdSelector
+  sourcesGetSourceByIdSelector,
+  filtersGetFiltersSelector
 } from '../redux/selectors';
 import { transcriptionFileFilter } from '../components/Pages/WithPlayer/widgets/UnitMaterials/Transcription/helper';
 import { simpleModeApi } from '../redux/api/simpleMode';
 import { musicApi } from '../redux/api/music';
 import { homeApi } from '../redux/api/home';
 import { searchApi } from '../redux/api/search';
+import { tagsApi } from '../redux/api/tags';
+import { topicDashboardArgs, topicFiltersNamespace } from '../components/Sections/Topics/useTopicDashboard';
 import { searchArgsFromUrl, SEARCH_NAMESPACE } from '../components/Search/searchArgs';
 
 export const home = store => {
@@ -394,12 +396,19 @@ export const tweetsListPage = (store, match) => {
   return Promise.resolve(null);
 };
 
+// Same args as useTopicDashboard builds, so the page reuses this result.
+// (The saga got the tag id as its whole payload, so its SSR request had no tag.)
 export const topicsPage = (store, match) => {
-  const tagID = match.params.id;
-  return Promise.all([
-    store.sagaMiddleWare.run(tagsSagas.fetchDashboard, tagsActions.fetchDashboard(tagID)).done
-    // store.sagaMiddleWare.run(tagsSagas.fetchTags, tagsActions.fetchTags).done
-  ]);
+  const tag   = match.params.id;
+  const state = store.getState();
+  return store.dispatch(tagsApi.endpoints.tagDashboard.initiate(topicDashboardArgs({
+    tag,
+    pageNo          : getPageFromLocation(match.parsedURL),
+    pageSize        : settingsGetPageSizeSelector(state),
+    filters         : filtersGetFiltersSelector(state, topicFiltersNamespace(tag)),
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state)
+  })));
 };
 
 const BLOG_BY_LANG = new Map([
