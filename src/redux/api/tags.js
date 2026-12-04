@@ -2,6 +2,7 @@ import { backendApi, MDB_TAG } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { byIdsUrl, fetchViews, langParams } from './helpers';
+import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
 import logger from '../../helpers/logger';
 
 export const tagsApi = backendApi.injectEndpoints({
@@ -15,6 +16,11 @@ export const tagsApi = backendApi.injectEndpoints({
       providesTags: [MDB_TAG],
 
       queryFn: async ({ tag, pageNo, pageSize, filterParams = {}, ...langs }, api, _extra, baseQuery) => {
+        const guard = mdbWriteGuard(api, langs.contentLanguages);
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
         const res = await baseQuery(`tags/dashboard?${Requests.makeParams({
           tag,
           page_no  : pageNo,
@@ -40,6 +46,10 @@ export const tagsApi = backendApi.injectEndpoints({
           labelIDs.length ? baseQuery(`labels?${Requests.makeParams({ id: labelIDs, ...langParams(langs) })}`) : null,
           mediaIDs.length ? fetchViews(mediaIDs, api) : null
         ]);
+
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
 
         units?.data && api.dispatch(mdbActions.fetchUnitsByIDsSuccess({ data: units.data.content_units }));
         collections?.data && api.dispatch(mdbActions.receiveCollections(collections.data.collections));
