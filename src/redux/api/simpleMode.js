@@ -4,11 +4,11 @@ import { Requests } from '../../helpers/Api';
 
 export const wholeSimpleMode = 'SimpleMode';
 
-export const simpleModeApi = backendApi.injectEndpoints({
-  tagTypes : [wholeSimpleMode],
+// tagTypes in injectEndpoints is ignored; register the tag on the api.
+export const simpleModeApi = backendApi.enhanceEndpoints({ addTagTypes: [wholeSimpleMode] }).injectEndpoints({
   endpoints: builder => ({
     simpleMode: builder.query({
-      provideTags: [wholeSimpleMode],
+      providesTags: [wholeSimpleMode],
 
       query: ({ date, uiLanguage, contentLanguages }) => {
         const formattedDate = moment(date).format('YYYY-MM-DD');

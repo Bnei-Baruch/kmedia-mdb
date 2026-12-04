@@ -99,7 +99,8 @@ export const mdbGetFullCollectionFetchedSelector     = createSelector([getMDB], 
 export const mdbGetLastLessonIdSelector              = createSelector([getMDB], m => mdbSel.getLastLessonId(m));
 export const mdbGetDatepickerCOSelector              = createSelector([getMDB], m => mdbSel.getDatepickerCO(m));
 export const mdbNestedGetDenormContentUnitSelector   = createSelector([getMDB], m => mdbSel.nestedGetDenormContentUnit(m));
-export const mdbNestedDenormCollectionWUnitsSelector = createSelector([getMDB], m => mdbSel.nestedGetDenormContentUnit(m));
+// Was wired to nestedGetDenormContentUnit (a unit lookup), so a collection id gave undefined.
+export const mdbNestedDenormCollectionWUnitsSelector = createSelector([getMDB], m => mdbSel.nestedDenormCollectionWUnits(m));
 export const mdbGetDenormCollectionWUnitsSelector    = createSelector(getMDB, _2, (m, id) => mdbSel.getDenormCollectionWUnits(m, id));
 export const mdbGetDenormContentUnitSelector         = createSelector(getMDB, _2, (m, id) => mdbSel.getDenormContentUnit(m, id));
 export const mdbGetDenormLabelSelector               = createSelector([getMDB], m => mdbSel.getDenormLabel(m));
