@@ -1,4 +1,4 @@
-import { backendApi } from './backendApi';
+import { anyUrlQuery, backendApi } from './backendApi';
 import { cmsUrl, Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { refetchIfMdbWiped } from './mdbCache';
@@ -43,9 +43,12 @@ export const homeApi = backendApi.injectEndpoints({
     banners: builder.query({
       keepUnusedDataFor: HOME_REFRESH_MS / 1000,
 
-      // CMS lives on another host; fetchBaseQuery uses an absolute url as is.
-      query: ({ contentLanguages }) =>
-        `${cmsUrl('banners-list')}?${Requests.makeParams({ content_languages: contentLanguages })}`
+      // cmsUrl is not under API_BACKEND, and in the Docker build it is relative.
+      queryFn: ({ contentLanguages }, api, extraOptions) => anyUrlQuery(
+        `${cmsUrl('banners-list')}?${Requests.makeParams({ content_languages: contentLanguages })}`,
+        api,
+        extraOptions
+      )
     })
   })
 });

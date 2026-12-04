@@ -121,6 +121,28 @@ describe('homeApi', () => {
     const result = await store.dispatch(homeApi.endpoints.banners.initiate({ contentLanguages: ['he'] }));
 
     expect(result.data).toEqual([{ id: 'b1' }]);
-    expect(fetchedUrl(global.fetch)).toContain('banners-list?content_languages=he');
+    expect(fetchedUrl(global.fetch)).toBe('http://cms.test/banners-list?content_languages=he');
+  });
+
+  it('fetches banners once under a relative API_BACKEND with no CMS_BACKEND (Docker build)', async () => {
+    const env = { ...process.env };
+    process.env.REACT_APP_API_BACKEND = '/backend/';
+    delete process.env.REACT_APP_CMS_BACKEND;
+    try {
+      let api, testStore;
+      jest.isolateModules(() => {
+        api       = require('./home').homeApi;
+        testStore = require('./testing/store');
+      });
+      global.fetch = jest.fn(() => respond(200, [{ id: 'b1' }]));
+      const store  = testStore.makeStore();
+
+      const result = await store.dispatch(api.endpoints.banners.initiate({ contentLanguages: ['he'] }));
+
+      expect(result.data).toEqual([{ id: 'b1' }]);
+      expect(fetchedUrl(global.fetch)).toBe('/backend/cms/banners-list?content_languages=he');
+    } finally {
+      process.env = env;
+    }
   });
 });
