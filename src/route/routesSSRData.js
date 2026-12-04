@@ -34,6 +34,7 @@ import {
 import MediaHelper from './../helpers/media';
 import logger from '../helpers/logger';
 import { getQuery } from '../helpers/url';
+import { filtersTransformer } from '../filters';
 import { canonicalCollection, isEmpty } from '../helpers/utils';
 import { selectSuitableLanguage } from '../helpers/language';
 import { actions as assetsActions } from '../redux/modules/assets';
@@ -398,14 +399,19 @@ export const tweetsListPage = (store, match) => {
 
 // Same args as useTopicDashboard builds, so the page reuses this result.
 // (The saga got the tag id as its whole payload, so its SSR request had no tag.)
+// The filters come from the url, as FiltersHydrator loads them on the client;
+// they go to redux too, so the client's first render has the same args.
 export const topicsPage = (store, match) => {
-  const tag   = match.params.id;
+  const tag = match.params.id;
+  const ns  = topicFiltersNamespace(tag);
+  store.dispatch(filtersActions.setHydratedFilterValues(ns, filtersTransformer.fromQueryParams(getQuery(match.parsedURL))));
+
   const state = store.getState();
   return store.dispatch(tagsApi.endpoints.tagDashboard.initiate(topicDashboardArgs({
     tag,
     pageNo          : getPageFromLocation(match.parsedURL),
     pageSize        : settingsGetPageSizeSelector(state),
-    filters         : filtersGetFiltersSelector(state, topicFiltersNamespace(tag)),
+    filters         : filtersGetFiltersSelector(state, ns),
     uiLanguage      : settingsGetUILangSelector(state),
     contentLanguages: settingsGetContentLanguagesSelector(state)
   })));
