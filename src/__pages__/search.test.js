@@ -188,6 +188,43 @@ describe('Search page', () => {
   });
 });
 
+describe('Search chronicles events', () => {
+  let server;
+  afterEach(() => server.close());
+
+  // SearchResults has filter inputs too: the OmniBox one is .prompt.
+  const enter = () => fireEvent.keyDown(document.querySelector('input.prompt'), { keyCode: 13 });
+
+  // The saga logged every search it ran; cached results are searches too.
+  it('logs each search the user runs, cached or not', async () => {
+    server = mockServer(routes([hit('u1', 'units')]));
+    const { store, history } = renderSearch('/en/search?q=love', <><OmniBox/><SearchResults/></>);
+    const events = [];
+    let last     = store.getState().chronicles.lastAction;
+    store.subscribe(() => {
+      const action = store.getState().chronicles.lastAction;
+      if (action !== last && action?.type === CHRONICLES_SEARCH) {
+        events.push(action.payload.searchRequest.pageNo);
+      }
+
+      last = action;
+    });
+    const shown = async n => waitFor(() => expect(events).toHaveLength(n));
+
+    await shown(1);
+    await act(async () => history.replace('/en/search?q=love&page=2'));
+    await shown(2);
+    await act(async () => history.replace('/en/search?q=love'));
+    await shown(3);
+    enter();
+    await shown(4);
+
+    await new Promise(r => setTimeout(r, 50));
+    expect(events).toEqual([1, 2, 1, 1]);
+    expect(searchCalls(server)).toHaveLength(2);
+  });
+});
+
 describe('OmniBox', () => {
   let server;
   afterEach(() => server.close());

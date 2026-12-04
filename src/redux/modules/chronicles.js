@@ -5,6 +5,8 @@ import { searchApi } from '../api/search';
 
 // clientChronicles.onAction keys on these. They keep the shape the search saga
 // used to dispatch, now built from searchApi results.
+// A search event is per search the user sees (SearchResults sends searchShown),
+// not per fetch: a cached result is a search too, as each saga run was.
 export const CHRONICLES_SEARCH       = 'search/searchSuccess';
 export const CHRONICLES_AUTOCOMPLETE = 'search/autocompleteSuccess';
 
@@ -16,10 +18,10 @@ const onAction = (state, action) => {
 // Resolved per action: importing searchApi here is part of an import cycle.
 const fulfilled = name => action => searchApi.endpoints[name].matchFulfilled(action);
 
-const onSearch = (state, { payload, meta: { arg: { originalArgs: a } } }) => onAction(state, {
+const onSearch = (state, { payload: { args: a, result } }) => onAction(state, {
   type   : CHRONICLES_SEARCH,
   payload: {
-    searchResults: payload,
+    searchResults: result,
     searchRequest: {
       q                : a.q,
       sortBy           : a.sortBy,
@@ -28,7 +30,7 @@ const onSearch = (state, { payload, meta: { arg: { originalArgs: a } } }) => onA
       deb              : a.deb,
       pageNo           : a.pageNo,
       pageSize         : a.pageSize,
-      searchId         : payload.search_result?.searchId
+      searchId         : result.search_result?.searchId
     }
   }
 });
@@ -56,7 +58,8 @@ const chronicles = createSlice({
 
   reducers     : {
     userInactive: () => ({}),
-    pauseOnLeave: state => void (state.event = 'player-stop')
+    pauseOnLeave: state => void (state.event = 'player-stop'),
+    searchShown : onSearch
   },
   extraReducers: builder => {
     builder
@@ -68,7 +71,6 @@ const chronicles = createSlice({
       .addCase(player.playerRemove, state => void (state.event = 'player-stop'))
       .addCase(player.playerToggleMute, state => void (state.event = 'mute-unmute'))
 
-      .addMatcher(fulfilled('search'), onSearch)
       .addMatcher(fulfilled('autocomplete'), onAutocomplete);
   },
   selectors    : {

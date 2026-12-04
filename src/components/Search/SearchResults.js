@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Trans, withTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Container, Divider } from 'semantic-ui-react';
@@ -20,6 +20,7 @@ import { getQuery, isDebMode, stringify } from '../../helpers/url';
 import { useSearchQuery } from '../../redux/api/search';
 import { useRefetchIfMdbWiped } from '../../redux/api/mdbCache';
 import { toWipErr } from '../../redux/api/errors';
+import { actions as chroniclesActions } from '../../redux/modules/chronicles';
 import { searchArgsFromUrl } from './searchArgs';
 import WipErr from '../shared/WipErr/WipErr';
 import SectionFiltersWithMobile from '../shared/SectionFiltersWithMobile';
@@ -119,6 +120,21 @@ const SearchResults = ({ t }) => {
   const searchQuery                 = useSearchQuery(args ?? skipToken);
   const { data, isFetching, error } = searchQuery;
   useRefetchIfMdbWiped(searchQuery);
+
+  // One chronicles search event per search the user runs: each navigation to
+  // a result (new query, the same query again, page, sort, back) has its own
+  // location key, whether the result came from the network or the cache.
+  const dispatch  = useDispatch();
+  const loggedKey = useRef(null);
+  const { currentData } = searchQuery;
+  useEffect(() => {
+    if (!args || !currentData || isFetching || loggedKey.current === location.key) {
+      return;
+    }
+
+    loggedKey.current = location.key;
+    dispatch(chroniclesActions.searchShown({ args, result: currentData }));
+  }, [args, currentData, isFetching, location.key, dispatch]);
   const queryResult                 = data || false;
   const searchResults               = queryResult.search_result;
 
