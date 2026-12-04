@@ -11,6 +11,7 @@ import {
 } from '../../../helpers/consts';
 import { HOME_REFRESH_MS, useHomeQuery } from '../../../redux/api/home';
 import { toWipErr } from '../../../redux/api/errors';
+import { useRefetchIfMdbWiped } from '../../../redux/api/mdbCache';
 import { actions as publicationsActions } from '../../../redux/modules/publications';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import HomePage from './HomePage';
@@ -60,10 +61,12 @@ const HomePageContainer = () => {
 
   // Polling replaces the saga-era fetch timestamp + useInterval. A language
   // change is a new cache key, so it fetches on its own.
-  const { data, isLoading, isFetching, error } = useHomeQuery(
+  const homeQuery = useHomeQuery(
     { uiLanguage: uiLang, contentLanguages },
     { pollingInterval: HOME_REFRESH_MS }
   );
+  const { data, isLoading, isFetching, error } = homeQuery;
+  useRefetchIfMdbWiped(homeQuery);
 
   const latestLesson = useSelector(state => mdbLatestLessonSelector(state, data?.latestLessonID));
   const latestUnits  = useSelector(state => mdbLatestUnitsSelector(state, data?.latestUnitIDs));
