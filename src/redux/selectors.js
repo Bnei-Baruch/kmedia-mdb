@@ -124,7 +124,6 @@ export const filtersAsideGetWipErrSelector        = createSelector(getFiltersAsi
 // tags
 export const tagsGetTagsSelector         = createSelector([getTags], t => tagsSel.getTags(t));
 export const tagsGetTagByIdSelector      = createSelector([getTags], t => tagsSel.getTagById(t));
-export const tagsGetItemsSelector        = createSelector([getTags], t => tagsSel.getItems(t));
 export const tagsGetRootsSelector        = createSelector([getTags], t => tagsSel.getRoots(t));
 export const tagsGetDisplayRootsSelector = createSelector([getTags], t => tagsSel.getDisplayRoots(t));
 export const tagsGetPathByIDSelector     = createSelector([getTags], t => tagsSel.getPathByID(t));
