@@ -52,6 +52,7 @@ import {
   settingsGetUILangSelector,
   sourcesGetSourceByIdSelector,
   textPageGetFileSelector,
+  filtersGetFiltersSelector,
 } from '../redux/selectors';
 import MediaHelper from './../helpers/media';
 import { actions as filtersActions } from './../redux/modules/filters';
@@ -68,12 +69,13 @@ import { actions as playlistActions } from '../redux/modules/playlist';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import * as publicationsSagas from './../sagas/publications';
-import * as tagsSagas from './../sagas/tags';
 import * as textPageSagas from './../sagas/textPage';
 import logger from '../logger/logger.js';
 import { homeApi } from '../redux/api/home';
 import { searchApi } from '../redux/api/search';
 import { availableSearchType, isAgenticSearchType } from '../redux/modules/search';
+import { tagsApi } from '../redux/api/tags';
+import { topicDashboardArgs, topicFiltersNamespace } from '../components/Sections/Topics/useTopicDashboard';
 import { searchArgsFromUrl, SEARCH_NAMESPACE } from '../components/Search/searchArgs';
 
 const NAMESPACE = 'routesSSRData';
@@ -440,12 +442,19 @@ export const tweetsListPage = (store, match) => {
   return Promise.resolve(null);
 };
 
+// Same args as useTopicDashboard builds, so the page reuses this result.
+// (The saga got the tag id as its whole payload, so its SSR request had no tag.)
 export const topicsPage = (store, match) => {
-  const tagID = match.params.id;
-  return Promise.all([
-    store.sagaMiddleWare.run(tagsSagas.fetchDashboard, tagsActions.fetchDashboard(tagID)).toPromise(),
-    // store.sagaMiddleWare.run(tagsSagas.fetchTags, tagsActions.fetchTags).toPromise()
-  ]);
+  const tag   = match.params.id;
+  const state = store.getState();
+  return store.dispatch(tagsApi.endpoints.tagDashboard.initiate(topicDashboardArgs({
+    tag,
+    pageNo          : getPageFromLocation(match.parsedURL),
+    pageSize        : settingsGetPageSizeSelector(state),
+    filters         : filtersGetFiltersSelector(state, topicFiltersNamespace(tag)),
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state)
+  })));
 };
 
 const BLOG_BY_LANG = new Map([
