@@ -43,7 +43,8 @@ export const mockServer = routes => {
     clone() {
       return this;
     },
-    text: () => Promise.resolve(JSON.stringify(body))
+    // A route that answers undefined is an empty body, as with axios (JSON.stringify gives undefined).
+    text: () => Promise.resolve(body === undefined ? '' : JSON.stringify(body))
   }));
 
   axios.defaults.adapter = config => {
