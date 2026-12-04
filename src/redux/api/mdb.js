@@ -2,6 +2,7 @@ import { backendApi, MDB_TAG } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { langParams } from './helpers';
+import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
 
 // mdb entities are stored in the mdb slice (the cache keeps only ids), so
 // selectors keep working and SSR serializes them once.
@@ -12,8 +13,17 @@ export const mdbApi = backendApi.injectEndpoints({
       providesTags: [MDB_TAG],
 
       queryFn: async ({ id, ...langs }, api, _extra, baseQuery) => {
+        const guard = mdbWriteGuard(api, langs.contentLanguages);
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
         api.dispatch(mdbActions.unitRequested(id));
         const res = await baseQuery(`content_units/${id}?${Requests.makeParams(langParams(langs))}`);
+        if (guard.stale()) {
+          return STALE_RESPONSE; // the wipe already cleared its wip
+        }
+
         if (res.error) {
           api.dispatch(mdbActions.fetchUnitFailure({ id, err: `${res.error.status}` }));
           return res;
@@ -29,12 +39,21 @@ export const mdbApi = backendApi.injectEndpoints({
       providesTags: [MDB_TAG],
 
       queryFn: async ({ uiLanguage, contentLanguages, ...params }, api, _extra, baseQuery) => {
+        const guard = mdbWriteGuard(api, contentLanguages);
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
         const res = await baseQuery(`labels?${Requests.makeParams({
           ...params,
           ...langParams({ uiLanguage, contentLanguages })
         })}`);
         if (res.error) {
           return res;
+        }
+
+        if (guard.stale()) {
+          return STALE_RESPONSE;
         }
 
         const labels = res.data.labels || [];

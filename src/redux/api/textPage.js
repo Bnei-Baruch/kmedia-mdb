@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import logger from '../../helpers/logger';
 
 import { mdbApi } from './mdb';
+import { isStaleResponse } from './mdbCache';
 import { FETCH_SUBJECT } from '../modules/textPage';
 import { selectSuitableLanguage } from '../../helpers/language';
 import { getQuery } from '../../helpers/url';
@@ -24,13 +25,20 @@ import {
  */
 const fetchSubjectThunk = createAsyncThunk(FETCH_SUBJECT, async ({ id: rawId, source_language }, { dispatch, getState, rejectWithValue }) => {
   const { uid: id, isGr } = checkRabashGroupArticles(rawId);
-  const langs             = {
+  const currentLangs = () => ({
     uiLanguage      : settingsGetUILangSelector(getState()),
     contentLanguages: settingsGetContentLanguagesSelector(getState())
-  };
+  });
+  let langs = currentLangs();
 
   if (!mdbGetFullUnitFetchedSelector(getState())[id]) {
-    const res = await dispatch(mdbApi.endpoints.unit.initiate({ id, ...langs }, { subscribe: false }));
+    let res = await dispatch(mdbApi.endpoints.unit.initiate({ id, ...langs }, { subscribe: false }));
+    if (isStaleResponse(res.error)) {
+      // The content languages changed meanwhile: load it in the new ones.
+      langs = currentLangs();
+      res   = await dispatch(mdbApi.endpoints.unit.initiate({ id, ...langs }, { subscribe: false }));
+    }
+
     if (res.error) {
       return rejectWithValue(res.error);
     }
