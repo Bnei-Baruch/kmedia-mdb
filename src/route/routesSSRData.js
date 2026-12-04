@@ -38,7 +38,6 @@ import { canonicalCollection, isEmpty } from '../helpers/utils';
 import { selectSuitableLanguage } from '../helpers/language';
 import { actions as assetsActions } from '../redux/modules/assets';
 import { actions as filtersActions } from './../redux/modules/filters';
-import { actions as homeActions } from './../redux/modules/home';
 import { actions as listsActions } from './../redux/modules/lists';
 import { actions as mdbActions } from './../redux/modules/mdb';
 import { actions as prepareActions } from './../redux/modules/preparePage';
@@ -70,15 +69,18 @@ import {
 import { transcriptionFileFilter } from '../components/Pages/WithPlayer/widgets/UnitMaterials/Transcription/helper';
 import { simpleModeApi } from '../redux/api/simpleMode';
 import { musicApi } from '../redux/api/music';
+import { homeApi } from '../redux/api/home';
 
 export const home = store => {
   const state            = store.getState();
   const contentLanguages = settingsGetContentLanguagesSelector(state);
 
-  store.dispatch(homeActions.fetchData(true));
+  const uiLanguage = settingsGetUILangSelector(state);
+  // The renderer waits for running RTK queries (getRunningQueriesThunk).
+  store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage, contentLanguages }));
+  store.dispatch(homeApi.endpoints.banners.initiate({ contentLanguages }));
   fetchSocialMedia('blog', (type, id, options) => store.dispatch(publicationsActions.fetchBlogList(type, id, options)), contentLanguages);
   fetchSocialMedia('tweet', (type, id, options) => store.dispatch(publicationsActions.fetchTweets(type, id, options)), contentLanguages);
-  store.dispatch(homeActions.fetchBanners(contentLanguages));
 
   return Promise.resolve(null);
 };
