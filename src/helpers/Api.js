@@ -13,7 +13,7 @@ const IMAGINARY_INTERNAL_HOST   = process.env.REACT_APP_IMAGINARY_INTERNAL_HOST 
 const API_FEED                  = process.env.REACT_APP_FEED;
 export const CHRONICLES_BACKEND = process.env.REACT_APP_CHRONICLES_BACKEND;
 const PERSONAL_API_BACKEND      = process.env.REACT_APP_PERSONAL_API_BACKEND;
-const FILE_TRIMMER_API          = process.env.REACT_APP_FILE_TRIMMER_API;
+export const FILE_TRIMMER_API   = process.env.REACT_APP_FILE_TRIMMER_API;
 const MDB_REST_API_URL          = process.env.REACT_APP_MDB_REST_API_URL || `${API_BACKEND}mdb-api/`;
 
 const backendUrl                      = path => `${API_BACKEND}${path}`;
