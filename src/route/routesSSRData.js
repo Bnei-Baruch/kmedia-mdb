@@ -54,7 +54,6 @@ import {
   textPageGetFileSelector,
 } from '../redux/selectors';
 import MediaHelper from './../helpers/media';
-import { actions as eventsActions } from './../redux/modules/events';
 import { actions as filtersActions } from './../redux/modules/filters';
 import { actions as homeActions } from './../redux/modules/home';
 import { actions as listsActions } from './../redux/modules/lists';
@@ -68,7 +67,6 @@ import { actions as tagsActions } from './../redux/modules/tags';
 import * as assetsSagas from './../sagas/assets';
 import * as playlistSagas from './../sagas/playlist';
 import { actions as playlistActions } from '../redux/modules/playlist';
-import * as eventsSagas from './../sagas/events';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import * as publicationsSagas from './../sagas/publications';
@@ -272,7 +270,7 @@ export const musicPage = (store, match) => {
 export const eventsPage = store => {
   // CollectionList
   store.dispatch(filtersActions.hydrateFilters(PAGE_NS_EVENTS));
-  return store.sagaMiddleWare.run(eventsSagas.fetchAllEvents, eventsActions.fetchAllEvents()).toPromise();
+  return Promise.resolve(null);
 };
 
 export const lessonsPage = (store, match) => {
