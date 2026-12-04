@@ -4,8 +4,8 @@ import { CT_SONGS } from '../../helpers/consts';
 
 export const wholeMusic = 'Music';
 
-export const musicApi = backendApi.injectEndpoints({
-  tagTypes : [wholeMusic],
+// tagTypes in injectEndpoints is ignored; register the tag on the api.
+export const musicApi = backendApi.enhanceEndpoints({ addTagTypes: [wholeMusic] }).injectEndpoints({
   endpoints: builder => ({
     music: builder.query({
       providesTags: [wholeMusic],
