@@ -1,6 +1,4 @@
 import DateFilter from './Date/DateFilter';
-import LocationsFilter from './LocationsFilter';
-import HolidaysFilter from './HolidaysFilter';
 import SectionsFilter from './SectionsFilter';
 import SourcesFilter from './SourcesFilter';
 import MediaTypeFilter from './MediaTypeFilter';
@@ -12,8 +10,6 @@ import LanguageFilter from './LanguageFilter';
 
 const Filters = {
   DateFilter,
-  LocationsFilter,
-  HolidaysFilter,
   SectionsFilter,
   SourcesFilter,
   MediaTypeFilter,
