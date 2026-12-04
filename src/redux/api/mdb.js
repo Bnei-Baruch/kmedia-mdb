@@ -1,4 +1,4 @@
-import { backendApi } from './backendApi';
+import { backendApi, MDB_TAG } from './backendApi';
 import { Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { langParams } from './helpers';
@@ -9,8 +9,10 @@ export const mdbApi = backendApi.injectEndpoints({
   endpoints: builder => ({
     /** A full unit (files, derived units...): content_units/:id. */
     unit: builder.query({
+      providesTags: [MDB_TAG],
+
       queryFn: async ({ id, ...langs }, api, _extra, baseQuery) => {
-        api.dispatch(mdbActions.fetchUnit(id));
+        api.dispatch(mdbActions.unitRequested(id));
         const res = await baseQuery(`content_units/${id}?${Requests.makeParams(langParams(langs))}`);
         if (res.error) {
           api.dispatch(mdbActions.fetchUnitFailure({ id, err: `${res.error.status}` }));
@@ -24,6 +26,8 @@ export const mdbApi = backendApi.injectEndpoints({
 
     /** Labels by any labels api filter (id, content_unit, language...). */
     labels: builder.query({
+      providesTags: [MDB_TAG],
+
       queryFn: async ({ uiLanguage, contentLanguages, ...params }, api, _extra, baseQuery) => {
         const res = await baseQuery(`labels?${Requests.makeParams({
           ...params,
