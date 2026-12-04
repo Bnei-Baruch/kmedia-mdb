@@ -1,0 +1,67 @@
+import axios from 'axios';
+
+/**
+ * A fake backend for page tests. One route table answers both RTK Query
+ * (global fetch) and the sagas (axios), so a page renders with its real store.
+ *
+ *   const server = mockServer([
+ *     [/\/home\?/, homeData],                       // 200 + json
+ *     [/banners-list/, () => ({ status: 500, body: {} })],
+ *   ]);
+ *   [/slow/, () => promise]  // a route may answer later (resolve to body or { status, body })
+ *   server.calls      // every url requested
+ *   server.unmatched  // urls no route answered (404)
+ */
+export const mockServer = routes => {
+  const calls     = [];
+  const unmatched = [];
+
+  const answer = url => {
+    calls.push(url);
+    const route = routes.find(([pattern]) => pattern.test(url));
+    if (!route) {
+      unmatched.push(url);
+      return { status: 404, body: { error: `no mock for ${url}` } };
+    }
+
+    const toResponse = value => (value && value.status && 'body' in value ? value : { status: 200, body: value });
+    const value      = typeof route[1] === 'function' ? route[1](url) : route[1];
+    return value && typeof value.then === 'function' ? value.then(toResponse) : toResponse(value);
+  };
+
+  const originalAdapter = axios.defaults.adapter;
+
+  global.fetch = jest.fn(req => Promise.resolve(answer(String(req.url || req))).then(({ status, body }) => ({
+    ok     : status < 400,
+    status,
+    headers: new Map([['content-type', 'application/json']]),
+    clone() {
+      return this;
+    },
+    text: () => Promise.resolve(JSON.stringify(body))
+  })));
+
+  axios.defaults.adapter = config => {
+    const url = axios.getUri(config);
+    return Promise.resolve(answer(url)).then(({ status, body }) => {
+      const response = { data: body, status, statusText: `${status}`, headers: {}, config };
+      if (status >= 400) {
+        const err    = new Error(`Request failed with status code ${status}`);
+        err.response = response;
+        err.config   = config;
+        throw err;
+      }
+
+      return response;
+    });
+  };
+
+  return {
+    calls,
+    unmatched,
+    close() {
+      delete global.fetch;
+      axios.defaults.adapter = originalAdapter;
+    }
+  };
+};
