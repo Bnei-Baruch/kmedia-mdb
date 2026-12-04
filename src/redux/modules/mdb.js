@@ -25,6 +25,8 @@ const freshStore = () => ({
   datepickerCO: null,
   // RTK requests (requestId) that finished since mdb was last wiped; see api/mdbCache.js.
   loadedSinceWipe: {},
+  // Counts wipes, so a query can tell one happened while it was loading.
+  wipes          : 0,
   wip         : {
     units       : {},
     collections : {},
@@ -495,7 +497,7 @@ const mdbSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(ssrActions.prepare, onSSRPrepare)
-      .addCase(settingsActions.setContentLanguages, () => freshStore())
+      .addCase(settingsActions.setContentLanguages, state => ({ ...freshStore(), wipes: (state.wipes || 0) + 1 }))
       .addMatcher(
         simpleModeApi.endpoints.simpleMode.matchFulfilled,
         (state, { payload }) => {
