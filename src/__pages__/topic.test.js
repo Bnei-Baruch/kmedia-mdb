@@ -1,16 +1,18 @@
 import React from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { createMemoryHistory } from 'history';
 
 import TopicPage from '../components/Sections/Topics/TopicPage';
 import { actions as tags } from '../redux/modules/tags';
 import { actions as sources } from '../redux/modules/sources';
+import { actions as settings } from '../redux/modules/settings';
 import { topicsPage } from '../route/routesSSRData';
 import createStore from '../redux/createStore';
 import { mockServer } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
 import * as fx from '../testing/fixtures';
+import { changeContentLanguages } from '../redux/api/contentLanguages';
 
 // The filters aside needs the whole topics tree; this page test is about the dashboard.
 jest.mock('../components/Sections/Topics/Filters', () => () => null);
@@ -61,6 +63,26 @@ describe('Topic page', () => {
     expect(dashboardCalls(server)).toHaveLength(1);
     expect(dashboardCalls(server)[0]).toContain('tag=tag1');
     expect(dashboardCalls(server)[0]).toContain('page_no=2');
+  });
+
+  // Show all content: the dashboard args are all languages before and after.
+  it('refetches when content languages change under "Show all content"', async () => {
+    server = mockServer(routes());
+    const { store } = page('/en/topics/tag1');
+    act(() => {
+      store.dispatch(settings.setShowAllContent(true));
+    });
+    await screen.findByText(/A talk about love/);
+    await waitFor(() => expect(store.getState().mdb.cuById.u1).toBeDefined());
+    const calls = dashboardCalls(server).length;
+
+    act(() => {
+      store.dispatch(changeContentLanguages(['he', 'en']));
+    });
+
+    await waitFor(() => expect(dashboardCalls(server).length).toBe(calls + 1));
+    await waitFor(() => expect(store.getState().mdb.cuById.u1).toBeDefined());
+    expect(screen.getByText(/A talk about love/)).toBeTruthy();
   });
 
   it('the client reuses the server result', async () => {
