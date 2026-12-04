@@ -59,7 +59,11 @@ const settingsSlice = createSlice({
   reducers: {
     setURLLanguage     : (state, { payload }) => void onSetUrlLanguage(state, payload),
     setUILanguage      : (state, { payload }) => void (onSetUILanguage(state, payload)),
-    setContentLanguages: (state, { payload }) => void (onSetContentLanguages(state, payload)),
+    setContentLanguages: {
+      reducer: (state, { payload }) => void (onSetContentLanguages(state, payload)),
+      // mdb is wiped on this action and records when (see api/mdbCache.js).
+      prepare: payload => ({ payload, meta: { at: Date.now() } })
+    },
     setShowAllContent  : (state, { payload }) => void (onSetShowAllContent(state, payload)),
     setPageSize        : (state, { payload }) => void (onSetPageSize(state, payload))
   },
