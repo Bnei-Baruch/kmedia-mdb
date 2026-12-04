@@ -55,6 +55,28 @@ describe('Home page', () => {
 
     await waitFor(() => expect(callsTo(server, /\/home\?/)).toContain('http://api.test/home?ui_language=en&content_languages=he&content_languages=en'));
     await waitFor(() => expect(callsTo(server, /banners-list/)).toContain('http://cms.test/banners-list?content_languages=he&content_languages=en'));
+    await screen.findByText('Latest collection title');
+    await new Promise(r => setTimeout(r, 50));
+    expect(callsTo(server, /\/home\?/)).toHaveLength(2);
+  });
+
+  // Show all content: the query args are all languages before and after.
+  it('refetches when content languages change under "Show all content"', async () => {
+    server = mockServer(routes());
+    const { store } = renderPage(<HomePage/>);
+    act(() => {
+      store.dispatch(settings.setShowAllContent(true));
+    });
+    await screen.findByText('Latest collection title');
+    const homeCalls = callsTo(server, /\/home\?/).length;
+
+    act(() => {
+      store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    });
+
+    await waitFor(() => expect(callsTo(server, /\/home\?/).length).toBe(homeCalls + 1));
+    expect(await screen.findByText('Latest collection title')).toBeTruthy();
+    expect(store.getState().mdb.cById.lesson1).toBeDefined();
   });
 
   // The old home slice skipped all four requests for 10 minutes after a fetch.
