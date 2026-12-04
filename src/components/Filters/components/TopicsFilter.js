@@ -2,17 +2,17 @@ import React from 'react';
 import { withTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-import { isEmpty } from '../../../helpers/utils';
 import HierarchicalFilter from './HierarchicalFilter';
 import { getTree } from '../../../helpers/topicTree';
-import { statsGetCUSelector, tagsGetRootsSelector, tagsGetTagByIdSelector } from '../../../redux/selectors';
+import { tagsGetRootsSelector, tagsGetTagByIdSelector } from '../../../redux/selectors';
 
 const TagsFilter = props => {
   const roots      = useSelector(tagsGetRootsSelector);
   const getTagById = useSelector(tagsGetTagByIdSelector);
 
-  let cuStats = useSelector(state => statsGetCUSelector(state, props.namespace)) || { data: { tags: {} } };
-  cuStats     = isEmpty(cuStats) || isEmpty(cuStats.data) ? null : cuStats.data.tags;
+  // No per-tag counts: nothing has fetched stats for these namespaces since
+  // the filters moved to FiltersAside. Use useUnitsStatsQuery to bring them back.
+  const cuStats = null;
 
   const { t } = props;
 

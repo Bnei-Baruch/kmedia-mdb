@@ -21,13 +21,11 @@ import tags from './modules/tags';
 import mdb from './modules/mdb';
 import search from './modules/search';
 import assets from './modules/assets';
-import stats from './modules/stats';
 import recommended from './modules/recommended';
 import chronicles from './modules/chronicles';
 import auth from './modules/auth';
 import my from './modules/my';
 import myNotes from './modules/myNotes';
-import likutim from './modules/likutim';
 import bookmarkFilter from './modules/bookmarkFilter';
 import trim from './modules/trim';
 import player from './modules/player';
@@ -81,13 +79,11 @@ const setupReducers = history => ({
   mdb,
   search,
   assets,
-  stats,
   recommended,
   chronicles,
   auth,
   my,
   myNotes,
-  likutim,
   bookmarkFilter,
   trim,
   player,

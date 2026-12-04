@@ -8,7 +8,6 @@ import { selectors as filtersSel } from './modules/filters';
 import { selectors as filtersAsideSel } from './modules/filtersAside';
 import { selectors as tagsSel } from './modules/tags';
 import { selectors as sourcesSel } from './modules/sources';
-import { selectors as statsSel } from './modules/stats';
 import { selectors as playlistSel } from './modules/playlist';
 import { selectors as mySel } from './modules/my';
 import { selectors as recommendedSel } from './modules/recommended';
@@ -33,7 +32,6 @@ const getPublications   = state => state.publications;
 const getSettings       = state => state.settings;
 const getTags           = state => state.tags;
 const getSources        = state => state.sources;
-const getStats          = state => state.stats;
 const getPlaylist       = state => state.playlist;
 const getMy             = state => state.my;
 const getRecommended    = state => state.recommended;
@@ -137,9 +135,6 @@ export const sourcesGetRootsSelector      = createSelector([getSources], s => so
 export const sourcesGetSourceByIdSelector = createSelector([getSources], s => sourcesSel.getSourceById(s));
 export const sourcesGetPathByIDSelector   = createSelector([getSources], s => sourcesSel.getPathByID(s));
 export const sourcesAreLoadedSelector     = createSelector([getSources], s => sourcesSel.areSourcesLoaded(s));
-
-// stats
-export const statsGetCUSelector = createSelector(getStats, _2, (s, ns) => statsSel.getCUStats(s, ns));
 
 // playlist
 export const playlistGetInfoSelector      = createSelector([getPlaylist], p => playlistSel.getInfo(p));
