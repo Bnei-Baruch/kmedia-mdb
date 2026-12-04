@@ -7,7 +7,6 @@ import { sagas as events } from './events';
 import { sagas as filters } from './filters';
 import { sagas as filtersAside } from './filtersAside';
 import { sagas as lists } from './lists';
-import { sagas as tags } from './tags';
 import { sagas as settings } from './settings';
 import { sagas as assets } from './assets';
 import { sagas as recommended } from './recommended';
@@ -25,7 +24,6 @@ const allSagas = [
   ...filters,
   ...filtersAside,
   ...lists,
-  ...tags,
   ...settings,
   ...assets,
   ...recommended,
