@@ -8,6 +8,7 @@ import { Button, Card, Checkbox, Container, Divider, Feed, Header, Icon, Label, 
 import {
   CT_BLOG_POST,
   CT_ARTICLE,
+  CT_LIKUTIM,
   CT_SOURCE,
   CT_TAG,
   CT_VIDEO_PROGRAM,
@@ -724,6 +725,10 @@ const SearchResults = ({ t }) => {
   };
 
   const renderAgenticLogo = (result, contentType, contentTypeLabel, to) => {
+    if (contentType === CT_LIKUTIM) {
+      return renderAgenticIcon(CT_SOURCE, contentTypeLabel, to);
+    }
+
     if (contentType === CT_BLOG_POST) {
       return renderAgenticIcon(contentType, contentTypeLabel, to);
     }
