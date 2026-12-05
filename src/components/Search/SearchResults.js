@@ -290,11 +290,16 @@ const SearchResults = ({ t }) => {
 
   React.useEffect(() => {
     if (!scrollToFollowupStatus || !wip || !followupStatusRef.current) {
-      return;
+      return undefined;
     }
 
-    followupStatusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setScrollToFollowupStatus(false);
+    // Wait for the follow-up banner layout after dismissing the mobile keyboard.
+    const frameId = window.requestAnimationFrame(() => {
+      followupStatusRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setScrollToFollowupStatus(false);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, [scrollToFollowupStatus, wip]);
 
   React.useEffect(() => {
@@ -953,9 +958,11 @@ const SearchResults = ({ t }) => {
       return;
     }
 
+    followupInputRef.current?.blur();
+    setScrollToFollowupStatus(true);
+    shouldScrollToCompletedFollowupRef.current = true;
     dispatch(actions.reasoningFollowup({ query }));
     setFollowupQuery('');
-    shouldScrollToCompletedFollowupRef.current = true;
   };
 
   const handleDeeperSearch = () => {
