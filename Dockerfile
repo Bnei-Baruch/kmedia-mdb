@@ -7,6 +7,7 @@ ARG chronicles_url="https://chronicles.kli.one/"
 ARG file_trimmer_api_url="https://trim.kab.sh/rest/trim"
 ARG mdb_rest_api_url="https://staging-archive.kabbalahmedia.info/mdb-api/"
 ARG kc_api_url="https://accounts.kab.info/auth"
+ARG agentic_search_mode="both"
 
 # FROM bneibaruch/kmedia_base:30 AS build
 FROM node:24 AS build
@@ -23,10 +24,12 @@ ARG chronicles_url
 ARG file_trimmer_api_url
 ARG mdb_rest_api_url
 ARG kc_api_url
+ARG agentic_search_mode
 
 WORKDIR /app
 
 ENV REACT_APP_ENV=production \
+    REACT_APP_AGENTIC_SEARCH_MODE=${agentic_search_mode} \
     REACT_APP_API_BACKEND=/backend/ \
     REACT_APP_ASSETS_BACKEND=/assets/ \
     REACT_APP_IMAGINARY_URL=/imaginary/ \
@@ -60,11 +63,13 @@ ARG chronicles_url
 ARG file_trimmer_api_url
 ARG mdb_rest_api_url
 ARG kc_api_url
+ARG agentic_search_mode
 
 WORKDIR /app
 COPY --from=build /app .
 
 ENV NODE_ENV=production \
+    REACT_APP_AGENTIC_SEARCH_MODE=${agentic_search_mode} \
     REACT_APP_BASE_URL=${public_base} \
     REACT_APP_API_BACKEND=http://nginx/backend/ \
     REACT_APP_ASSETS_BACKEND=${public_base}assets/ \
