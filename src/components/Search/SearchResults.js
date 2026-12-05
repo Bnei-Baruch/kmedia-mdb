@@ -28,6 +28,9 @@ import { canonicalLink } from '../../helpers/links';
 
 import {
   actions,
+  AGENTIC_SEARCH_ENABLED,
+  AGENTIC_RAPID_SEARCH_ENABLED,
+  DEFAULT_AGENTIC_SEARCH_TYPE,
   isAgenticSearchType,
   REASONING_QUERY_TOO_LONG_ERROR,
   SEARCH_TYPES
@@ -404,7 +407,7 @@ const SearchResults = ({ t }) => {
   };
 
   const renderAgenticNudge = () => {
-    if (!showAgenticNudge) {
+    if (!showAgenticNudge || !isAgenticSearchType(DEFAULT_AGENTIC_SEARCH_TYPE)) {
       return null;
     }
 
@@ -417,7 +420,7 @@ const SearchResults = ({ t }) => {
         </div>
         <Button
           className="agentic-search__nudge-button"
-          onClick={() => handleSearchTypeChange(SEARCH_TYPES.AGENTIC_RAPID, true)}
+          onClick={() => handleSearchTypeChange(DEFAULT_AGENTIC_SEARCH_TYPE, true)}
         >
           <span className="agentic-search__nudge-button-sparkle" aria-hidden="true">&#10022;</span>
           {t('search.agentic.nudge.button')}
@@ -448,14 +451,14 @@ const SearchResults = ({ t }) => {
     </>
   );
 
-  const renderSearchTypeSwitch = () => (
+  const renderSearchTypeSwitch = () => isAgenticSearchType(DEFAULT_AGENTIC_SEARCH_TYPE) && (
     <Container className="padded" textAlign="right">
       {isAgenticSearchType(visibleSearchType) ? (
         <Button basic size="small" icon="arrow left" content={t('search.agentic.backToRegular')} onClick={() => handleSearchTypeChange(SEARCH_TYPES.REGULAR, true)} />
       ) : (
         <Button.Group size="small">
           <Button active>{t('search.types.regular')}</Button>
-          <Button onClick={() => handleSearchTypeChange(SEARCH_TYPES.AGENTIC_RAPID, true)}>
+          <Button onClick={() => handleSearchTypeChange(DEFAULT_AGENTIC_SEARCH_TYPE, true)}>
             {t('search.types.agentic')}
           </Button>
         </Button.Group>
@@ -969,7 +972,7 @@ const SearchResults = ({ t }) => {
 
     const remaining   = reasoningResult?.followups_remaining || 0;
     const canFollowup = !!reasoningResult?.session_id && remaining > 0;
-    const canSearchDeeper = canFollowup && reasoningResult?.is_rapid && !hasStartedFollowupQuery;
+    const canSearchDeeper = AGENTIC_SEARCH_ENABLED && canFollowup && reasoningResult?.is_rapid && !hasStartedFollowupQuery;
     const showSearchDeeperHint = isSearchDeeperHintVisible && canSearchDeeper && previousAgenticSearches.length === 0;
 
     return (
@@ -995,19 +998,21 @@ const SearchResults = ({ t }) => {
                 }}
               />
               <div className="agentic-search__followup-toolbar">
-                <div className={`agentic-search__advanced-option${isRapidAgenticSearch ? '' : ' is-active'}`}>
-                  <span className="agentic-search__brain-icon" aria-hidden="true">&#129504;</span>
-                  <span>{t('search.agentic.advancedThinking')}</span>
-                  <Checkbox
-                    toggle
-                    checked={!isRapidAgenticSearch}
-                    aria-label={t('search.agentic.advancedThinking')}
-                    title={t('search.agentic.advancedThinking')}
-                    onChange={() => dispatch(actions.setSearchType(
-                      isRapidAgenticSearch ? SEARCH_TYPES.AGENTIC : SEARCH_TYPES.AGENTIC_RAPID
-                    ))}
-                  />
-                </div>
+                {AGENTIC_SEARCH_ENABLED && AGENTIC_RAPID_SEARCH_ENABLED && (
+                  <div className={`agentic-search__advanced-option${isRapidAgenticSearch ? '' : ' is-active'}`}>
+                    <span className="agentic-search__brain-icon" aria-hidden="true">&#129504;</span>
+                    <span>{t('search.agentic.advancedThinking')}</span>
+                    <Checkbox
+                      toggle
+                      checked={!isRapidAgenticSearch}
+                      aria-label={t('search.agentic.advancedThinking')}
+                      title={t('search.agentic.advancedThinking')}
+                      onChange={() => dispatch(actions.setSearchType(
+                        isRapidAgenticSearch ? SEARCH_TYPES.AGENTIC : SEARCH_TYPES.AGENTIC_RAPID
+                      ))}
+                    />
+                  </div>
+                )}
                 {canSearchDeeper && (
                   <div className="agentic-search__deeper-action">
                     {showSearchDeeperHint && (

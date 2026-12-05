@@ -1,13 +1,15 @@
-import { call, select } from 'redux-saga/effects';
+import { call, put, select } from 'redux-saga/effects';
+import { replace } from '@lagunovsky/redux-react-router';
 
 import Api from '../../helpers/Api';
-import { SEARCH_TYPES } from '../../redux/modules/search';
+import * as searchModule from '../../redux/modules/search';
+import { actions, SEARCH_TYPES } from '../../redux/modules/search';
 import {
   searchGetReasoningResultSelector,
   searchGetReasoningStatusSelector,
   searchGetSearchTypeSelector
 } from '../../redux/selectors';
-import { finishReasoningSearchNow, recoverFollowupRequest } from '../search';
+import { finishReasoningSearchNow, hydrateUrl, recoverFollowupRequest } from '../search';
 
 jest.mock('../../helpers/Api', () => ({
   __esModule: true,
@@ -25,6 +27,27 @@ jest.mock('../../redux/selectors', () => ({
 }));
 
 describe('reasoning search sagas', () => {
+  test.each([SEARCH_TYPES.AGENTIC, SEARCH_TYPES.REGULAR])('clears a disabled rapid session when falling back to %s', fallback => {
+    const availability = jest.spyOn(searchModule, 'availableSearchType').mockReturnValue(fallback);
+    try {
+      const router = { location: { pathname: '/en/search', search: '?q=test&search_type=agentic_rapid&session_id=old-session' } };
+      const generator = hydrateUrl();
+      generator.next();
+      generator.next(router);
+      expect(generator.next(router).value).toEqual(put(actions.hydrateUrlSuccess({
+        query: 'test', pageNo: 1, deb: false, searchType: fallback
+      })));
+
+      generator.next();
+      const update = generator.next(router).value;
+      const search = fallback === SEARCH_TYPES.REGULAR ? 'q=test' : 'q=test&search_type=agentic';
+      expect(update).toEqual(put(replace({ search, state: window.location.state, hash: window.location.hash })));
+      expect(generator.next().done).toBe(true);
+    } finally {
+      availability.mockRestore();
+    }
+  });
+
   test('recovers from the original cache mode and follows up in the selected mode', () => {
     const generator = recoverFollowupRequest(
       'initial query',

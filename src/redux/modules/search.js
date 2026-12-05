@@ -14,6 +14,23 @@ export const isAgenticSearchType = searchType => (
   searchType === SEARCH_TYPES.AGENTIC || searchType === SEARCH_TYPES.AGENTIC_RAPID
 );
 
+// Build-time setting: both (default), rapid, non-rapid, or none.
+const agenticSearchMode = process.env.REACT_APP_AGENTIC_SEARCH_MODE || 'both';
+export const AGENTIC_SEARCH_ENABLED = ['both', 'non-rapid'].includes(agenticSearchMode);
+export const AGENTIC_RAPID_SEARCH_ENABLED = ['both', 'rapid'].includes(agenticSearchMode);
+export const DEFAULT_AGENTIC_SEARCH_TYPE = AGENTIC_RAPID_SEARCH_ENABLED
+  ? SEARCH_TYPES.AGENTIC_RAPID
+  : AGENTIC_SEARCH_ENABLED ? SEARCH_TYPES.AGENTIC : SEARCH_TYPES.REGULAR;
+
+export const availableSearchType = searchType => {
+  if (!isAgenticSearchType(searchType)) {
+    return SEARCH_TYPES.REGULAR;
+  }
+
+  const enabled = searchType === SEARCH_TYPES.AGENTIC_RAPID ? AGENTIC_RAPID_SEARCH_ENABLED : AGENTIC_SEARCH_ENABLED;
+  return enabled ? searchType : DEFAULT_AGENTIC_SEARCH_TYPE;
+};
+
 const createReasoningSearchState = () => ({
   result: null,
   previousSearches: [],
@@ -187,12 +204,12 @@ const searchSlice = createSlice({
 
       state.pageNo     = payload.pageNo;
       state.deb        = payload.deb;
-      state.searchType = isAgenticSearchType(payload.searchType) ? payload.searchType : SEARCH_TYPES.REGULAR;
+      state.searchType = availableSearchType(payload.searchType);
     },
     setPage: (state, { payload }) => void (state.pageNo = payload),
     setSortBy: (state, { payload }) => void (state.sortBy = payload),
     setSearchType: (state, { payload }) => {
-      state.searchType = isAgenticSearchType(payload) ? payload : SEARCH_TYPES.REGULAR;
+      state.searchType = availableSearchType(payload);
       state.pageNo     = 1;
     },
     updateQuery: (state, { payload }) => {
@@ -222,10 +239,10 @@ const searchSlice = createSlice({
     getReasoningRequestKind: state => getReasoningSearchState(state).requestKind,
     getReasoningResult : state => getReasoningSearchState(state).result,
     getReasoningStatus : state => getReasoningSearchState(state).status,
-    getSearchType      : state => state.searchType,
+    getSearchType      : state => availableSearchType(state.searchType),
     getSortBy          : state => state.sortBy,
     getSuggestions     : state => state.suggestions,
-    getWip             : state => isAgenticSearchType(state.searchType) ? getReasoningSearchState(state).wip : state.wip
+    getWip             : state => isAgenticSearchType(availableSearchType(state.searchType)) ? getReasoningSearchState(state).wip : state.wip
   }
 });
 
