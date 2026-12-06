@@ -10,7 +10,6 @@ import { getPageFromLocation } from '../components/Pagination/withPagination';
 import { tabs as publicationsTabs } from '../components/Sections/Publications/MainPage';
 
 import { transcriptionFileFilter } from '../components/Pages/WithPlayer/widgets/UnitMaterials/Transcription/helper';
-import { fetchSocialMedia } from '../components/Sections/Home/Container';
 import Api from '../helpers/Api';
 import {
   COLLECTION_PROGRAMS_TYPE,
@@ -23,12 +22,6 @@ import {
   CT_VIRTUAL_LESSON,
   CT_VIRTUAL_LESSONS,
   CT_WOMEN_LESSON,
-  DEFAULT_CONTENT_LANGUAGE,
-  LANG_ENGLISH,
-  LANG_HEBREW,
-  LANG_RUSSIAN,
-  LANG_SPANISH,
-  LANG_UKRAINIAN,
   PAGE_NS_EVENTS,
   PAGE_NS_LESSONS,
   PAGE_NS_PROGRAMS,
@@ -69,12 +62,20 @@ import * as playlistSagas from './../sagas/playlist';
 import { actions as playlistActions } from '../redux/modules/playlist';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
-import * as publicationsSagas from './../sagas/publications';
 import logger from '../logger/logger.js';
 import { homeApi } from '../redux/api/home';
 import { searchApi } from '../redux/api/search';
 import { availableSearchType, isAgenticSearchType } from '../redux/modules/search';
 import { tagsApi } from '../redux/api/tags';
+import { publicationsApi } from '../redux/api/publications';
+import {
+  BLOG_NAMESPACE,
+  blogTabArgs,
+  homeBlogArgs,
+  homeTweetsArgs,
+  TWITTER_NAMESPACE,
+  twitterTabArgs
+} from '../components/Sections/Publications/publicationsArgs';
 import { fetchSubject } from '../redux/api/textPage';
 import { topicDashboardArgs, topicFiltersNamespace } from '../components/Sections/Topics/useTopicDashboard';
 import { searchArgsFromUrl, SEARCH_NAMESPACE } from '../components/Search/searchArgs';
@@ -89,8 +90,8 @@ export const home = store => {
   // The renderer waits for running RTK queries (getRunningQueriesThunk).
   store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage, contentLanguages }));
   store.dispatch(homeApi.endpoints.banners.initiate({ contentLanguages }));
-  fetchSocialMedia('blog', (type, id, options) => store.dispatch(publicationsActions.fetchBlogList(type, id, options)), contentLanguages);
-  fetchSocialMedia('tweet', (type, id, options) => store.dispatch(publicationsActions.fetchTweets(type, id, options)), contentLanguages);
+  store.dispatch(publicationsApi.endpoints.blogList.initiate(homeBlogArgs({ uiLanguage, contentLanguages })));
+  store.dispatch(publicationsApi.endpoints.tweets.initiate(homeTweetsArgs({ uiLanguage, contentLanguages })));
 
   return Promise.resolve(null);
 };
@@ -389,14 +390,6 @@ export const personPage = async (store, match) => {
   return null;
 };
 
-const TWEETER_USERTNAMES_BY_LANG = new Map([
-  [LANG_HEBREW, 'laitman_co_il'],
-  [LANG_UKRAINIAN, 'Michael_Laitman'],
-  [LANG_RUSSIAN, 'Michael_Laitman'],
-  [LANG_SPANISH, 'laitman_es'],
-  [LANG_ENGLISH, 'laitman'],
-]);
-
 export const likutPage = async (store, match) => {
   const { id } = match.params;
 
@@ -413,32 +406,21 @@ export const likutPage = async (store, match) => {
     });
 };
 
-export const tweetsListPage = (store, match) => {
-  // hydrate filters
-  store.dispatch(filtersActions.hydrateFilters('publications-twitter'));
-
-  // hydrate page
-  const page = getPageFromLocation(match.parsedURL);
-  store.dispatch(publicationsActions.setPage('publications-twitter', page));
+// The twitter and blog tabs: same args as the tab builds from the url. The
+// filters go to redux too, for the filters UI (as FiltersHydrator would).
+const publicationsTabPage = (namespace, endpoint, buildArgs) => (store, match) => {
+  store.dispatch(filtersActions.setHydratedFilterValues(namespace, filtersTransformer.fromQueryParams(getQuery(match.parsedURL))));
 
   const state = store.getState();
-
-  const pageSize = settingsGetPageSizeSelector(state);
-  const contentLanguages = settingsGetContentLanguagesSelector(state);
-  // Array of usernames.
-  const username = Array.from(
-    new Set(
-      contentLanguages.map(
-        contentLanguage =>
-          TWEETER_USERTNAMES_BY_LANG.get(contentLanguage) || TWEETER_USERTNAMES_BY_LANG.get(DEFAULT_CONTENT_LANGUAGE)
-      )
-    )
-  );
-  // dispatch fetchData
-  store.dispatch(publicationsActions.fetchTweets('publications-twitter', page, { username, pageSize }));
-
-  return Promise.resolve(null);
+  return store.dispatch(endpoint.initiate(buildArgs({
+    location        : match.parsedURL,
+    pageSize        : settingsGetPageSizeSelector(state),
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state)
+  })));
 };
+
+export const tweetsListPage = publicationsTabPage(TWITTER_NAMESPACE, publicationsApi.endpoints.tweets, twitterTabArgs);
 
 // Same args as useTopicDashboard builds, so the page reuses this result.
 // (The saga got the tag id as its whole payload, so its SSR request had no tag.)
@@ -460,53 +442,17 @@ export const topicsPage = (store, match) => {
   })));
 };
 
-const BLOG_BY_LANG = new Map([
-  [LANG_HEBREW, 'laitman-co-il'],
-  [LANG_UKRAINIAN, 'laitman-ru'],
-  [LANG_RUSSIAN, 'laitman-ru'],
-  [LANG_SPANISH, 'laitman-es'],
-  [LANG_ENGLISH, 'laitman-com'],
-]);
-
-export const blogListPage = (store, match) => {
-  // hydrate filters
-  store.dispatch(filtersActions.hydrateFilters('publications-blog'));
-
-  // hydrate page
-  const page = getPageFromLocation(match.parsedURL);
-  store.dispatch(publicationsActions.setPage('publications-blog', page));
-
-  const state = store.getState();
-
-  const pageSize = settingsGetPageSizeSelector(state);
-  const contentLanguages = settingsGetContentLanguagesSelector(state);
-  // Array of blogs.
-  const blog = Array.from(
-    new Set(
-      contentLanguages.map(
-        contentLanguage => BLOG_BY_LANG.get(contentLanguage) || BLOG_BY_LANG.get(DEFAULT_CONTENT_LANGUAGE)
-      )
-    )
-  );
-
-  // dispatch fetchData
-  store.dispatch(publicationsActions.fetchBlogList('publications-blog', page, { blog, pageSize }));
-
-  return Promise.resolve(null);
-};
+export const blogListPage = publicationsTabPage(BLOG_NAMESPACE, publicationsApi.endpoints.blogList, blogTabArgs);
 
 export const publicationsPage = (store, match) => {
   // hydrate tab
   const tab = match.params.tab || publicationsTabs[0];
   const ns = `publications-${tab}`;
 
-  if (tab !== publicationsTabs[0]) {
-    store.dispatch(publicationsActions.setTab(ns));
-  }
-
   switch (tab) {
     case 'articles':
       return cuListPage(ns)(store, match);
+
     case 'blog':
       return blogListPage(store, match);
     case 'twitter':
@@ -555,5 +501,5 @@ export const articleCUPage = (store, match) => {
 
 export const blogPostPage = (store, match) => {
   const { blog, id } = match.params;
-  return store.sagaMiddleWare.run(publicationsSagas.fetchBlogPost, publicationsActions.fetchBlogPost(blog, id)).toPromise();
+  return store.dispatch(publicationsApi.endpoints.blogPost.initiate({ blog, id }));
 };

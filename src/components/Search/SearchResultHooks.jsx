@@ -7,7 +7,8 @@ import { useSwipeable } from 'react-swipeable';
 import { ClientChroniclesContext, DeviceInfoContext } from '../../helpers/app-contexts';
 import { canonicalCollection } from '../../helpers/utils';
 import { actions as listsActions } from '../../redux/modules/lists';
-import { actions as publicationActions } from '../../redux/modules/publications';
+import { toWipErr } from '../../redux/api/errors';
+import { useTweetsQuery } from '../../redux/api/publications';
 import TwitterFeed from '../Sections/Publications/tabs/Twitter/Feed';
 
 import {
@@ -40,10 +41,8 @@ import {
   listsGetNamespaceStateSelector,
   mdbGetDenormContentUnitSelector,
   mdbNestedDenormCollectionWUnitsSelector,
-  publicationsGetTweetsErrorSelector,
-  publicationsGetTweetsWipSelector,
-  publicationsGetTwitterSelector,
   recommendedGetViewsSelector,
+  settingsGetContentLanguagesSelector,
   settingsGetLeftRightByDirSelector,
   settingsGetUIDirSelector,
   settingsGetUILangSelector
@@ -537,38 +536,30 @@ export const SearchResultSeries = ({ id, type, mdbUid, clickData }) => {
   );
 };
 
-const twitterMapFromState = (state, tweets) => tweets.map(tweet => {
-  const content = tweet && tweet.highlight && tweet.highlight.content;
-  const mdb_uid = tweet && tweet._source && tweet._source.mdb_uid;
-  const twitter = publicationsGetTwitterSelector(state, mdb_uid);
-  return { twitter, highlight: content };
-});
-
 export const SearchResultTweets = ({ source }) => {
   const { t }              = useTranslation();
   const ids                = source.map(x => x._source.mdb_uid) || [];
-  const wip                = useSelector(publicationsGetTweetsWipSelector);
-  const err                = useSelector(publicationsGetTweetsErrorSelector);
-  const wipError           = getWipErr(wip, err);
-  const items              = useSelector(state => twitterMapFromState(state, source));
   const { isMobile } = useContext(DeviceInfoContext);
   const uiLang             = useSelector(settingsGetUILangSelector);
   const uiDir              = useSelector(settingsGetUIDirSelector);
   const leftRight          = useSelector(settingsGetLeftRightByDirSelector);
+  const contentLanguages   = useSelector(settingsGetContentLanguagesSelector);
 
   const [pageNo, setPageNo] = useState(0);
   const pageSize            = isMobile ? 1 : 3;
 
-  const dispatch = useDispatch();
-  useEffect(() => {
-    askForData(0, pageSize);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
-
-  const askForData = (pageNo, pageSize) => {
-    const id = ids.slice(pageNo * pageSize, (pageNo + 1) * pageSize);
-    dispatch(publicationActions.fetchTweets('tweets_many', 1, { id }));
-  };
+  // The shown page's tweets (a hit's mdb_uid is its twitter_id).
+  const pageHits                    = source.slice(pageNo * pageSize, (pageNo + 1) * pageSize);
+  const { data, isFetching, error } = useTweetsQuery({
+    id        : pageHits.map(x => x._source.mdb_uid),
+    uiLanguage: uiLang,
+    contentLanguages
+  });
+  const wipError = getWipErr(isFetching, toWipErr(error));
+  const items    = pageHits.map(hit => ({
+    twitter  : data?.tweets.find(x => x.twitter_id === hit._source.mdb_uid),
+    highlight: hit.highlight?.content
+  }));
 
   const onScrollChange = pageNo => {
     if (pageNo < 0 || pageSize * pageNo >= ids.length) {
@@ -576,7 +567,6 @@ export const SearchResultTweets = ({ source }) => {
     }
 
     setPageNo(pageNo);
-    askForData(pageNo, pageSize);
   };
 
   const onScrollRight = () => onScrollChange(pageNo + 1);
@@ -654,7 +644,7 @@ export const SearchResultTweets = ({ source }) => {
         {!wipError && (
           <div {...swipeHandlers} >
             <div className={`${isMobile ? 'mt-1' : null} search__cards grid grid-cols-1 sm:grid-cols-3 gap-4`}>
-              {items.slice(pageNo * pageSize, (pageNo + 1) * pageSize).filter(x => x && x.twitter).map(renderItem)}
+              {items.filter(x => x.twitter).map(renderItem)}
             </div>
           </div>
         )}

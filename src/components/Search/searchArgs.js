@@ -1,11 +1,10 @@
-import { filtersTransformer } from '../../filters';
+import { apiParamsFromQuery } from '../../filters';
 
 export const SEARCH_NAMESPACE = 'search';
 
 /** The filters part of the search query string, e.g. " content_type:LESSON_PART". */
 export const filterParamsFromUrl = urlQuery => {
-  const filters  = Object.entries(filtersTransformer.fromQueryParams(urlQuery)).map(([name, values]) => ({ name, values }));
-  const keyValue = Object.entries(filtersTransformer.toApiParams(filters)).map(([k, v]) => `${k}:${v}`).join(' ');
+  const keyValue = Object.entries(apiParamsFromQuery(urlQuery)).map(([k, v]) => `${k}:${v}`).join(' ');
   return keyValue ? ` ${keyValue}` : '';
 };
 
