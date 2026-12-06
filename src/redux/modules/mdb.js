@@ -388,13 +388,16 @@ const mdbSlice = createSlice({
       const units     = action.payload.id?.reduce((acc, id) => ({ ...acc, [id]: true }), {});
       state.wip.units = { ...state.wip.units, ...units };
     },
+    // id: the requested ids. One the answer leaves out (hidden, deleted) stops
+    // loading too, so loading it alone (loadUnit) still runs.
     fetchUnitsByIDsSuccess: (state, action) => {
-      const data = action.payload.data || [];
+      const data      = action.payload.data || [];
+      const requested = action.payload.id || [];
       onReceiveContentUnits(state, data);
       const units        = data.reduce((acc, { id }) => ({
         wip   : { ...acc.wip, [id]: false },
         errors: { ...acc.errors, [id]: null }
-      }), { wip: {}, errors: {} });
+      }), { wip: Object.fromEntries(requested.map(id => [id, false])), errors: {} });
       state.wip.units    = { ...state.wip.units, ...units.wip };
       state.errors.units = { ...state.errors.units, ...units.errors };
     },
@@ -621,7 +624,7 @@ export const loadUnitsByIDs = payload => async (dispatch, getState) => {
   dispatch(actions.fetchUnitsByIDs(payload));
   try {
     const data = dataOf(await Api.units({ ...payload, ...languagesOf(getState), page_size: id.length }));
-    dispatch(actions.fetchUnitsByIDsSuccess({ data: data.content_units }));
+    dispatch(actions.fetchUnitsByIDsSuccess({ id, data: data.content_units }));
   } catch (err) {
     dispatch(actions.fetchUnitsByIDsFailure({ id, err: errOf(err) }));
   }
