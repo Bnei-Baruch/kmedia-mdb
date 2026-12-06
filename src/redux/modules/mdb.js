@@ -3,8 +3,16 @@ import mapValues from 'lodash/mapValues';
 import minBy from 'lodash/minBy';
 import { createSlice } from '@reduxjs/toolkit';
 
+import Api from '../../helpers/Api';
+import logger from '../../logger/logger.js';
 import MediaHelper from '../../helpers/media';
-import { actions as settingsActions } from './settings';
+import { CT_DAILY_LESSON, CT_SPECIAL_LESSON, MY_NAMESPACE_HISTORY } from '../../helpers/consts';
+import { actions as settingsActions, selectors as settingsSelectors } from './settings';
+import { selectors as authSelectors } from './auth';
+import { actions as publicationsActions } from './publications';
+import { actions as sourcesActions } from './sources';
+import { actions as tagsActions } from './tags';
+import { loadMy } from './my';
 import { actions as ssrActions } from './ssr';
 import { isEmpty } from '../../helpers/utils';
 // Import the endpoint modules themselves: matching on the shared api's
@@ -12,6 +20,8 @@ import { isEmpty } from '../../helpers/utils';
 import { simpleModeApi } from '../api/simpleMode';
 import { musicApi } from '../api/music';
 import { backendApi } from '../api/backendApi';
+
+const NAMESPACE = 'mdb';
 
 const freshStore = () => ({
   cById       : {},
@@ -358,8 +368,7 @@ const mdbSlice = createSlice({
       state.wip.units ||= {};
       state.wip.units[action.payload] = true;
     },
-    // Same wip flag as fetchUnit, without starting the mdb saga's own fetch
-    // (for mdbApi.unit, which fetches itself).
+    // Same wip flag as fetchUnit, for mdbApi.unit, which fetches itself.
     unitRequested   : (state, action) => {
       state.wip.units ||= {};
       state.wip.units[action.payload] = true;
@@ -497,7 +506,6 @@ const mdbSlice = createSlice({
 
     receivePersons: onReceivePersons,
 
-    createLabel  : () => void ({}),
     receiveLabels: onReceiveLabels,
   },
   extraReducers: builder => {
@@ -563,8 +571,163 @@ export default mdbSlice.reducer;
 
 export const { actions } = mdbSlice;
 
-export const types = Object.fromEntries(new Map(
-  Object.values(mdbSlice.actions).map(a => [a.type, a.type])
-));
-
 export const selectors = mdbSlice.getSelectors();
+
+/*
+ * Thunks (what the mdb saga did). Each dispatches the start action (wip
+ * flags), then the success or failure one, and resolves when its result is
+ * in the store, so SSR loaders and the playlist saga can wait for it.
+ */
+
+const languagesOf = getState => {
+  const { settings } = getState();
+  return {
+    ui_language      : settingsSelectors.getUILang(settings),
+    content_languages: settingsSelectors.getContentLanguages(settings)
+  };
+};
+
+// Requests.get hands back an error response instead of rejecting.
+const dataOf = res => {
+  if (!res) {
+    throw new Error('no response');
+  }
+
+  if (res.status >= 400) {
+    const err   = new Error(`${res.status} ${res.statusText}`);
+    err.isHttp  = true;
+    throw err;
+  }
+
+  return res.data;
+};
+
+// HTTP failures keep the "status text" string, as before; others the error.
+const errOf = err => (err.isHttp ? err.message : err);
+
+export const loadUnit = id => async (dispatch, getState) => {
+  dispatch(actions.fetchUnit(id));
+  try {
+    const data = dataOf(await Api.unit({ id, ...languagesOf(getState), with_derivations: true }));
+    dispatch(actions.fetchUnitSuccess({ id, data }));
+  } catch (err) {
+    dispatch(actions.fetchUnitFailure({ id, err: errOf(err) }));
+  }
+};
+
+// payload: { id: [unit ids], ...more units params }
+export const loadUnitsByIDs = payload => async (dispatch, getState) => {
+  const { id } = payload;
+  dispatch(actions.fetchUnitsByIDs(payload));
+  try {
+    const data = dataOf(await Api.units({ ...payload, ...languagesOf(getState), page_size: id.length }));
+    dispatch(actions.fetchUnitsByIDsSuccess({ data: data.content_units }));
+  } catch (err) {
+    dispatch(actions.fetchUnitsByIDsFailure({ id, err: errOf(err) }));
+  }
+};
+
+export const loadCollection = id => async (dispatch, getState) => {
+  dispatch(actions.fetchCollection(id));
+  try {
+    const data = dataOf(await Api.collection({ id, ...languagesOf(getState) }));
+    dispatch(actions.fetchCollectionSuccess({ id, data }));
+  } catch (err) {
+    dispatch(actions.fetchCollectionFailure({ id, err: errOf(err) }));
+  }
+};
+
+const lessonsArgs = (getState, params) => ({
+  ...params,
+  ...languagesOf(getState),
+  content_type: [CT_DAILY_LESSON, CT_SPECIAL_LESSON],
+  with_units  : true
+});
+
+// Daily lessons between dates, for the lesson playlist: { id, start_date, end_date }.
+export const loadWindow = ({ id, ...params }) => async (dispatch, getState) => {
+  dispatch(actions.fetchWindow({ id, ...params }));
+  try {
+    const data = dataOf(await Api.collections(lessonsArgs(getState, params)));
+    dispatch(actions.fetchWindowSuccess({ id, data }));
+  } catch (err) {
+    dispatch(actions.fetchWindowFailure({ id, err: errOf(err) }));
+  }
+};
+
+// The lesson of a date picked in the lesson playlist.
+export const loadDatepickerCO = params => async (dispatch, getState) => {
+  dispatch(actions.fetchDatepickerCO(params));
+  try {
+    const data = dataOf(await Api.collections(lessonsArgs(getState, params)));
+    dispatch(actions.fetchDatepickerCOSuccess({ data }));
+  } catch (err) {
+    dispatch(actions.fetchDatepickerCOFailure(errOf(err)));
+  }
+};
+
+// The latest daily lesson, and which of its parts the user watched.
+export const loadLatestLesson = () => async (dispatch, getState) => {
+  dispatch(actions.fetchLatestLesson());
+  try {
+    const data    = dataOf(await Api.latestLesson(languagesOf(getState)));
+    const cu_uids = data.content_units.map(cu => cu.id);
+    await dispatch(loadMy(MY_NAMESPACE_HISTORY, { cu_uids, page_size: cu_uids.length }));
+    dispatch(actions.fetchLatestLessonSuccess({ id: cu_uids, data }));
+  } catch (err) {
+    dispatch(actions.fetchLatestLessonFailure(errOf(err)));
+  }
+};
+
+/**
+ * Sources, tags, publishers and persons in the current languages. When the
+ * languages change while loading, the answer is dropped: the request for
+ * the new ones (the settings listener starts it) wins.
+ */
+export const loadSQData = () => async (dispatch, getState) => {
+  dispatch(actions.fetchSQData());
+  const languages = languagesOf(getState);
+  const same      = () => {
+    const now = languagesOf(getState);
+    return now.ui_language === languages.ui_language
+      && now.content_languages.join() === languages.content_languages.join();
+  };
+
+  try {
+    const data = dataOf(await Api.sqdata(languages));
+    if (!same()) return;
+
+    dispatch(sourcesActions.receiveSources({ sources: data.sources, uiLang: languages.ui_language }));
+    dispatch(tagsActions.receiveTags(data.tags));
+    dispatch(publicationsActions.receivePublishers(data.publishers));
+    dispatch(actions.receivePersons(data.persons));
+    dispatch(actions.fetchSQDataSuccess());
+  } catch (err) {
+    same() && dispatch(actions.fetchSQDataFailure(errOf(err)));
+  }
+};
+
+// Labels (by content unit, language...).
+export const loadLabels = params => async (dispatch, getState) => {
+  try {
+    const data = dataOf(await Api.labels({ ...params, ...languagesOf(getState) }));
+    dispatch(actions.receiveLabels(data.labels));
+  } catch (err) {
+    logger.error(NAMESPACE, 'fetchLabels errors', err);
+  }
+};
+
+// A new label in mdb (needs the user's token), then the unit's labels again.
+export const addLabel = params => async (dispatch, getState) => {
+  try {
+    const token = authSelectors.getToken(getState().auth);
+    if (!token) {
+      throw new Error('token is required');
+    }
+
+    await Api.mdbCreateLabel(params, token);
+    await dispatch(loadLabels({ content_unit: params.content_unit, language: settingsSelectors.getUILang(getState().settings) }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};

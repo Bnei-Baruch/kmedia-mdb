@@ -6,7 +6,7 @@ import { CT_ARTICLE } from '../../../../../helpers/consts';
 import { useUnitListQuery } from '../../../../../redux/api/lists';
 import { toWipErr } from '../../../../../redux/api/errors';
 import { unitListPageArgs } from '../../../../Pages/UnitList/useUnitList';
-import { actions as mdbActions } from '../../../../../redux/modules/mdb';
+import { loadCollection } from '../../../../../redux/modules/mdb';
 import CollectionHeader from '../../../../Pages/Collection/Header';
 import FilterLabels from '../../../../FiltersAside/FilterLabels';
 import Pagination from '../../../../Pagination/Pagination';
@@ -38,7 +38,7 @@ const PublicationCollection = () => {
 
   useEffect(() => {
     if (!Object.prototype.hasOwnProperty.call(mdbWip.collections, id)) {
-      dispatch(mdbActions.fetchCollection(id));
+      dispatch(loadCollection(id));
     }
   }, [id, mdbWip, dispatch]);
 

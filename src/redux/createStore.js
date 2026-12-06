@@ -5,6 +5,7 @@ import createSagaMiddleware, { END } from 'redux-saga';
 import { rootSaga } from '../sagas';
 import sagaMonitor from '../sagas/helpers/sagaMonitor';
 
+import { createPromiseTracker } from './middleware/trackPromises';
 import { createRouterReducer as connectRouter } from '@lagunovsky/redux-react-router';
 import { backendApi } from './api/backendApi';
 import { chroniclesApi } from './api/chronicles';
@@ -35,12 +36,12 @@ import { createListeners } from './listeners';
 const isProduction = process.env.NODE_ENV === 'production';
 const verboseDebug = false;
 
-const setupMiddleware = (history, sagaMiddleware) => getDefaultMiddleware => {
+const setupMiddleware = (history, sagaMiddleware, tracker) => getDefaultMiddleware => {
   const middleware = getDefaultMiddleware({
     serializableCheck : false,
     immutableCheck    : false,
     actionCreatorCheck: false
-  }).concat(
+  }).prepend(tracker.middleware).concat(
     createMultiLanguageRouterMiddleware(history),
     backendApi.middleware,
     chroniclesApi.middleware,
@@ -88,15 +89,17 @@ export function createStore(preloadedState, history) {
   const sagaMiddleware = createSagaMiddleware(
     verboseDebug ? { sagaMonitor: sagaMonitor(), logger: console.log } : {}
   );
-  const store = configureStore({
+  const tracker = createPromiseTracker();
+  const store   = configureStore({
     preloadedState,
     reducer   : setupReducers(history),
-    middleware: setupMiddleware(history, sagaMiddleware),
+    middleware: setupMiddleware(history, sagaMiddleware, tracker),
     // Turn off devtools in prod, or pass options in dev
     devTools: !isProduction
   });
 
   // used server side
+  store.settled         = tracker.settled;
   store.rootSagaPromise = sagaMiddleware.run(rootSaga).toPromise();
   store.stopSagas       = () => store.dispatch(END);
   store.sagaMiddleWare  = sagaMiddleware;
