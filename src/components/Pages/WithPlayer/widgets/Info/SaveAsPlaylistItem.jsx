@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
 
-import { actions } from '../../../../../redux/modules/my';
+import { addMy, loadMy } from '../../../../../redux/modules/my';
 import { actions as playerActions } from '../../../../../redux/modules/player';
 import { MY_NAMESPACE_PLAYLIST_EDIT, MY_NAMESPACE_PLAYLISTS, PLAYER_OVER_MODES } from '../../../../../helpers/consts';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +31,7 @@ const SaveAsPlaylistItem = ({ setModalMode, label, cuId: propCuId }) => {
   const [name, setName] = useState(unit?.name);
 
   useEffect(() => {
-    dispatch(actions.fetch(MY_NAMESPACE_PLAYLIST_EDIT, { 'exist_cu': cuId, order_by: 'id DESC' }));
+    dispatch(loadMy(MY_NAMESPACE_PLAYLIST_EDIT, { 'exist_cu': cuId, order_by: 'id DESC' }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -54,7 +54,7 @@ const SaveAsPlaylistItem = ({ setModalMode, label, cuId: propCuId }) => {
   const handleSave = () => {
     const { properties } = label || {};
 
-    selected.forEach(p => dispatch(actions.add(MY_NAMESPACE_PLAYLISTS, {
+    selected.forEach(p => dispatch(addMy(MY_NAMESPACE_PLAYLISTS, {
       id         : p.id,
       items      : [{ position: -1, content_unit_uid: cuId, name, properties }],
       changeItems: true

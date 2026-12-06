@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 
-import { actions } from '../../../../redux/modules/my';
+import { actions, editMy, loadMyOne, removeMy } from '../../../../redux/modules/my';
 import { MY_NAMESPACE_PLAYLISTS } from '../../../../helpers/consts';
 import { getWipErr } from '../../../shared/WipErr/WipErr';
 import ContentItemContainer from '../../../shared/ContentItem/ContentItemContainer';
@@ -39,7 +39,7 @@ const Page = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    id && dispatch(actions.fetchOne(MY_NAMESPACE_PLAYLISTS, { id }));
+    id && dispatch(loadMyOne(MY_NAMESPACE_PLAYLISTS, { id }));
   }, [id, uiLang, user, dispatch]);
 
   const needToLogin = NeedToLogin();
@@ -54,7 +54,7 @@ const Page = () => {
   const items = [...(playlist.items || [])];
   items.sort((a, b) => b.position - a.position);
 
-  const removeItem = piID => dispatch(actions.remove(MY_NAMESPACE_PLAYLISTS, { id, ids: [piID], changeItems: true }));
+  const removeItem = piID => dispatch(removeMy(MY_NAMESPACE_PLAYLISTS, { id, ids: [piID], changeItems: true }));
 
   const onAlertCloseHandler = () => dispatch(actions.setDeleted(MY_NAMESPACE_PLAYLISTS, false));
 
@@ -71,7 +71,7 @@ const Page = () => {
     }
 
     const _items = [{ ...currentItem, position: cp || 1 }, { ...nextItem, position: np || 1 }];
-    dispatch(actions.edit(MY_NAMESPACE_PLAYLISTS, { id, items: _items, changeItems: true }));
+    dispatch(editMy(MY_NAMESPACE_PLAYLISTS, { id, items: _items, changeItems: true }));
   };
 
   const renderItem = (x, i) => {

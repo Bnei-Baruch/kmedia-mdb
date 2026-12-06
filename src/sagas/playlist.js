@@ -21,12 +21,11 @@ import {
 import { canonicalCollection } from '../helpers/utils';
 import { selectors as authSelectors } from '../redux/modules/auth';
 import { selectors as mdb } from '../redux/modules/mdb';
-import { selectors as my, selectors } from '../redux/modules/my';
+import { loadMy, loadMyOne, selectors as my, selectors } from '../redux/modules/my';
 import { actions, selectors as playlist, types } from '../redux/modules/playlist';
 import { loadViews } from '../redux/api/helpers';
 import { mdbGetDenormContentUnitSelector, settingsGetContentLanguagesSelector } from '../redux/selectors';
 import { fetchCollection, fetchLabels, fetchUnit, fetchUnitsByIDs } from './mdb';
-import { fetch as fetchMy, fetchOne } from './my';
 
 const ONE_FETCH_SIZE = 50;
 
@@ -98,7 +97,7 @@ function* fetchPlaylistDataByCUs({ uids, fetched }) {
   const items    = x.map(cu => playableItem(cu));
   yield put(actions.fetchShowDataSuccess({ items, fetched }));
   yield putResolve(loadViews(uids));
-  yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, uids, page_size: uids.length } });
+  yield putResolve(loadMy(MY_NAMESPACE_HISTORY, { uids, page_size: uids.length }));
 }
 
 function* singleMediaBuild(action) {
@@ -124,7 +123,7 @@ function* singleMediaBuild(action) {
 
   yield put(actions.buildSuccess({ items: [item], language, mediaType, cuId, cId: c.id, isSingleMedia: true }));
   yield putResolve(loadViews([cuId]));
-  yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, cu_uids: [cuId], page_size: 1 } });
+  yield putResolve(loadMy(MY_NAMESPACE_HISTORY, { cu_uids: [cuId], page_size: 1 }));
   yield fetchLabels({ content_unit: cuId, language });
 
 }
@@ -165,7 +164,7 @@ function* myPlaylistBuild(action) {
 
   const cu_uids = content_units.map(c => c.id);
   yield putResolve(loadViews(cu_uids));
-  yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, cu_uids, page_size: cu_uids.length } });
+  yield putResolve(loadMy(MY_NAMESPACE_HISTORY, { cu_uids, page_size: cu_uids.length }));
   yield fetchLabels({ content_unit: cuId, language });
 }
 
@@ -174,7 +173,7 @@ function* fetchMyPlaylist(id) {
   let playlistData = yield select(state => my.getItemByKey(state.my, MY_NAMESPACE_PLAYLISTS, key));
 
   if (!playlistData) {
-    yield call(fetchOne, { payload: { namespace: MY_NAMESPACE_PLAYLISTS, id } });
+    yield putResolve(loadMyOne(MY_NAMESPACE_PLAYLISTS, { id }));
     playlistData = yield select(state => my.getItemByKey(state.my, MY_NAMESPACE_PLAYLISTS, key));
   }
 
@@ -182,12 +181,7 @@ function* fetchMyPlaylist(id) {
 }
 
 function* fetchMyReactions() {
-  yield call(fetchMy, {
-    payload: {
-      namespace: MY_NAMESPACE_REACTIONS,
-      params   : { page_no: 1, page_size: 100, with_files: true }
-    }
-  });
+  yield putResolve(loadMy(MY_NAMESPACE_REACTIONS, { params: { page_no: 1, page_size: 100, with_files: true } }));
   const data = yield select(state => selectors.getList(state.my, MY_NAMESPACE_REACTIONS));
   const id   = data.filter(x => !IsCollectionContentType(x.subject_type))
     .map(x => x.subject_uid);

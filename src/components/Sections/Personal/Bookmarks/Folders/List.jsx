@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { actions } from '../../../../../redux/modules/my';
+import { addMy, loadMy } from '../../../../../redux/modules/my';
 import { MY_BOOKMARK_FILTER_FOLDER_ID, MY_NAMESPACE_FOLDERS } from '../../../../../helpers/consts';
 import { DeviceInfoContext } from '../../../../../helpers/app-contexts';
 import { actions as filtersActions } from '../../../../../redux/modules/bookmarkFilter';
@@ -23,7 +23,7 @@ const FolderList = ({ close }) => {
   const dispatch = useDispatch();
   useEffect(() => {
     if (items.length === 0)
-      dispatch(actions.fetch(MY_NAMESPACE_FOLDERS, { 'order_by': 'id DESC' }));
+      dispatch(loadMy(MY_NAMESPACE_FOLDERS, { 'order_by': 'id DESC' }));
     // eslint-disable-next-line  react-hooks/exhaustive-deps
   }, [dispatch]);
 
@@ -48,7 +48,7 @@ const FolderList = ({ close }) => {
   };
 
   const saveFolder = e => {
-    dispatch(actions.add(MY_NAMESPACE_FOLDERS, { name: e.target.value || t('personal.bookmark.newFolder') }));
+    dispatch(addMy(MY_NAMESPACE_FOLDERS, { name: e.target.value || t('personal.bookmark.newFolder') }));
     setEditFolder(false);
   };
 
