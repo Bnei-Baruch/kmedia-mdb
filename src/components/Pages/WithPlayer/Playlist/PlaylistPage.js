@@ -2,30 +2,22 @@ import React, { useContext } from 'react';
 import clsx from 'clsx';
 
 import { Grid, Container, Divider } from 'semantic-ui-react';
-import { useTranslation } from 'react-i18next';
 import PlaylistHeader from './PlaylistHeader';
 import Info from '../widgets/Info/Info';
 import Materials from '../widgets/UnitMaterials/Materials';
 import PlaylistItems from './PlaylistItems';
 import Recommended from '../widgets/Recommended/Main/Recommended';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
-import { getEmbedFromQuery, hasPlayableFile, EMBED_TYPE_PLAYER, EMBED_TYPE_PLAYLIST } from '../../../../helpers/player';
+import { getEmbedFromQuery, EMBED_TYPE_PLAYER, EMBED_TYPE_PLAYLIST } from '../../../../helpers/player';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { playlistGetInfoSelector, playlistGetPlayedSelector } from '../../../../redux/selectors';
-
-// Shown instead of the player when the unit has no mp4/mp3/HLS (e.g. only old WMV)
-const NoPlayableFiles = () => {
-  const { t } = useTranslation();
-  return <div className="player__no-playable">{t('messages.no-playable-files')}</div>;
-};
+import { playlistGetInfoSelector } from '../../../../redux/selectors';
 
 const PlaylistPage = ({ playerContainer }) => {
   const { isMobileDevice } = useContext(DeviceInfoContext);
   const location           = useLocation();
   const { isReady }        = useSelector(playlistGetInfoSelector);
   const { cuId }      = useSelector(playlistGetInfoSelector);
-  const played             = useSelector(playlistGetPlayedSelector);
   const { embed, type }    = getEmbedFromQuery(location);
 
   if (embed && type === EMBED_TYPE_PLAYER) return playerContainer;
@@ -52,7 +44,7 @@ const PlaylistPage = ({ playerContainer }) => {
         <div id="avbox_playlist">
           <PlaylistHeader/>
         </div>
-        {isReady && (hasPlayableFile(played) ? playerContainer : <NoPlayableFiles/>)}
+        {isReady && playerContainer}
         <Container id="unit_container">
           <Info/>
           <Materials/>

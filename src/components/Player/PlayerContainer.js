@@ -2,6 +2,7 @@ import React, { useRef, useContext, useEffect, createContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import clsx from 'clsx';
 import { Ref } from 'semantic-ui-react';
+import { useTranslation } from 'react-i18next';
 
 import { actions } from '../../redux/modules/player';
 import { PLAYER_OVER_MODES, MT_AUDIO } from '../../helpers/consts';
@@ -12,7 +13,12 @@ import AppendChronicle from './AppendChronicle';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 import UpdateLocation from './UpdateLocation';
 import { useKeyboardControl } from './hooks/useKeyboardControl';
-import { playerGetFileSelector, playerGetOverModeSelector, playerIsFullScreenSelector } from '../../redux/selectors';
+import {
+  playerGetFileSelector,
+  playerGetOverModeSelector,
+  playerIsFullScreenSelector,
+  playlistGetPlayedSelector
+} from '../../redux/selectors';
 
 const HIDE_CONTROLS_TIMEOUT = 4000;
 
@@ -50,6 +56,8 @@ const PlayerContainer      = () => {
   const isFullScreen = useSelector(playerIsFullScreenSelector);
   const { type }     = useSelector(playerGetFileSelector) || false;
   const isAudio      = type === MT_AUDIO;
+  const played       = useSelector(playlistGetPlayedSelector);
+  const { t }        = useTranslation();
 
   const dispatch = useDispatch();
   useKeyboardControl(runTimeout);
@@ -103,6 +111,11 @@ const PlayerContainer      = () => {
       dispatch(actions.setOverMode(PLAYER_OVER_MODES.none));
     }
   };
+
+  // Files are loaded but none is mp4/mp3 (e.g. only old WMV)
+  if (played?.files?.length === 0) {
+    return <div className="player__no-playable">{t('messages.no-playable-files')}</div>;
+  }
 
   const playerComponent = <Player/>;
   const classes         = [

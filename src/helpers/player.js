@@ -52,8 +52,6 @@ export const calcAvailableLanguages = unit => {
   );
 };
 
-export const hasPlayableFile = item => !!item?.isHLS || Object.values(item?.mtByLang || {}).some(mts => mts.length > 0);
-
 export const playableItem = (unit, preImageUrl) => {
   if (!preImageUrl) {
     preImageUrl = assetUrl(`api/thumbnail/${unit.id}`);
