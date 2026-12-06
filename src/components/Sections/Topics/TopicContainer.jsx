@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { FN_TOPICS_MULTI, TOPICS_FOR_DISPLAY } from '../../../helpers/consts';
 import { getEscapedRegExp, isNotEmptyArray } from '../../../helpers/utils';
-import { actions } from '../../../redux/modules/filtersAside';
+import { loadStats } from '../../../redux/modules/filtersAside';
 import {
   filtersAsideGetStatsSelector,
   tagsGetDisplayRootsSelector,
@@ -103,7 +103,7 @@ const TopicContainer = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(actions.fetchStats(namespace, {}, { isPrepare: true, countC: true, countL: true }));
+    dispatch(loadStats(namespace, {}, { isPrepare: true, countC: true, countL: true }));
   }, [dispatch]);
 
   const handleFilterChange = debounce(e => {

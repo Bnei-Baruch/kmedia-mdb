@@ -10,7 +10,7 @@ import {
   mdbGetCollectionsByCt
 } from '../../../redux/selectors';
 import { useTranslation } from 'react-i18next';
-import { actions } from '../../../redux/modules/filtersAside';
+import { loadCollectionsByCt } from '../../../redux/modules/filtersAside';
 
 
 const CollectionsByCtModal = ({ namespace, onClose, ct }) => {
@@ -32,7 +32,7 @@ const CollectionsByCtModal = ({ namespace, onClose, ct }) => {
 
   const dispatch = useDispatch();
   useEffect(() => {
-    dispatch(actions.collectionsByCt({ namespace, content_type: ct }));
+    dispatch(loadCollectionsByCt({ namespace, content_type: ct }));
   }, [dispatch, namespace, ct]);
 
   const handleSetQuery = e => setQuery(e.target.value);
