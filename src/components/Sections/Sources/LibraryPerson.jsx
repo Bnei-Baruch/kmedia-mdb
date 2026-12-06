@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { actions as assetsActions } from '../../../redux/modules/assets';
+import { loadPerson } from '../../../redux/modules/assets';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import { cmsUrl, Requests } from '../../../helpers/Api';
 import { publicFile } from '../../../helpers/utils';
@@ -59,7 +59,7 @@ const LibraryPerson = () => {
       return;
     }
 
-    dispatch(assetsActions.fetchPerson({ sourceId, contentLanguages }));
+    dispatch(loadPerson({ sourceId, contentLanguages }));
   }, [sourceId, contentLanguages, dispatch]);
 
   const wipErr = getWipErr(wip, err);

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
-import { actions, selectors as assets } from '../../../../redux/modules/assets';
+import { loadTimeCode, selectors as assets } from '../../../../redux/modules/assets';
 import { seek, setPip } from '../../../../pkg/jwpAdapter/adapter';
 import {
   textPageGetSubjectSelector,
@@ -30,7 +30,7 @@ const PlayByTextBtn = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(actions.fetchTimeCode(id, language));
+    dispatch(loadTimeCode(id, language));
   }, [id, language, dispatch]);
 
   if (!hasTimeCode) return null;
