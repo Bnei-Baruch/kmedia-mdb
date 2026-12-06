@@ -47,7 +47,7 @@ const CLASSES_BY_MODE = {
 };
 
 export const PlayerContext = createContext(null);
-const PlayerContainer      = () => {
+const PlayerInner          = () => {
   const { isMobileDevice } = useContext(DeviceInfoContext);
 
   const fullscreenRef = useRef();
@@ -56,8 +56,6 @@ const PlayerContainer      = () => {
   const isFullScreen = useSelector(playerIsFullScreenSelector);
   const { type }     = useSelector(playerGetFileSelector) || false;
   const isAudio      = type === MT_AUDIO;
-  const played       = useSelector(playlistGetPlayedSelector);
-  const { t }        = useTranslation();
 
   const dispatch = useDispatch();
   useKeyboardControl(runTimeout);
@@ -112,11 +110,6 @@ const PlayerContainer      = () => {
     }
   };
 
-  // Files are loaded but none is mp4/mp3 (e.g. only old WMV)
-  if (played?.files?.length === 0) {
-    return <div className="player__no-playable">{t('messages.no-playable-files')}</div>;
-  }
-
   const playerComponent = <Player/>;
   const classes         = [
     mode === PLAYER_OVER_MODES.none && isAudio ? CLASSES_BY_MODE[PLAYER_OVER_MODES.firstTime] : CLASSES_BY_MODE[mode],
@@ -153,6 +146,16 @@ const PlayerContainer      = () => {
       </div>
     </PlayerContext.Provider>
   );
+};
+
+// Files are loaded but none is mp4/mp3 (e.g. only old WMV): a box instead of the player (and its keyboard control)
+const PlayerContainer = () => {
+  const played = useSelector(playlistGetPlayedSelector);
+  const { t }  = useTranslation();
+
+  return played?.files?.length === 0
+    ? <div className="player__no-playable">{t('messages.no-playable-files')}</div>
+    : <PlayerInner/>;
 };
 
 export default PlayerContainer;
