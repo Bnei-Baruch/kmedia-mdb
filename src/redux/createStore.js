@@ -30,6 +30,7 @@ import sources from './modules/sources';
 import tags from './modules/tags';
 import textPage from './modules/textPage';
 import trim from './modules/trim';
+import { createListeners } from './listeners';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const verboseDebug = false;
@@ -43,6 +44,7 @@ const setupMiddleware = (history, sagaMiddleware) => getDefaultMiddleware => {
     createMultiLanguageRouterMiddleware(history),
     backendApi.middleware,
     chroniclesApi.middleware,
+    createListeners(),
     sagaMiddleware
   );
   // Conditionally add another middleware in dev
