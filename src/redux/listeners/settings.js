@@ -3,7 +3,7 @@ import { changeDirection, getCurrentDirection, getLanguageDirection } from '../.
 import i18n from '../../helpers/i18nnext';
 import logger from '../../logger/logger.js';
 import { actions as settingsActions } from '../modules/settings';
-import { actions as mdbActions } from '../modules/mdb';
+import { loadSQData } from '../modules/mdb';
 import { settingsGetUILangSelector } from '../selectors';
 
 const NAMESPACE = 'settings_listeners';
@@ -42,7 +42,7 @@ export const startSettingsListeners = startListening => startListening({
     changeDirectionIfNeeded(newUILang);
 
     if (isClient) {
-      dispatch(mdbActions.fetchSQData());
+      dispatch(loadSQData());
     }
   }
 });

@@ -7,7 +7,7 @@ import Link from '../../Language/MultiLanguageLink';
 import { useTranslation } from 'react-i18next';
 import { canonicalLink } from '../../../helpers/links';
 import { useDispatch, useSelector } from 'react-redux';
-import { actions as mdbActions } from '../../../redux/modules/mdb';
+import { loadCollection } from '../../../redux/modules/mdb';
 import { imageWidthBySize } from './helper';
 import { assetUrl } from '../../../helpers/Api';
 import { fromToLocalized } from '../../../helpers/date';
@@ -21,7 +21,7 @@ const CollectionListTemplate = ({ cID, size = 'big' }) => {
   // The music list gives collections without their units; the full one has them (for the thumbnail).
   useEffect(() => {
     if (!c?.cuIDs) {
-      dispatch(mdbActions.fetchCollection(cID));
+      dispatch(loadCollection(cID));
     }
   }, [cID, c?.cuIDs, dispatch]);
 

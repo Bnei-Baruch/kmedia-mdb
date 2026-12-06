@@ -20,12 +20,11 @@ import {
 } from '../helpers/player';
 import { canonicalCollection } from '../helpers/utils';
 import { selectors as authSelectors } from '../redux/modules/auth';
-import { selectors as mdb } from '../redux/modules/mdb';
+import { loadCollection, loadLabels, loadUnit, loadUnitsByIDs, selectors as mdb } from '../redux/modules/mdb';
 import { loadMy, loadMyOne, selectors as my, selectors } from '../redux/modules/my';
 import { actions, selectors as playlist, types } from '../redux/modules/playlist';
 import { loadViews } from '../redux/api/helpers';
 import { mdbGetDenormContentUnitSelector, settingsGetContentLanguagesSelector } from '../redux/selectors';
-import { fetchCollection, fetchLabels, fetchUnit, fetchUnitsByIDs } from './mdb';
 
 const ONE_FETCH_SIZE = 50;
 
@@ -42,7 +41,7 @@ export function* build(action) {
   //  (units around cuId + position + total count), or a lightweight id-only list / pagination, and build the playlist from it.
   const fetchedC = yield select(state => mdb.getFullCollectionFetched(state.mdb));
   if (!fetchedC?.[cId]) {
-    yield call(fetchCollection, { payload: cId });
+    yield putResolve(loadCollection(cId));
   }
 
   const c    = yield select(state => mdb.getDenormCollection(state.mdb, cId));
@@ -53,7 +52,7 @@ export function* build(action) {
 
   let cu = yield select(state => mdbGetDenormContentUnitSelector(state, cuId));
   if (!cu || !cu.files) {
-    yield call(fetchUnit, { payload: cuId });
+    yield putResolve(loadUnit(cuId));
     cu = yield select(state => mdbGetDenormContentUnitSelector(state, cuId));
   }
 
@@ -69,7 +68,7 @@ export function* build(action) {
   yield put(actions.buildSuccess({ ...data, language, mediaType, cuId, cId, fetched }));
   const uids = data.items.slice(fetched.from, fetched.to).map(x => x.id);
   yield call(fetchPlaylistDataByCUs, { uids, fetched });
-  yield fetchLabels({ content_unit: cuId, language });
+  yield putResolve(loadLabels({ content_unit: cuId, language }));
 }
 
 function* fetchShowData(action) {
@@ -89,7 +88,7 @@ function* fetchShowData(action) {
 
 function* fetchPlaylistDataByCUs({ uids, fetched }) {
   if (uids.length > 0) {
-    yield call(fetchUnitsByIDs, { payload: { id: uids, with_files: true } });
+    yield putResolve(loadUnitsByIDs({ id: uids, with_files: true }));
   }
 
   const denormCU = yield select(state => mdb.nestedGetDenormContentUnit(state.mdb));
@@ -107,7 +106,7 @@ function* singleMediaBuild(action) {
 
   let cu = yield select(state => mdbGetDenormContentUnitSelector(state, cuId));
   if (!cu || !cu.files) {
-    yield call(fetchUnit, { payload: cuId });
+    yield putResolve(loadUnit(cuId));
     cu = yield select(state => mdbGetDenormContentUnitSelector(state, cuId));
   }
 
@@ -124,7 +123,7 @@ function* singleMediaBuild(action) {
   yield put(actions.buildSuccess({ items: [item], language, mediaType, cuId, cId: c.id, isSingleMedia: true }));
   yield putResolve(loadViews([cuId]));
   yield putResolve(loadMy(MY_NAMESPACE_HISTORY, { cu_uids: [cuId], page_size: 1 }));
-  yield fetchLabels({ content_unit: cuId, language });
+  yield putResolve(loadLabels({ content_unit: cuId, language }));
 
 }
 
@@ -165,7 +164,7 @@ function* myPlaylistBuild(action) {
   const cu_uids = content_units.map(c => c.id);
   yield putResolve(loadViews(cu_uids));
   yield putResolve(loadMy(MY_NAMESPACE_HISTORY, { cu_uids, page_size: cu_uids.length }));
-  yield fetchLabels({ content_unit: cuId, language });
+  yield putResolve(loadLabels({ content_unit: cuId, language }));
 }
 
 function* fetchMyPlaylist(id) {
@@ -186,7 +185,7 @@ function* fetchMyReactions() {
   const id   = data.filter(x => !IsCollectionContentType(x.subject_type))
     .map(x => x.subject_uid);
 
-  yield call(fetchUnitsByIDs, { payload: { id, with_files: true } });
+  yield putResolve(loadUnitsByIDs({ id, with_files: true }));
   // eslint-disable-next-line import/no-named-as-default-member
   const name  = i18n.t('personal.reactions');
   const items = id.map(x => ({ content_unit_uid: x }));

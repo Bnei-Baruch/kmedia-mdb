@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import { actions } from '../../../redux/modules/playlist';
-import { actions as mdbActions } from '../../../redux/modules/mdb';
+import { loadUnit } from '../../../redux/modules/mdb';
 import Helmets from '../../shared/Helmets';
 import {
   mdbGetErrorsSelector,
@@ -33,7 +33,7 @@ const BuildPlaylistByUnit = ({ cts }) => {
 
   useEffect(() => {
     if (!wipCU && !errCU && !fetched) {
-      dispatch(mdbActions.fetchUnit(id));
+      dispatch(loadUnit(id));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [errCU, wipCU, fetched, id]);
