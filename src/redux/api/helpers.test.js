@@ -72,7 +72,7 @@ describe('loadViews', () => {
     global.fetch = originalFetch;
   });
 
-  // The thunk components and sagas use (no queryFn api object).
+  // The thunk components and other thunks use (no queryFn api object).
   it('loads the missing views into the store', async () => {
     global.fetch = vi.fn(() => respond(200, { views: [5] }));
     const store  = makeStore();

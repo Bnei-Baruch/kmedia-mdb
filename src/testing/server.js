@@ -2,7 +2,7 @@ import axios from 'axios';
 
 /**
  * A fake backend for page tests. One route table answers both RTK Query
- * (global fetch) and the sagas (axios), so a page renders with its real store.
+ * (global fetch) and the thunks still on axios, so a page renders with its real store.
  *
  *   const server = mockServer([
  *     [/\/home\?/, homeData],                       // 200 + json
