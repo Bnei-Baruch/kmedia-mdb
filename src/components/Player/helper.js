@@ -30,6 +30,9 @@ export const findPlayedFile = (item, info, lang, mt, q) => {
     return findPlayedFile(item, info, Object.keys(filesByLang)[0]);
   }
 
+  // No playable file in this language (e.g. only WMV) - nothing to play
+  if (!mtByLang[lang]?.length) return {};
+
   // Can't find media type - take other
   if (!mtByLang[lang].includes(mt)) {
     const newMT = (mt === MT_VIDEO) ? MT_AUDIO : MT_VIDEO;

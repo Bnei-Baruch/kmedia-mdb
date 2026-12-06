@@ -75,7 +75,7 @@ const Materials = ({ t }) => {
       label    : t('materials.sketches.header'),
       component: <Sketches unit={unit}/>,
     },
-    {
+    !isEmpty(unit.files) && {
       name     : 'downloads',
       label    : t('media-downloads.title'),
       component: <MediaDownloads unit={unit} chroniclesAppend={chroniclesAppend}/>

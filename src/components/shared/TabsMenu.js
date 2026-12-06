@@ -30,6 +30,11 @@ const TabsMenu = ({ items = [], active = '' }) => {
 
   const activeItem = items.find(x => x.name === internalActive);
 
+  // Follow ?activeTab= links from outside the menu (e.g. "no playable files" → downloads)
+  useEffect(() => {
+    activeLocation && setInternalActive(activeLocation);
+  }, [activeLocation]);
+
   useEffect(() => {
     if (!isHighLighted && activeLocation && scrollRef.current?.scrollIntoView) {
       setTimeout(() => {
