@@ -1,0 +1,93 @@
+import { createMemoryHistory } from 'history';
+
+import { createStore } from '../createStore';
+import { actions as settingsActions } from './settings';
+import { buildKiteiMakor, loadAbout, loadDoc2html, loadPerson, loadTimeCode, loadZipIndexes, selectors } from './assets';
+import { mockServer } from '../../testing/server';
+
+const store = () => createStore(undefined, createMemoryHistory());
+const assets = s => s.getState().assets;
+
+describe('assets thunks', () => {
+  let server;
+  afterEach(() => server.close());
+
+  it('loadDoc2html keeps the html by file id, or the error as text', async () => {
+    server = mockServer([
+      [/doc2html\/f1$/, '<p>text</p>'],
+      [/doc2html\/f2$/, () => ({ status: 500, body: {} })]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadDoc2html('f1'));
+    await s.dispatch(loadDoc2html('f2'));
+
+    expect(server.calls).toEqual(['http://assets.test/api/doc2html/f1', 'http://assets.test/api/doc2html/f2']);
+    expect(assets(s).doc2htmlById.f1).toEqual({ wip: false, data: '<p>text</p>' });
+    expect(assets(s).doc2htmlById.f2).toEqual({ wip: false, err: 'Request failed with status code 500' });
+  });
+
+  it('loadZipIndexes keeps each zip index by uid; a failure marks every id', async () => {
+    server = mockServer([[/unzip_uids\?uid=z1&uid=z2$/, [{ uid: 'z1', full: [] }, { uid: 'z2', full: [] }]]]);
+    const s = store();
+
+    await s.dispatch(loadZipIndexes(['z1', 'z2']));
+    expect(assets(s).zipIndexById.z2).toEqual({ wip: false, data: { uid: 'z2', full: [] } });
+
+    await s.dispatch(loadZipIndexes(['z3']));
+    expect(assets(s).zipIndexById.z3).toEqual({ wip: false, err: 'Request failed with status code 404' });
+  });
+
+  it('loadAbout asks in the content languages and the default one', async () => {
+    server = mockServer([[/cms\.test\/about\?/, { content: 'about' }]]);
+    const s = store();
+    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['ru'] }));
+
+    await s.dispatch(loadAbout());
+
+    expect(server.calls).toEqual(['http://cms.test/about?content_languages=ru&content_languages=en']);
+    expect(assets(s).about).toEqual({ data: { content: 'about' }, wip: false, err: null });
+  });
+
+  // As takeLatest did: the person page's languages changed while loading.
+  it('loadPerson keeps the latest answer, not the last to come', async () => {
+    let answerFirst;
+    server = mockServer([
+      [/persons\/p1\?content_languages=he$/, () => new Promise(r => (answerFirst = () => r({ name: 'old' })))],
+      [/persons\/p1\?content_languages=en$/, { name: 'new' }]
+    ]);
+    const s = store();
+
+    const first = s.dispatch(loadPerson({ sourceId: 'p1', contentLanguages: ['he'] }));
+    await s.dispatch(loadPerson({ sourceId: 'p1', contentLanguages: ['en'] }));
+    answerFirst();
+    await first;
+
+    expect(assets(s).person.data).toEqual({ name: 'new' });
+  });
+
+  it('loadTimeCode keeps times by text position', async () => {
+    server = mockServer([[/time_code\?uid=u1&language=he$/, [{ index: 0, timeCode: 1.5 }, { index: 3, timeCode: 7 }]]]);
+    const s = store();
+
+    await s.dispatch(loadTimeCode('u1', 'he'));
+
+    expect(selectors.getTimeCode(assets(s))).toEqual({ 0: 1.5, 3: 7 });
+  });
+
+  // On the likut's text page: the built audio becomes its mp3.
+  it('buildKiteiMakor keeps the build status by id and language', async () => {
+    server = mockServer([[/km_audio\/build\/l1\?language=he$/, { status: 'ok' }]]);
+    const state    = JSON.parse(JSON.stringify(store().getState()));
+    delete state.router;
+    state.textPage = { ...state.textPage, subject: { ...state.textPage.subject, id: 'l1' }, file: { language: 'he' } };
+    const s        = createStore(state, createMemoryHistory());
+
+    const done = s.dispatch(buildKiteiMakor({ id: 'l1', language: 'he' }));
+    expect(selectors.getMergeStatus(assets(s))('l1', 'he')).toBe('wip');
+    await done;
+
+    expect(selectors.getMergeStatus(assets(s))('l1', 'he')).toBe('ok');
+    expect(s.getState().textPage.mp3).toBe('http://assets.test/api/km_audio/file/l1?language=he');
+  });
+});
