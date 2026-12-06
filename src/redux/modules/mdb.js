@@ -516,7 +516,16 @@ const mdbSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(ssrActions.prepare, onSSRPrepare)
-      .addCase(settingsActions.setContentLanguages, () => freshStore())
+      // An sqdata request in flight still lands: a content languages change
+      // starts no new one (only a UI or url language change does).
+      .addCase(settingsActions.setContentLanguages, state => {
+        const fresh = freshStore();
+        return {
+          ...fresh,
+          wip            : { ...fresh.wip, sqData: state.wip.sqData },
+          sqDataRequestId: state.sqDataRequestId
+        };
+      })
       .addMatcher(
         simpleModeApi.endpoints.simpleMode.matchFulfilled,
         (state, { payload }) => {
