@@ -15,7 +15,6 @@ import { selectors as playerSel } from './modules/player';
 import { selectors as assetsSel } from './modules/assets';
 import { selectors as chroniclesSel } from './modules/chronicles';
 import { selectors as searchSel } from './modules/search';
-import { selectors as listsSel } from './modules/lists';
 import { selectors as lessonsSel } from './modules/lessons';
 import { selectors as bookmarkFilterSel } from './modules/bookmarkFilter';
 import { selectors as trimSel } from './modules/trim';
@@ -39,7 +38,6 @@ const getPlayer         = state => state.player;
 const getAssets         = state => state.assets;
 const getChronicles     = state => state.chronicles;
 const getSearch         = state => state.search;
-const getLists          = state => state.lists;
 const getLessons        = state => state.lessons;
 const getBookmarkFilter = state => state.bookmarkFilter;
 const getTrim           = state => state.trim;
@@ -188,9 +186,6 @@ export const searchGetReasoningRequestKindSelector = createSelector([getSearch],
 export const searchGetReasoningResultSelector  = createSelector([getSearch], s => searchSel.getReasoningResult(s));
 export const searchGetReasoningStatusSelector  = createSelector([getSearch], s => searchSel.getReasoningStatus(s));
 export const searchGetReasoningWipSelector     = createSelector([getSearch], s => searchSel.getReasoningWip(s));
-
-// lists
-export const listsGetNamespaceStateSelector = createSelector(getLists, _2, (l, ns) => listsSel.getNamespaceState(l, ns));
 
 // lessons
 export const lessonsGetSeriesBySourceIdSelector = createSelector(getLessons, getMDB, getSources, (l, m, s) => lessonsSel.getSerieBySourceId(l, m, s));
