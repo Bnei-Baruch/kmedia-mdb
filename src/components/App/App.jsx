@@ -1,7 +1,7 @@
-import { ReduxRouter as ConnectedRouter } from '@lagunovsky/redux-react-router';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Provider } from 'react-redux';
+import { unstable_HistoryRouter as HistoryRouter } from 'react-router-dom';
 
 import { I18nextProvider } from 'react-i18next';
 
@@ -45,10 +45,10 @@ const App = props => {
               <StyleShadowDOM />
               <SessionInfoContext.Provider value={sessionInfo}>
                 <ChroniclesActions />
-                <ConnectedRouter history={history}>
+                <HistoryRouter history={history}>
                   <ScrollToTop />
                   <Layout playerContainer={playerContainer} />
-                </ConnectedRouter>
+                </HistoryRouter>
               </SessionInfoContext.Provider>
             </DeviceInfoContext.Provider>
           </AbTestingContext.Provider>

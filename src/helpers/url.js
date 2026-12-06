@@ -9,6 +9,12 @@ export const parse = str => qs.parse(str);
 
 export const stringify = obj => qs.stringify(obj, { arrayFormat: 'repeat', skipNulls: true });
 
+/** A location's search: '?' and the query, or '' for none (memory history keeps what it is given). */
+export const toSearch = obj => {
+  const query = stringify(obj);
+  return query ? `?${query}` : '';
+};
+
 /**
  * Test if a url is an absolute url
  * @param {string} url

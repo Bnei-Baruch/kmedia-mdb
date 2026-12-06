@@ -2,10 +2,8 @@ import { configureStore } from '@reduxjs/toolkit';
 import logger from 'redux-logger';
 
 import { createPromiseTracker } from './middleware/trackPromises';
-import { createRouterReducer as connectRouter } from '@lagunovsky/redux-react-router';
 import { backendApi } from './api/backendApi';
 import { chroniclesApi } from './api/chronicles';
-import createMultiLanguageRouterMiddleware from './middleware/multiLanguageRouterMiddleware';
 import assets from './modules/assets';
 import auth from './modules/auth';
 import bookmarkFilter from './modules/bookmarkFilter';
@@ -36,12 +34,13 @@ const setupMiddleware = (history, tracker) => getDefaultMiddleware => {
   const middleware = getDefaultMiddleware({
     serializableCheck : false,
     immutableCheck    : false,
-    actionCreatorCheck: false
+    actionCreatorCheck: false,
+    // Thunks read and change the url through history (their third argument).
+    thunk             : { extraArgument: { history } }
   }).prepend(tracker.middleware).concat(
-    createMultiLanguageRouterMiddleware(history),
     backendApi.middleware,
     chroniclesApi.middleware,
-    createListeners()
+    createListeners(history)
   );
   // Conditionally add another middleware in dev
   if (verboseDebug) {
@@ -51,8 +50,7 @@ const setupMiddleware = (history, tracker) => getDefaultMiddleware => {
   return middleware;
 };
 
-const setupReducers = history => ({
-  router                     : connectRouter(history),
+const setupReducers = () => ({
   [backendApi.reducerPath]   : backendApi.reducer,
   [chroniclesApi.reducerPath]: chroniclesApi.reducer,
 
@@ -84,7 +82,7 @@ export function createStore(preloadedState, history) {
   const tracker = createPromiseTracker();
   const store   = configureStore({
     preloadedState,
-    reducer   : setupReducers(history),
+    reducer   : setupReducers(),
     middleware: setupMiddleware(history, tracker),
     // Turn off devtools in prod, or pass options in dev
     devTools: !isProduction
@@ -92,5 +90,7 @@ export function createStore(preloadedState, history) {
 
   // The server renders once every fetch started for the page is done.
   store.settled = tracker.settled;
+  // The url, for the SSR loaders (components use react-router's hooks).
+  store.history = history;
   return store;
 }

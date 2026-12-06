@@ -420,7 +420,6 @@ describe('Search SSR', () => {
     expect(searchCalls(server)).toHaveLength(1);
 
     const state = JSON.parse(JSON.stringify(ssrStore.getState()));
-    delete state.router;
     renderPage(<SearchResults/>, { path, preloadedState: state });
 
     expect(await screen.findByText(/A unit about love/)).toBeTruthy();

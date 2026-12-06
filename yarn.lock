@@ -958,20 +958,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lagunovsky/redux-react-router@npm:^4.5.0":
-  version: 4.5.0
-  resolution: "@lagunovsky/redux-react-router@npm:4.5.0"
-  peerDependencies:
-    history: ^5
-    react: ^16.8 || ^17 || ^18 || ^19
-    react-dom: ^16.8 || ^17 || ^18 || ^19
-    react-redux: ^6 || ^7 || ^8 || ^9
-    react-router: ^6 || ^7
-    redux: ^4 || ^5
-  checksum: 10c0/87f686ca75c6d12ad33b6fbd10ccc58633f3d3ea9b4d373abce649cbe36f51b8de6931c34ed303add4c147e9aa9d028fb15bbe53828ec49e5f0e2e4a0b602cc1
-  languageName: node
-  linkType: hard
-
 "@marvelapp/react-ab-test@npm:^3.1.0":
   version: 3.1.0
   resolution: "@marvelapp/react-ab-test@npm:3.1.0"
@@ -6538,7 +6524,6 @@ __metadata:
     "@fortawesome/free-solid-svg-icons": "npm:^7.2.0"
     "@fortawesome/react-fontawesome": "npm:^3.3.1"
     "@headlessui/react": "npm:^2.2.10"
-    "@lagunovsky/redux-react-router": "npm:^4.5.0"
     "@marvelapp/react-ab-test": "npm:^3.1.0"
     "@paralleldrive/cuid2": "npm:3.3.0"
     "@playwright/test": "npm:^1.60.0"

@@ -173,7 +173,6 @@ export const selectors = playlistSlice.getSelectors();
 
 const ONE_FETCH_SIZE = 50;
 
-const locationOf         = getState => getState().router.location;
 const contentLanguagesOf = getState => settingsSelectors.getContentLanguages(getState().settings);
 const denormUnit         = (getState, id) => mdbSelectors.getDenormContentUnit(getState().mdb, id);
 
@@ -200,9 +199,9 @@ const loadItems = async (dispatch, getState, uids, fetched) => {
 };
 
 // A collection's playlist, starting at cuId or at the part in the url.
-export const buildPlaylist = (cId, cuId) => async (dispatch, getState) => {
+export const buildPlaylist = (cId, cuId) => async (dispatch, getState, { history }) => {
   dispatch(actions.build(cId, cuId));
-  const location = locationOf(getState);
+  const { location } = history;
 
   // TODO: big collections (e.g. CLIPS 6XxpgzJ7 has ~12.6k units) are fetched in full here:
   //  /collections/:id returns every unit (~2MB JSON), and with SSR (cuPage) it ends up in window.__data (~4.4MB HTML).
@@ -251,9 +250,9 @@ export const loadMoreItems = dir => async (dispatch, getState) => {
 };
 
 // A unit played alone, with its canonical collection's logo.
-export const buildSingleMediaPlaylist = cuId => async (dispatch, getState) => {
+export const buildSingleMediaPlaylist = cuId => async (dispatch, getState, { history }) => {
   dispatch(actions.singleMediaBuild(cuId));
-  const location = locationOf(getState);
+  const { location } = history;
 
   const cu = await fullUnit(dispatch, getState, cuId);
   const c  = canonicalCollection(cu) || false;
@@ -299,7 +298,7 @@ const myReactionsData = async (dispatch, getState) => {
 };
 
 // A personal playlist, or the units the user reacted to (pId: reactions).
-export const buildMyPlaylist = pId => async (dispatch, getState) => {
+export const buildMyPlaylist = pId => async (dispatch, getState, { history }) => {
   dispatch(actions.myPlaylistBuild(pId));
   if (!authSelectors.getToken(getState().auth)) return;
 
@@ -313,7 +312,7 @@ export const buildMyPlaylist = pId => async (dispatch, getState) => {
     properties: x.properties
   })) || [];
 
-  const location = locationOf(getState);
+  const { location } = history;
   const items    = content_units
     .map(cu => playableItem(cu))
     // A personal playlist can hold one unit a few times: ids are by position.
