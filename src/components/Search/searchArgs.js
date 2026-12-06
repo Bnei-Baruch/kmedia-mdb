@@ -10,7 +10,7 @@ export const filterParamsFromUrl = urlQuery => {
 
 /**
  * searchApi.search args from the url (q, page, sort_by, deb and the filters,
- * which the filters saga keeps in the url) and the languages.
+ * which the filters listener keeps in the url) and the languages.
  * The SSR loader and the results page both use it, so the page reuses the
  * server's result. null when there is nothing to search for.
  */

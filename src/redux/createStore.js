@@ -1,9 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
 import logger from 'redux-logger';
-import createSagaMiddleware, { END } from 'redux-saga';
-
-import { rootSaga } from '../sagas';
-import sagaMonitor from '../sagas/helpers/sagaMonitor';
 
 import { createPromiseTracker } from './middleware/trackPromises';
 import { createRouterReducer as connectRouter } from '@lagunovsky/redux-react-router';
@@ -36,7 +32,7 @@ import { createListeners } from './listeners';
 const isProduction = process.env.NODE_ENV === 'production';
 const verboseDebug = false;
 
-const setupMiddleware = (history, sagaMiddleware, tracker) => getDefaultMiddleware => {
+const setupMiddleware = (history, tracker) => getDefaultMiddleware => {
   const middleware = getDefaultMiddleware({
     serializableCheck : false,
     immutableCheck    : false,
@@ -45,8 +41,7 @@ const setupMiddleware = (history, sagaMiddleware, tracker) => getDefaultMiddlewa
     createMultiLanguageRouterMiddleware(history),
     backendApi.middleware,
     chroniclesApi.middleware,
-    createListeners(),
-    sagaMiddleware
+    createListeners()
   );
   // Conditionally add another middleware in dev
   if (verboseDebug) {
@@ -86,22 +81,16 @@ const setupReducers = history => ({
 
 export function createStore(preloadedState, history) {
   console.log('configureStore, apply middleware');
-  const sagaMiddleware = createSagaMiddleware(
-    verboseDebug ? { sagaMonitor: sagaMonitor(), logger: console.log } : {}
-  );
   const tracker = createPromiseTracker();
   const store   = configureStore({
     preloadedState,
     reducer   : setupReducers(history),
-    middleware: setupMiddleware(history, sagaMiddleware, tracker),
+    middleware: setupMiddleware(history, tracker),
     // Turn off devtools in prod, or pass options in dev
     devTools: !isProduction
   });
 
-  // used server side
-  store.settled         = tracker.settled;
-  store.rootSagaPromise = sagaMiddleware.run(rootSaga).toPromise();
-  store.stopSagas       = () => store.dispatch(END);
-  store.sagaMiddleWare  = sagaMiddleware;
+  // The server renders once every fetch started for the page is done.
+  store.settled = tracker.settled;
   return store;
 }

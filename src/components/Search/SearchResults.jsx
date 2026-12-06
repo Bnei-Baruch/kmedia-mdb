@@ -226,7 +226,7 @@ const SearchResults = () => {
   const pageSize = useSelector(settingsGetPageSizeSelector);
 
   // The url is the search: q, page, sort_by, deb, the filters (the filters
-  // saga keeps them there), search_type and the agentic session_id.
+  // listener keeps them there), search_type and the agentic session_id.
   const urlQuery = getQuery(location);
   const query = urlQuery.q || '';
   const deb = isDebMode(location);

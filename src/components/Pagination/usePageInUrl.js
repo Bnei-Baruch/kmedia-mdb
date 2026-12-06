@@ -12,7 +12,7 @@ import { getPageFromLocation } from './withPagination';
  * url's page and keeps the rest of the query; it replaces the history entry
  * unless push. Setting the page it's on does nothing (pagination calls
  * onChange for the current page too).
- * A filter change pushes its query (the filters saga's push(), which runs on
+ * A filter change pushes its query (the filters listener's push(), which runs on
  * a microtask) just before it resets the page. So setPage runs on a later
  * microtask, and reads the router's location then, not this render's.
  *
