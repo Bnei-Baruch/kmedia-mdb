@@ -164,12 +164,8 @@ export const myGetTotalSelector          = createSelector(getMy, _2, (m, ns) => 
 
 // recommended
 export const recommendedGetViewsSelector           = createSelector(getRecommended, _2, (r, id) => recommendedSel.getViews(r, id));
-export const recommendedGetItemsSelector           = createSelector(getRecommended, _2, (r, feedName) => recommendedSel.getRecommendedItems(r, feedName));
-export const recommendedGetManyItemsSelector       = createSelector(getRecommended, _2, (r, feedName) => recommendedSel.getManyRecommendedItems(r, feedName));
 export const recommendedGetManyViewsSelector       = createSelector(getRecommended, _2, (r, units) => recommendedSel.getManyViews(r, units.map(unit => unit.id)));
 export const recommendedGetManyWatchingNowSelector = createSelector(getRecommended, _2, (r, units) => recommendedSel.getManyWatchingNow(r, units.map(unit => unit.id)));
-export const recommendedGetWipFn                   = createSelector([getRecommended], r => recommendedSel.getWip(r));
-export const recommendedGetErrorSelector           = createSelector([getRecommended], r => recommendedSel.getError(r));
 
 // assets
 export const assetsGetSourceIndexByIdSelector = createSelector([getAssets], a => assetsSel.getSourceIndexById(a));

@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import { call, put, select, takeEvery } from 'redux-saga/effects';
+import { call, put, putResolve, select, takeEvery } from 'redux-saga/effects';
 
 import { assetUrl } from '../helpers/Api';
 import {
@@ -23,10 +23,10 @@ import { selectors as authSelectors } from '../redux/modules/auth';
 import { selectors as mdb } from '../redux/modules/mdb';
 import { selectors as my, selectors } from '../redux/modules/my';
 import { actions, selectors as playlist, types } from '../redux/modules/playlist';
+import { loadViews } from '../redux/api/helpers';
 import { mdbGetDenormContentUnitSelector, settingsGetContentLanguagesSelector } from '../redux/selectors';
 import { fetchCollection, fetchLabels, fetchUnit, fetchUnitsByIDs } from './mdb';
 import { fetch as fetchMy, fetchOne } from './my';
-import { fetchViewsByUIDs } from './recommended';
 
 const ONE_FETCH_SIZE = 50;
 
@@ -97,7 +97,7 @@ function* fetchPlaylistDataByCUs({ uids, fetched }) {
   const x        = uids.map(uid => denormCU(uid));
   const items    = x.map(cu => playableItem(cu));
   yield put(actions.fetchShowDataSuccess({ items, fetched }));
-  yield fetchViewsByUIDs(uids);
+  yield putResolve(loadViews(uids));
   yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, uids, page_size: uids.length } });
 }
 
@@ -123,7 +123,7 @@ function* singleMediaBuild(action) {
   const item        = playableItem(cu, preImageUrl);
 
   yield put(actions.buildSuccess({ items: [item], language, mediaType, cuId, cId: c.id, isSingleMedia: true }));
-  yield fetchViewsByUIDs([cuId]);
+  yield putResolve(loadViews([cuId]));
   yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, cu_uids: [cuId], page_size: 1 } });
   yield fetchLabels({ content_unit: cuId, language });
 
@@ -164,7 +164,7 @@ function* myPlaylistBuild(action) {
   yield put(actions.buildSuccess({ items, id, cuId, name, language, mediaType, pId, baseLink, isMy: true }));
 
   const cu_uids = content_units.map(c => c.id);
-  yield fetchViewsByUIDs(cu_uids);
+  yield putResolve(loadViews(cu_uids));
   yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, cu_uids, page_size: cu_uids.length } });
   yield fetchLabels({ content_unit: cuId, language });
 }

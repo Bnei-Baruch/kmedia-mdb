@@ -1,5 +1,4 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { actions as recommended } from './recommended';
 import { actions as player } from './player';
 import { searchApi } from '../api/search';
 
@@ -9,6 +8,8 @@ import { searchApi } from '../api/search';
 // not per fetch: a cached result is a search too, as each saga run was.
 export const CHRONICLES_SEARCH       = 'search/searchSuccess';
 export const CHRONICLES_AUTOCOMPLETE = 'search/autocompleteSuccess';
+// Per fetch: the recommendations widget fetches on each mount.
+export const CHRONICLES_RECOMMEND    = 'recommended/fetchRecommendedSuccess';
 
 const onAction = (state, action) => {
   state.actionsCount += 1;
@@ -16,7 +17,8 @@ const onAction = (state, action) => {
 };
 
 // Resolved per action: importing searchApi here is part of an import cycle.
-const fulfilled = name => action => searchApi.endpoints[name].matchFulfilled(action);
+// (Endpoints are shared by all injections; recommended may not be injected yet.)
+const fulfilled = name => action => !!searchApi.endpoints[name]?.matchFulfilled(action);
 
 const onSearch = (state, { payload: { args: a, result } }) => onAction(state, {
   type   : CHRONICLES_SEARCH,
@@ -48,6 +50,11 @@ const onAutocomplete = (state, { payload, meta: { arg: { originalArgs: a } } }) 
   }
 });
 
+const onRecommend = (state, { payload: { feeds, requestData } }) => onAction(state, {
+  type   : CHRONICLES_RECOMMEND,
+  payload: { feeds, requestData }
+});
+
 const chronicles = createSlice({
   name        : 'chronicles',
   initialState: {
@@ -63,15 +70,14 @@ const chronicles = createSlice({
   },
   extraReducers: builder => {
     builder
-      .addCase(recommended.fetchRecommendedSuccess, onAction)
-
       .addCase(player.playerPlay, state => void (state.event = 'player-play'))
       .addCase(player.playerPause, state => void (state.event = 'player-stop'))
       .addCase(player.playerComplete, state => void (state.event = 'player-stop'))   // the end of the file ends the play
       .addCase(player.playerRemove, state => void (state.event = 'player-stop'))
       .addCase(player.playerToggleMute, state => void (state.event = 'mute-unmute'))
 
-      .addMatcher(fulfilled('autocomplete'), onAutocomplete);
+      .addMatcher(fulfilled('autocomplete'), onAutocomplete)
+      .addMatcher(fulfilled('recommended'), onRecommend);
   },
   selectors    : {
     getLastAction  : state => state.lastAction,

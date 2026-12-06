@@ -1,7 +1,8 @@
 import PropTypes from 'prop-types';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector, useStore } from 'react-redux';
+import { skipToken } from '@reduxjs/toolkit/query';
 
 import { AB_RECOMMEND_EXPERIMENT, AB_RECOMMEND_NEW, AB_RECOMMEND_RANDOM } from '../../../../../../helpers/ab-testing';
 import { AbTestingContext } from '../../../../../../helpers/app-contexts';
@@ -13,12 +14,14 @@ import {
   SGLP_PRORGRAMS
 } from '../../../../../../helpers/consts';
 import { canonicalLink, landingPageSectionLink } from '../../../../../../helpers/links';
-import { getSourcesCollections, isEmpty, usePrevious } from '../../../../../../helpers/utils';
-import { actions } from '../../../../../../redux/modules/recommended';
+import { getSourcesCollections, isEmpty } from '../../../../../../helpers/utils';
+import { selectors as recommendedSelectors } from '../../../../../../redux/modules/recommended';
+import { useRecommendedQuery } from '../../../../../../redux/api/recommended';
+import { toWipErr } from '../../../../../../redux/api/errors';
 import {
   mdbGetDenormContentUnitSelector,
-  recommendedGetErrorSelector,
-  recommendedGetWipFn,
+  settingsGetContentLanguagesSelector,
+  settingsGetUILangSelector,
   sourcesGetPathByIDSelector,
   sourcesGetSourceByIdSelector,
   tagsGetTagByIdSelector
@@ -89,26 +92,23 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
   const { t } = useTranslation();
   const abTesting                                         = useContext(AbTestingContext);
   const [unitId, setUnitId]                               = useState(null);
-  const [unitContentType, setUnitContentType]             = useState(null);
   const [unitTags, setUnitTags]                           = useState([]);
   const [unitSources, setUnitSources]                     = useState([]);
   const [unitSourceCollections, setUnitSourceCollections] = useState([]);
   const [unitCollections, setUnitCollections]             = useState([]);
-  const prevUnitId                                        = usePrevious(unitId);
 
   const activeVariant = (abTesting && abTesting.getVariant(AB_RECOMMEND_EXPERIMENT)) || '';
 
-  const unit          = useSelector(state => mdbGetDenormContentUnitSelector(state, cuId));
-  const wip           = useSelector(recommendedGetWipFn);
-  const err           = useSelector(recommendedGetErrorSelector);
-  const getTagById    = useSelector(tagsGetTagByIdSelector);
-  const getSourceById = useSelector(sourcesGetSourceByIdSelector);
-  const getPathById   = useSelector(sourcesGetPathByIDSelector);
+  const unit             = useSelector(state => mdbGetDenormContentUnitSelector(state, cuId));
+  const uiLanguage       = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
+  const getTagById       = useSelector(tagsGetTagByIdSelector);
+  const getSourceById    = useSelector(sourcesGetSourceByIdSelector);
+  const getPathById      = useSelector(sourcesGetPathByIDSelector);
 
   useEffect(() => {
     if (unit?.id && unit.id !== unitId) {
       setUnitId(unit.id);
-      setUnitContentType(unit.content_type);
       setUnitTags(unit.tags || []);
       setUnitSources(unit.sources || []);
       setUnitCollections(Object.values(unit.collections) || []);
@@ -116,21 +116,34 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
     }
   }, [unit, unitId, getPathById]);
 
-  const dispatch = useDispatch();
-  useEffect(() => {
-    if (unit?.id && !err && !wip && prevUnitId !== unit.id) {
-      dispatch(actions.fetchRecommended({
-        id: unit.id,
-        content_type: unitContentType || unit.content_type,
-        tags: unitTags,
-        sources: unitSources,
-        collections: unitCollections,
-        size: N,
-        skip: filterOutUnits.map(x => x.id),
-        variant: activeVariant
-      }));
+  // One request per unit (and variant, languages): what is played meanwhile
+  // goes to the skip list of the next unit's request, as with the saga.
+  // A fetch each time, as the saga did: recommendations vary, and each one
+  // is an analytics event.
+  const store = useStore();
+  const args  = useMemo(() => {
+    if (!unit?.id) {
+      return skipToken;
     }
-  }, [dispatch, err, wip, unitTags, unitCollections, filterOutUnits, prevUnitId, activeVariant, unitContentType, unitSources, unit]);
+
+    const skip = [...recommendedSelectors.getSkipUids(store.getState().recommended)];
+    filterOutUnits.forEach(({ id }) => skip.includes(id) || skip.push(id));
+    return {
+      id         : unit.id,
+      contentType: unit.content_type,
+      tags       : unit.tags || [],
+      sources    : unit.sources || [],
+      collections: Object.values(unit.collections || {}).map(c => c.id),
+      size       : N,
+      skip,
+      variant    : activeVariant,
+      uiLanguage,
+      contentLanguages
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit?.id, activeVariant, uiLanguage, contentLanguages]);
+  const { data, isFetching, error } = useRecommendedQuery(args, { refetchOnMountOrArgChange: true });
+  const feeds                       = data?.feeds;
 
   const recommendedUnitsTypes = [];
   if (activeVariant === AB_RECOMMEND_NEW) {
@@ -148,7 +161,7 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
     recommendedUnitsTypes.push(DEFAULT);
   }
 
-  const recommendedUnits = useRecommendedUnits(recommendedUnitsTypes);
+  const recommendedUnits = useRecommendedUnits(feeds, recommendedUnitsTypes);
 
   const recommendedProps = [];
   if (activeVariant === AB_RECOMMEND_NEW) {
@@ -252,7 +265,7 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
     });
   }
 
-  const wipErr = getWipErr(wip, err);
+  const wipErr = getWipErr(isFetching, toWipErr(error));
   if (wipErr) {
     return wipErr;
   }
@@ -260,7 +273,7 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
   if (!isEmpty(recommendedProps)) {
     return (
       <>
-        {recommendedProps.map(p => <DisplayRecommended {...p} unit={unit} t={t} displayTitle={displayTitle} key={p.feedName} />)}
+        {recommendedProps.map(p => <DisplayRecommended {...p} feedItems={feeds?.[p.feedName]} unit={unit} t={t} displayTitle={displayTitle} key={p.feedName} />)}
       </>
     );
   }
