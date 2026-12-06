@@ -69,6 +69,21 @@ describe('mdb thunks', () => {
     expect(mdb(s).wip.units).toMatchObject({ u1: false, u2: false });
   });
 
+  it('loadUnitsByIDs stops loading ids the answer leaves out, so loadUnit still asks for them', async () => {
+    server = mockServer([
+      [/content_units\?/, { content_units: [fx.unit('a')] }],
+      [/content_units\/b\?/, () => reply(404, {})]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadUnitsByIDs({ id: ['a', 'b'], with_files: true }));
+    expect(mdb(s).wip.units).toMatchObject({ a: false, b: false });
+    expect(mdb(s).fetched.units.b).toBeUndefined();
+
+    await s.dispatch(loadUnit('b'));
+    expect(mdb(s).errors.units.b).toBe('404 404');
+  });
+
   it('loadWindow and loadDatepickerCO ask daily and special lessons with units', async () => {
     server = mockServer([[/collections\?/, { collections: [fx.collection('c2', { number: 2 }), fx.collection('c1', { number: 1 })] }]]);
     const s = store();
