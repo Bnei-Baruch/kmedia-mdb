@@ -27,7 +27,7 @@ export const findPlayedFile = (item, info, lang, mt, q) => {
 
   // Can't find playable files in this language (e.g. only WMV) - take one that has some, else nothing to play
   if (!byLang?.length) {
-    const other = item.files[0]?.language;
+    const other = Object.keys(filesByLang).find(l => filesByLang[l].length);
     return other ? findPlayedFile(item, info, other) : {};
   }
 

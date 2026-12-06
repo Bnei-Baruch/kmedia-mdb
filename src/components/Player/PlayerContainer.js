@@ -13,12 +13,7 @@ import AppendChronicle from './AppendChronicle';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 import UpdateLocation from './UpdateLocation';
 import { useKeyboardControl } from './hooks/useKeyboardControl';
-import {
-  playerGetFileSelector,
-  playerGetOverModeSelector,
-  playerIsFullScreenSelector,
-  playlistGetPlayedSelector
-} from '../../redux/selectors';
+import { playerGetFileSelector, playerGetOverModeSelector, playerIsFullScreenSelector, playlistGetPlayedSelector } from '../../redux/selectors';
 
 const HIDE_CONTROLS_TIMEOUT = 4000;
 
