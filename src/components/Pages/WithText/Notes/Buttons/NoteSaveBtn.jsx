@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { actions } from '../../../../../redux/modules/myNotes';
+import { addNote, editNote } from '../../../../../redux/modules/myNotes';
 import { myNotesGetSelectedSelector } from '../../../../../redux/selectors';
 
 const NoteSaveBtn = () => {
@@ -11,9 +11,9 @@ const NoteSaveBtn = () => {
 
   const handleSave = () => {
     if (!note.id) {
-      dispatch(actions.add(note.content, note));
+      dispatch(addNote(note.content, note));
     } else {
-      dispatch(actions.edit(note.content, note.id));
+      dispatch(editNote(note.content, note.id));
     }
   };
 
