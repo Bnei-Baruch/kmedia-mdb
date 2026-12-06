@@ -16,9 +16,9 @@ const deviceInfo = {
 };
 
 /**
- * Render a page with the app's real store (sagas + RTK Query) and providers.
+ * Render a page with the app's real store (thunks, listeners, RTK Query) and providers.
  * Routing goes through ReduxRouter on the store's history, as in App.js, so
- * links, saga push() and state.router stay in step.
+ * links, push() and state.router stay in step.
  * Pair with mockServer() for the network.
  */
 export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = {}) => {
