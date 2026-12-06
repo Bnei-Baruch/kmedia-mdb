@@ -1,7 +1,7 @@
 import groupBy from 'lodash/groupBy';
 import mapValues from 'lodash/mapValues';
 import minBy from 'lodash/minBy';
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, nanoid } from '@reduxjs/toolkit';
 
 import Api from '../../helpers/Api';
 import logger from '../../logger/logger.js';
@@ -477,7 +477,14 @@ const mdbSlice = createSlice({
     },
     nullDatepickerCO        : state => void (state.datepickerCO = null),
 
-    fetchSQData       : state => void (state.wip.sqData = true),
+    // requestId: the latest sqdata request; an older one's answer is dropped.
+    fetchSQData       : {
+      prepare: () => ({ payload: { requestId: nanoid() } }),
+      reducer: (state, { payload }) => {
+        state.wip.sqData      = true;
+        state.sqDataRequestId = payload.requestId;
+      }
+    },
     fetchSQDataSuccess: state => {
       state.wip.sqData    = false;
       state.errors.sqData = null;
@@ -683,22 +690,19 @@ export const loadLatestLesson = () => async (dispatch, getState) => {
 };
 
 /**
- * Sources, tags, publishers and persons in the current languages. When the
- * languages change while loading, the answer is dropped: the request for
- * the new ones (the settings listener starts it) wins.
+ * Sources, tags, publishers and persons in the current languages. A newer
+ * request (the settings listener starts one on a language change) wins: an
+ * older one's answer is dropped, as takeLatest did. The latest request is
+ * kept in the store, so concurrent server renders don't share it.
  */
 export const loadSQData = () => async (dispatch, getState) => {
-  dispatch(actions.fetchSQData());
-  const languages = languagesOf(getState);
-  const same      = () => {
-    const now = languagesOf(getState);
-    return now.ui_language === languages.ui_language
-      && now.content_languages.join() === languages.content_languages.join();
-  };
+  const { payload: { requestId } } = dispatch(actions.fetchSQData());
+  const languages                  = languagesOf(getState);
+  const latest                     = () => getState().mdb.sqDataRequestId === requestId;
 
   try {
     const data = dataOf(await Api.sqdata(languages));
-    if (!same()) return;
+    if (!latest()) return;
 
     dispatch(sourcesActions.receiveSources({ sources: data.sources, uiLang: languages.ui_language }));
     dispatch(tagsActions.receiveTags(data.tags));
@@ -706,7 +710,7 @@ export const loadSQData = () => async (dispatch, getState) => {
     dispatch(actions.receivePersons(data.persons));
     dispatch(actions.fetchSQDataSuccess());
   } catch (err) {
-    same() && dispatch(actions.fetchSQDataFailure(errOf(err)));
+    latest() && dispatch(actions.fetchSQDataFailure(errOf(err)));
   }
 };
 
