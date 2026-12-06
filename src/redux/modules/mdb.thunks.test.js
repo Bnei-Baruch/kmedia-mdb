@@ -1,4 +1,5 @@
 import { createMemoryHistory } from 'history';
+import dayjs from '../../helpers/dayjs';
 
 import { createStore } from '../createStore';
 import { actions as authActions } from './auth';
@@ -19,6 +20,8 @@ import { groupRabash } from './sources';
 import { mockServer } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
 
+vi.mock('../../helpers/i18nnext', () => ({ default: { changeLanguage: vi.fn() } }));
+
 const store = () => {
   const s = createStore(undefined, createMemoryHistory());
   s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
@@ -34,7 +37,10 @@ describe('mdb thunks', () => {
   let server;
   // Failed requests are logged.
   beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => {}));
-  afterEach(() => server.close());
+  afterEach(() => {
+    server.close();
+    dayjs.locale('en');
+  });
 
   it('loadUnit keeps the unit, or the status of a failure', async () => {
     server = mockServer([
@@ -119,19 +125,33 @@ describe('mdb thunks', () => {
   });
 
   it('loadSQData keeps the latest request\'s answer; an older one is dropped', async () => {
-    server = mockServer([
-      [/sqdata\?ui_language=en&content_languages=en$/, later(sqdata('old'))],
-      [/sqdata\?ui_language=en&content_languages=he$/, sqdata('new')]
-    ]);
-    const s = store();
+    let calls = 0;
+    server    = mockServer([[/sqdata\?/, () => (++calls === 1 ? later(sqdata('old'))() : sqdata('new'))]]);
+    const s   = store();
 
     const first = s.dispatch(loadSQData());
-    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
     await s.dispatch(loadSQData());
     await first;
 
     expect(server.calls).toHaveLength(2);
     expect(mdb(s).personById.p1.name).toBe('new');
+    expect(mdb(s).wip.sqData).toBe(false);
+  });
+
+  // The server sets the UI language (the listener starts sqdata), then the
+  // content languages, which wipe mdb: the answer must still land.
+  it('loadSQData keeps its answer across a content languages change', async () => {
+    server  = mockServer([[/sqdata\?/, later(sqdata('kept'))]]);
+    const s = store();
+
+    const done = s.dispatch(loadSQData());
+    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+    expect(mdb(s).wip.sqData).toBe(true);
+    await done;
+
+    expect(server.calls).toHaveLength(1);
+    expect(mdb(s).personById.p1.name).toBe('kept');
+    expect(s.getState().tags).toBeTruthy();
     expect(mdb(s).wip.sqData).toBe(false);
   });
 
@@ -146,6 +166,22 @@ describe('mdb thunks', () => {
     expect(server.calls).toHaveLength(1);
     expect(mdb(s).personById.p1.name).toBe('only');
     expect(mdb(s).wip.sqData).toBe(false);
+  });
+
+  // The UI language starts sqdata; a content languages change right after
+  // must not drop its answer.
+  it('a UI language, then content languages: sqdata lands', async () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    server  = mockServer([[/sqdata\?/, later(sqdata('P'))]]);
+    const s = createStore(undefined, createMemoryHistory());
+
+    s.dispatch(settingsActions.setUILanguage({ uiLang: 'en' }));
+    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+    await s.settled();
+
+    expect(server.calls.filter(u => u.includes('sqdata'))).toHaveLength(1);
+    expect(mdb(s).personById.p1.name).toBe('P');
+    expect(s.getState().sources.loaded).toBe(true);
   });
 
   it('loadLabels keeps labels; addLabel without a token sends nothing', async () => {
