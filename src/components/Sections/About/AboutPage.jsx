@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { actions as assetsActions } from '../../../redux/modules/assets';
+import { loadAbout } from '../../../redux/modules/assets';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import { settingsGetContentLanguagesSelector, assetsGetAboutSelector } from '../../../redux/selectors';
 import { usePrevious } from '../../../helpers/utils';
@@ -17,7 +17,7 @@ const AboutPage = () => {
   const dispatch = useDispatch();
   useEffect(() => {
     if (needFetch) {
-      dispatch(assetsActions.fetchAbout({ contentLanguages }));
+      dispatch(loadAbout());
     }
   }, [contentLanguages, dispatch, needFetch]);
 

@@ -4,10 +4,10 @@ import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 import { MT_IMAGE, PAGE_NS_SKETCHES, UNIT_LESSONS_TYPE, CT_VIDEO_PROGRAM_CHAPTER } from '../../../helpers/consts';
 import { isEmpty } from '../../../helpers/utils';
 import { SECTION_UNITS, sectionListArgs, useSectionListQuery } from '../../../redux/api/lists';
+import { loadZipIndexes } from '../../../redux/modules/assets';
 import { selectors as mdb } from '../../../redux/modules/mdb';
 import { useListPage } from '../../shared/useListPage';
 import { useSectionHistory } from '../../shared/useSectionHistory';
-import { actions as assetsActions } from '../../../redux/modules/assets';
 
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
@@ -57,7 +57,7 @@ const MainPage = () => {
 
   useEffect(() => {
     if (!wipAll && zipIdsForFetch?.length > 0) {
-      dispatch(assetsActions.unzipList(zipIdsForFetch));
+      dispatch(loadZipIndexes(zipIdsForFetch));
     }
   }, [dispatch, zipIdsForFetch, wipAll]);
 

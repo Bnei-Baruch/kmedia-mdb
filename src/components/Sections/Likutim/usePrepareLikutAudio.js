@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { selectors, actions } from '../../../redux/modules/assets';
+import { selectors, buildKiteiMakor } from '../../../redux/modules/assets';
 import { textPageGetSubjectSelector, textPageGetFileSelector, textPageGetMP3Selector } from '../../../redux/selectors';
 
 export const usePrepareLikutAudio = () => {
@@ -12,7 +12,7 @@ export const usePrepareLikutAudio = () => {
   const dispatch = useDispatch();
   useEffect(() => {
     if (!url && !status && id && language) {
-      dispatch(actions.mergeKiteiMakor({ id, language }));
+      dispatch(buildKiteiMakor({ id, language }));
     }
   }, [url, id, language, status, dispatch]);
 

@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { selectSuitableLanguage } from '../../../../../../helpers/language';
-import { actions as assetsActions } from '../../../../../../redux/modules/assets';
+import { loadDoc2html } from '../../../../../../redux/modules/assets';
 import MenuLanguageSelector from '../../../../../../components/Language/Selector/MenuLanguageSelector';
 import {
   settingsGetContentLanguagesSelector,
@@ -36,7 +36,7 @@ const Summary = ({ id }) => {
 
   useEffect(() => {
     if (file) {
-      dispatch(assetsActions.doc2html(file.id));
+      dispatch(loadDoc2html(file.id));
     }
   }, [file, dispatch]);
 

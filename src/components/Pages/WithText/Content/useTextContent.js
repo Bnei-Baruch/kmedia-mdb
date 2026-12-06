@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { selectors as assets, actions } from '../../../../redux/modules/assets';
+import { selectors as assets, loadDoc2html } from '../../../../redux/modules/assets';
 import { getWipErr } from '../../../shared/WipErr/WipErr';
 import { textPageGetFileSelector } from '../../../../redux/selectors';
 
@@ -12,7 +12,7 @@ export const useTextContent = () => {
   const needFetch = !isPdf && !wip && !err && !data;
 
   useEffect(() => {
-    needFetch && dispatch(actions.doc2html(id));
+    needFetch && dispatch(loadDoc2html(id));
   }, [id, needFetch, dispatch]);
 
   const wipErr = getWipErr(wip || !id, err);
