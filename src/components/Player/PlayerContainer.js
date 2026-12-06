@@ -2,6 +2,7 @@ import React, { useRef, useContext, useEffect, createContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import clsx from 'clsx';
 import { Ref } from 'semantic-ui-react';
+import { useTranslation } from 'react-i18next';
 
 import { actions } from '../../redux/modules/player';
 import { PLAYER_OVER_MODES, MT_AUDIO } from '../../helpers/consts';
@@ -12,7 +13,7 @@ import AppendChronicle from './AppendChronicle';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 import UpdateLocation from './UpdateLocation';
 import { useKeyboardControl } from './hooks/useKeyboardControl';
-import { playerGetFileSelector, playerGetOverModeSelector, playerIsFullScreenSelector } from '../../redux/selectors';
+import { playerGetFileSelector, playerGetOverModeSelector, playerIsFullScreenSelector, playlistGetPlayedSelector } from '../../redux/selectors';
 
 const HIDE_CONTROLS_TIMEOUT = 4000;
 
@@ -41,7 +42,7 @@ const CLASSES_BY_MODE = {
 };
 
 export const PlayerContext = createContext(null);
-const PlayerContainer      = () => {
+const PlayerInner          = () => {
   const { isMobileDevice } = useContext(DeviceInfoContext);
 
   const fullscreenRef = useRef();
@@ -140,6 +141,16 @@ const PlayerContainer      = () => {
       </div>
     </PlayerContext.Provider>
   );
+};
+
+// Files are loaded but none is mp4/mp3 (e.g. only old WMV): a box instead of the player (and its keyboard control)
+const PlayerContainer = () => {
+  const played = useSelector(playlistGetPlayedSelector);
+  const { t }  = useTranslation();
+
+  return played?.files?.length === 0
+    ? <div className="player__no-playable">{t('messages.no-playable-files')}</div>
+    : <PlayerInner/>;
 };
 
 export default PlayerContainer;
