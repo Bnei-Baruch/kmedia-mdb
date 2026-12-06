@@ -22,7 +22,6 @@ import my from './modules/my';
 import myNotes from './modules/myNotes';
 import player from './modules/player';
 import playlist from './modules/playlist';
-import preparePage from './modules/preparePage';
 import publications from './modules/publications';
 import recommended from './modules/recommended';
 import search from './modules/search';
@@ -60,7 +59,6 @@ const setupReducers = history => ({
   [chroniclesApi.reducerPath]: chroniclesApi.reducer,
 
   settings,
-  preparePage,
   lessons,
   publications,
   filters,

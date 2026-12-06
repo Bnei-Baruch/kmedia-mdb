@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 
 import {
   CT_FRIENDS_GATHERING,
@@ -12,7 +10,6 @@ import {
 } from '../../../helpers/consts';
 import { SECTION_EVENTS, sectionListArgs, useSectionListQuery } from '../../../redux/api/lists';
 import { toWipErr } from '../../../redux/api/errors';
-import { actions as prepareActions } from '../../../redux/modules/preparePage';
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
 import ResultsPageHeader from '../../Pagination/ResultsPageHeader';
@@ -21,10 +18,10 @@ import SectionHeader from '../../shared/SectionHeader';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import { useListPage } from '../../shared/useListPage';
 import { useSectionHistory } from '../../shared/useSectionHistory';
+import { useSectionCollections } from '../../shared/useSectionCollections';
 import CollectionItem from './CollectionItem';
 import Filters from './Filters';
 import UnitItem from './UnitItem';
-import { settingsGetContentLanguagesSelector } from '../../../redux/selectors';
 
 const BASE_PARAMS = { content_type: EVENT_PAGE_CTS };
 
@@ -34,13 +31,7 @@ const MainPage = () => {
   const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(PAGE_NS_EVENTS, useSectionListQuery, eventsListArgs);
   useSectionHistory(data);
   const { items, total = 0 } = data || {};
-  const contentLanguages     = useSelector(settingsGetContentLanguagesSelector);
-
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(prepareActions.fetchCollections(PAGE_NS_EVENTS, { content_type: CT_HOLIDAY }));
-  }, [contentLanguages, dispatch]);
+  useSectionCollections(CT_HOLIDAY);
 
   const wipErr = getWipErr(isFetching, toWipErr(error));
   return (<>

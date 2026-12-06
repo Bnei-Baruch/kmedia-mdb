@@ -52,6 +52,41 @@ export const mdbApi = backendApi.injectEndpoints({
         api.dispatch(mdbActions.receiveLabels(labels));
         return { data: labels.map(l => l.id) };
       }
+    }),
+
+    /**
+     * All collections of some content types, without units: the collections
+     * a section's filters list (holidays, programs, virtual lessons).
+     */
+    collectionsByType: builder.query({
+      forceRefetch: refetchIfMdbWiped,
+
+      queryFn: async ({ contentType, uiLanguage, contentLanguages }, api, _extra, baseQuery) => {
+        const guard = mdbWriteGuard(api, contentLanguages);
+        const res   = await baseQuery(`collections?${Requests.makeParams({
+          page_no     : 1,
+          page_size   : 1000,
+          content_type: contentType,
+          with_units  : false,
+          ...langParams({ uiLanguage, contentLanguages })
+        })}`);
+        if (res.error) {
+          return res;
+        }
+
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
+        const collections = Array.isArray(res.data.collections) ? res.data.collections : [];
+        api.dispatch(mdbActions.receiveCollections(collections));
+        return { data: collections.map(c => c.id) };
+      }
     })
   })
 });
+
+export const { useCollectionsByTypeQuery } = mdbApi;
+
+/** collectionsByType args; a page and its SSR loader build them the same. */
+export const collectionsByTypeArgs = (contentType, { uiLanguage, contentLanguages }) => ({ contentType, uiLanguage, contentLanguages });
