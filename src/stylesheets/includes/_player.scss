@@ -19,6 +19,21 @@ $odnoklassnikiDownColor: darken($odnoklassnikiColor, 10%);
   flex: 1 0 auto;
 }
 
+// Takes the player's place when a unit has no playable file
+.player__no-playable {
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  padding: 1em;
+  background: $controls-bg;
+  color: #fff;
+  text-align: center;
+  font-size: 1.2em;
+}
+
 video {
   width: 100%;
   height: auto;

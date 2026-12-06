@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import clsx from 'clsx';
 
-import { Grid, Container, Divider, Message } from 'semantic-ui-react';
+import { Grid, Container, Divider, Button } from 'semantic-ui-react';
 import { useTranslation } from 'react-i18next';
 import PlaylistHeader from './PlaylistHeader';
 import Info from '../widgets/Info/Info';
@@ -21,10 +21,10 @@ const NoPlayableFiles = ({ cuId }) => {
   const unit  = useSelector(state => mdbGetDenormContentUnitSelector(state, cuId));
 
   return (
-    <Message info>
+    <div className="player__no-playable">
       {t('messages.no-playable-files')}
-      {!isEmpty(unit?.files) && <>{' '}<Link to="?activeTab=downloads">{t('media-downloads.title')}</Link></>}
-    </Message>
+      {!isEmpty(unit?.files) && <Button as={Link} to="?activeTab=downloads" inverted basic content={t('media-downloads.title')}/>}
+    </div>
   );
 };
 
