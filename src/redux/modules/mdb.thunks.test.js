@@ -118,7 +118,7 @@ describe('mdb thunks', () => {
     expect(s.getState().my.history.keys).toEqual([9]);
   });
 
-  it('loadSQData keeps persons; an answer for languages no longer set is dropped', async () => {
+  it('loadSQData keeps the latest request\'s answer; an older one is dropped', async () => {
     server = mockServer([
       [/sqdata\?ui_language=en&content_languages=en$/, later(sqdata('old'))],
       [/sqdata\?ui_language=en&content_languages=he$/, sqdata('new')]
@@ -132,6 +132,19 @@ describe('mdb thunks', () => {
 
     expect(server.calls).toHaveLength(2);
     expect(mdb(s).personById.p1.name).toBe('new');
+    expect(mdb(s).wip.sqData).toBe(false);
+  });
+
+  it('loadSQData keeps its answer when settings change with no new request', async () => {
+    server  = mockServer([[/sqdata\?/, later(sqdata('only'))]]);
+    const s = store();
+
+    const done = s.dispatch(loadSQData());
+    s.dispatch(settingsActions.setShowAllContent(true));
+    await done;
+
+    expect(server.calls).toHaveLength(1);
+    expect(mdb(s).personById.p1.name).toBe('only');
     expect(mdb(s).wip.sqData).toBe(false);
   });
 
