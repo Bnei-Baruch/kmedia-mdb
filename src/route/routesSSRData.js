@@ -51,8 +51,7 @@ import {
 import MediaHelper from './../helpers/media';
 import { actions as filtersActions } from './../redux/modules/filters';
 import { loadCollection, loadLatestLesson, loadSQData, loadUnit } from './../redux/modules/mdb';
-import * as playlistSagas from './../sagas/playlist';
-import { actions as playlistActions } from '../redux/modules/playlist';
+import { buildPlaylist } from '../redux/modules/playlist';
 import logger from '../logger/logger.js';
 import { homeApi } from '../redux/api/home';
 import { searchApi } from '../redux/api/search';
@@ -162,7 +161,7 @@ export const cuPage = async (store, match) => {
   }
 
   // TODO: fetches the whole canonical collection into SSR state — for big collections this bloats HTML
-  //  (see TODO in sagas/playlist.js build: switch playlist to a windowed backend API).
+  //  (see TODO in redux/modules/playlist.js buildPlaylist: switch playlist to a windowed backend API).
   const c = canonicalCollection(unit);
   if (c) {
     store.dispatch(loadCollection(c.id));
@@ -242,7 +241,7 @@ export const playlistCollectionPage = (store, match) => {
     // Build the playlist on the server (it fetches the active unit too): without it the bot gets an
     // empty player page — no unit name/h1, no head (title, description, VideoObject).
     // The client sees the playlist already built for this collection and doesn't rebuild it.
-    return store.sagaMiddleWare.run(playlistSagas.build, playlistActions.build(cID, cuId)).toPromise().then(() => null);
+    return store.dispatch(buildPlaylist(cID, cuId)).then(() => null);
   });
 };
 

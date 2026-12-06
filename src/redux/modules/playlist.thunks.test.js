@@ -1,0 +1,109 @@
+import { createMemoryHistory } from 'history';
+
+import { createStore } from '../createStore';
+import { actions as authActions } from './auth';
+import { actions as settingsActions } from './settings';
+import { buildMyPlaylist, buildPlaylist, buildSingleMediaPlaylist, loadMoreItems } from './playlist';
+import { mockServer } from '../../testing/server';
+import * as fx from '../../testing/fixtures';
+
+const store = (path = '/en/lessons/cu/u0') => {
+  const s = createStore(undefined, createMemoryHistory({ initialEntries: [path] }));
+  s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+  return s;
+};
+
+const playlist = s => s.getState().playlist;
+const video    = id => [{ id: `f${id}`, name: `${id}.mp4`, type: 'video', mimetype: 'video/mp4', language: 'en', video_size: 'nHD' }];
+const unit     = (id, extra) => fx.unit(id, { files: video(id), ...extra });
+const units    = n => Array.from({ length: n }, (_, i) => unit(`u${i}`));
+const idsOf    = url => [...url.matchAll(/[?&]id=([^&]+)/g)].map(m => m[1]);
+
+describe('playlist thunks', () => {
+  let server;
+  // Failed requests (views, labels) are logged.
+  beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => {}));
+  afterEach(() => server.close());
+
+  it('buildPlaylist loads the collection and starts at the given unit', async () => {
+    server = mockServer([
+      [/collections\/c1\?/, fx.collection('c1', { content_units: units(3) })],
+      [/content_units\?/, { content_units: units(3) }],
+      [/labels\?/, { labels: [] }]
+    ]);
+    const s = store();
+
+    await s.dispatch(buildPlaylist('c1', 'u1'));
+
+    expect(playlist(s).info).toMatchObject({ cId: 'c1', cuId: 'u1', id: 'u1', isReady: true, wip: false });
+    expect(playlist(s).playlist.map(x => x.id)).toEqual(['u0', 'u1', 'u2']);
+    expect(server.calls.find(u => u.includes('content_units?'))).toContain('with_files=true');
+    expect(server.calls.find(u => u.includes('labels?'))).toContain('content_unit=u1');
+  });
+
+  it('buildPlaylist without a unit starts at the part in the url', async () => {
+    server = mockServer([
+      [/collections\/c1\?/, fx.collection('c1', { content_units: units(3) })],
+      [/content_units\?/, { content_units: units(3) }],
+      [/labels\?/, { labels: [] }]
+    ]);
+    const s = store('/en/lessons/daily/c/c1?ap=2');
+
+    await s.dispatch(buildPlaylist('c1'));
+
+    expect(playlist(s).info.cuId).toBe('u2');
+  });
+
+  it('loadMoreItems asks only the next page\'s units not loaded yet', async () => {
+    const all = units(80);
+    server    = mockServer([
+      [/collections\/c1\?/, fx.collection('c1', { content_units: all })],
+      [/content_units\?/, url => ({ content_units: all.filter(u => idsOf(url).includes(u.id)) })],
+      [/labels\?/, { labels: [] }]
+    ]);
+    const s = store();
+    await s.dispatch(buildPlaylist('c1', 'u0'));
+    expect(playlist(s).fetched).toEqual({ from: 0, to: 25 });
+
+    await s.dispatch(loadMoreItems(1));
+
+    const asked = idsOf(server.calls.filter(u => u.includes('content_units?')).pop());
+    expect(asked[0]).toBe('u26');
+    expect(asked).toHaveLength(49);
+    expect(asked.pop()).toBe('u74');
+    expect(playlist(s).fetched).toEqual({ from: 0, to: 75 });
+    expect(playlist(s).itemById.u60).toBeTruthy();
+  });
+
+  it('buildSingleMediaPlaylist loads the unit and plays it alone', async () => {
+    server = mockServer([
+      [/content_units\/u1\?/, unit('u1', { collections: { c9: fx.collection('c9') } })],
+      [/labels\?/, { labels: [] }]
+    ]);
+    const s = store();
+
+    await s.dispatch(buildSingleMediaPlaylist('u1'));
+
+    expect(playlist(s).info).toMatchObject({ cuId: 'u1', isSingleMedia: true, isReady: true });
+    expect(playlist(s).itemById.u1.preImageUrl).toContain('logos/collections/');
+  });
+
+  it('buildMyPlaylist gives each item an id by position; without a token it asks nothing', async () => {
+    server = mockServer([
+      [/rest\/playlists\/5\?/, { id: 5, name: 'Mine', items: [{ content_unit_uid: 'u1' }, { content_unit_uid: 'u1' }] }],
+      [/content_units\?/, { content_units: [unit('u1')] }],
+      [/labels\?/, { labels: [] }]
+    ]);
+
+    const anon = store('/en/personal/playlists/5');
+    await anon.dispatch(buildMyPlaylist('5'));
+    expect(server.calls).toEqual([]);
+
+    const s = store('/en/personal/playlists/5?ap=1');
+    s.dispatch(authActions.updateToken('tkn'));
+    await s.dispatch(buildMyPlaylist('5'));
+
+    expect(playlist(s).playlist.map(x => x.id)).toEqual(['u1_0', 'u1_1']);
+    expect(playlist(s).info).toMatchObject({ id: 'u1_1', cuId: 'u1', name: 'Mine', isMy: true, baseLink: '/playlists/5' });
+  });
+});
