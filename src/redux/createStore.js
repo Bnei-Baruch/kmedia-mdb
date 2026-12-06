@@ -13,12 +13,10 @@ import assets from './modules/assets';
 import auth from './modules/auth';
 import bookmarkFilter from './modules/bookmarkFilter';
 import chronicles from './modules/chronicles';
-import events from './modules/events';
 import fetchImage from './modules/fetchImage';
 import filters from './modules/filters';
 import filtersAside from './modules/filtersAside';
 import lessons from './modules/lessons';
-import lists from './modules/lists';
 import mdb from './modules/mdb';
 import my from './modules/my';
 import myNotes from './modules/myNotes';
@@ -63,12 +61,10 @@ const setupReducers = history => ({
 
   settings,
   preparePage,
-  events,
   lessons,
   publications,
   filters,
   filtersAside,
-  lists,
   sources,
   tags,
   mdb,

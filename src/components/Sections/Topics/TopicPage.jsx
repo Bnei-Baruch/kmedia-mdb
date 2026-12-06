@@ -1,16 +1,14 @@
-import { useContext, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useParams } from 'react-router-dom';
+import { useContext } from 'react';
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { actions as listsActions } from '../../../redux/modules/lists';
 import Pagination from '../../Pagination/Pagination';
 import { DeviceInfoContext } from '../../../helpers/app-contexts';
 import RenderPage from './RenderPage';
 import RenderPageMobile from './RenderPageMobile';
 import { useTopicDashboard } from './useTopicDashboard';
-import { getPageFromLocation } from '../../Pagination/withPagination';
-import { PAGE_NS_TOPICS } from '../../../helpers/consts';
+import { usePageInUrl } from '../../Pagination/usePageInUrl';
 import {
   tagsGetPathByIDSelector,
   tagsGetTagsSelector,
@@ -28,13 +26,11 @@ const TopicPage = () => {
   // Refetches on topic, page, filters or language change.
   const { mediaTotal, textTotal } = useTopicDashboard().dashboard;
   const total = Math.max(mediaTotal, textTotal);
-  const pageNo = getPageFromLocation(useLocation()) || 1;
-
-  const dispatch = useDispatch();
+  const [pageNo, setPage] = usePageInUrl();
 
   const pageSize = useSelector(settingsGetPageSizeSelector);
 
-  const handleSetPage = useCallback(pageNo => dispatch(listsActions.setPage(PAGE_NS_TOPICS, pageNo)), [dispatch]);
+  const handleSetPage = page => setPage(page, { push: true });
 
   if (!getPathByID) {
     const tag = getTags ? getTags[id] : null;
