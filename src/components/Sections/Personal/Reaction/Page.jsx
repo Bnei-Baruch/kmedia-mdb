@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { actions } from '../../../../redux/modules/my';
+import { actions, loadMy } from '../../../../redux/modules/my';
 import { MY_NAMESPACE_REACTIONS, MY_NAMESPACE_PLAYLISTS } from '../../../../helpers/consts';
 import { getPageFromLocation } from '../../../Pagination/withPagination';
 import ContentItemContainer from '../../../shared/ContentItem/ContentItemContainer';
@@ -50,7 +50,7 @@ const Page      = ({ location }) => {
   }, [user, location, pageNo, contentLanguages, setPage]);
 
   useEffect(() => {
-    dispatch(actions.fetch(MY_NAMESPACE_REACTIONS, { page_no: pageNo, page_size: PAGE_SIZE }));
+    dispatch(loadMy(MY_NAMESPACE_REACTIONS, { page_no: pageNo, page_size: PAGE_SIZE }));
   }, [pageNo, contentLanguages, dispatch]);
 
   const needToLogin = NeedToLogin();

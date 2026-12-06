@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { MY_NAMESPACE_HISTORY } from '../../helpers/consts';
-import { actions as myActions } from '../../redux/modules/my';
+import { loadMy } from '../../redux/modules/my';
 import { selectors as authSelectors } from '../../redux/modules/auth';
 
 /**
@@ -18,7 +18,7 @@ export const useSectionHistory = data => {
 
   useEffect(() => {
     if (uids) {
-      dispatch(myActions.fetch(MY_NAMESPACE_HISTORY, { cu_uids: uids, page_size: uids.length }));
+      dispatch(loadMy(MY_NAMESPACE_HISTORY, { cu_uids: uids, page_size: uids.length }));
     }
   }, [uids, token, dispatch]);
 };
