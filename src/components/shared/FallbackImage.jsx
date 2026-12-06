@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { knownFallbackImages, NoneFallbackImage, SectionThumbnailFallback } from '../../helpers/images';
-import { actions } from '../../redux/modules/fetchImage';
+import { loadImage } from '../../redux/modules/fetchImage';
 import { fetchImageGetBySrcSelector } from '../../redux/selectors';
 import { getWipErr } from './WipErr/WipErr';
 
@@ -32,7 +32,7 @@ const FallbackImage = props => {
 
   useEffect(() => {
     if (!imageSource && !wip && !err) {
-      dispatch(actions.fetch(src, fallbackImage));
+      dispatch(loadImage(src, fallbackImage));
     }
   }, [fallbackImage, src, imageSource, wip, err, dispatch]);
 
