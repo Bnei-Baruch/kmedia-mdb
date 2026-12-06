@@ -1,8 +1,8 @@
 import { Provider } from 'react-redux';
-import { ReduxRouter } from '@lagunovsky/redux-react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import { createMemoryHistory } from 'history';
 import { render } from '@testing-library/react';
+import { unstable_HistoryRouter as HistoryRouter } from 'react-router-dom';
 
 import { createStore } from '../redux/createStore';
 import dayjs from '../helpers/dayjs';
@@ -17,8 +17,8 @@ const deviceInfo = {
 
 /**
  * Render a page with the app's real store (thunks, listeners, RTK Query) and providers.
- * Routing goes through ReduxRouter on the store's history, as in App.js, so
- * links, push() and state.router stay in step.
+ * Routing goes through HistoryRouter on the store's history, as in App.jsx, so
+ * links, listeners and thunks see the same url.
  * Pair with mockServer() for the network.
  */
 export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = {}) => {
@@ -31,9 +31,9 @@ export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = 
     <Provider store={store}>
       <HelmetProvider>
         <DeviceInfoContext.Provider value={{ ...deviceInfo, ...device }}>
-          <ReduxRouter history={history}>
+          <HistoryRouter history={history}>
             {ui}
-          </ReduxRouter>
+          </HistoryRouter>
         </DeviceInfoContext.Provider>
       </HelmetProvider>
     </Provider>

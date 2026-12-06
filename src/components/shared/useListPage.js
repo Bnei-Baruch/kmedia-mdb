@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { getQuery } from '../../helpers/url';
@@ -27,7 +27,7 @@ import {
  */
 export const useListPage = (namespace, useListQuery, buildArgs, deps = []) => {
   const location         = useLocation();
-  const action           = useSelector(state => state.router.action);
+  const action           = useNavigationType();
   const pageSize         = useSelector(settingsGetPageSizeSelector);
   const uiLanguage       = useSelector(settingsGetUILangSelector);
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);

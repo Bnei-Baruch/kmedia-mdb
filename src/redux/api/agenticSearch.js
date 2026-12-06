@@ -1,4 +1,3 @@
-import { replace } from '@lagunovsky/redux-react-router';
 
 import { getQuery, stringify } from '../../helpers/url';
 import { actions, isAgenticSearchType, SEARCH_TYPES, selectors } from '../modules/search';
@@ -104,10 +103,10 @@ const request = (dispatch, endpoint, arg) => dispatch(searchApi.endpoints[endpoi
   });
 
 // Replace parts of the url query, as the user's own url changes do.
-const updateUrlQuery = patch => (dispatch, getState) => {
-  const query           = getQuery(getState().router.location);
+const updateUrlQuery = patch => (dispatch, getState, { history }) => {
+  const query           = getQuery(history.location);
   const { state, hash } = (typeof window !== 'undefined') ? window.location : {};
-  dispatch(replace({ search: `?${stringify({ ...query, ...patch })}`, state, hash }));
+  history.replace({ search: `?${stringify({ ...query, ...patch })}`, state, hash });
 };
 
 const setUrlSession = sessionId => updateUrlQuery({ session_id: sessionId });
@@ -428,7 +427,7 @@ export const cancelAgenticSearch = () => async (dispatch, getState) => {
 };
 
 // Ends the session with the draft result it has so far.
-export const finishAgenticSearchNow = searchType => async (dispatch, getState) => {
+export const finishAgenticSearchNow = searchType => async (dispatch, getState, { history }) => {
   const status    = reasoningStatus(getState);
   const sessionId = status?.session_id;
   if (!sessionId) {
@@ -442,7 +441,7 @@ export const finishAgenticSearchNow = searchType => async (dispatch, getState) =
     }
 
     const { result } = reasoningState(getState);
-    const query      = status.query || result?.display_query || result?.query || getQuery(getState().router.location).q;
+    const query      = status.query || result?.display_query || result?.query || getQuery(history.location).q;
     await fetchReasoningResult(dispatch, getState, sessionId, query, searchType);
   } catch (err) {
     reportFailure(dispatch, sessionId, err);

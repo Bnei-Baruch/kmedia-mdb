@@ -23,7 +23,6 @@ const preloaded = () => {
   const store = createStore(undefined, createMemoryHistory());
   store.dispatch(mdbActions.receiveContentUnits([fx.unit('cu0')]));
   const state = JSON.parse(JSON.stringify(store.getState()));
-  delete state.router;
   state.playlist.info = { ...state.playlist.info, cuId: 'played' };
   return state;
 };
@@ -47,7 +46,6 @@ describe('Recommended widget', () => {
     const probe  = createStore(state, createMemoryHistory());
     probe.dispatch(skipPlayedUnit());
     const withPlayed = JSON.parse(JSON.stringify(probe.getState()));
-    delete withPlayed.router;
 
     const { store } = renderPage(widget(), { preloadedState: withPlayed });
 

@@ -92,7 +92,8 @@ describe('Agentic search page', () => {
     renderSearch('/en/search?q=love&search_type=agentic_rapid');
 
     await waitFor(() => expect(turnQueries()).toEqual(['love']));
-    expect(urlQuery().session_id).toBe('s1');
+    // The router renders a url change in a transition.
+    await waitFor(() => expect(urlQuery().session_id).toBe('s1'));
     expect(reasoningCalls('start')).toHaveLength(1);
     expect(reasoningCalls('start')[0].body).toMatchObject({ q: 'love', is_rapid: true });
     // Regular search is not run for an agentic url.
@@ -209,7 +210,7 @@ describe('Agentic search page', () => {
     fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 });
 
     await waitFor(() => expect(turnQueries()).toEqual(['peace']));
-    expect(urlQuery()).toMatchObject({ q: 'peace', search_type: 'agentic_rapid', session_id: 'cached' });
+    await waitFor(() => expect(urlQuery()).toMatchObject({ q: 'peace', search_type: 'agentic_rapid', session_id: 'cached' }));
   });
 
   it('the nudge on regular results starts an agentic search for the same query', async () => {
@@ -228,6 +229,6 @@ describe('Agentic search page', () => {
 
     await waitFor(() => expect(turnQueries()).toEqual(['love']));
     expect(reasoningCalls('start')).toHaveLength(1);
-    expect(urlQuery()).toMatchObject({ q: 'love', search_type: 'agentic_rapid', session_id: 's1' });
+    await waitFor(() => expect(urlQuery()).toMatchObject({ q: 'love', search_type: 'agentic_rapid', session_id: 's1' }));
   });
 });

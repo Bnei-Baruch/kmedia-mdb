@@ -40,7 +40,6 @@ const withTaxonomies = (state, path) => {
   store.dispatch(tags.receiveTags(tagList));
   store.dispatch(sources.receiveSources({ sources: fx.sources(), uiLang: 'en' }));
   const next = JSON.parse(JSON.stringify(store.getState()));
-  delete next.router;
   return next;
 };
 
@@ -93,7 +92,6 @@ describe('Topic page', () => {
     expect(dashboardCalls(server)[0]).toContain('tag=tag1');
 
     const state = JSON.parse(JSON.stringify(ssrStore.getState()));
-    delete state.router;
     page(path, state);
 
     expect(await screen.findByText(/A talk about love/)).toBeTruthy();
@@ -109,7 +107,6 @@ describe('Topic page', () => {
     expect(dashboardCalls(server)[0]).toContain('content_type=LESSON_PART');
 
     const state = JSON.parse(JSON.stringify(ssrStore.getState()));
-    delete state.router;
     page(path, state);
 
     expect(await screen.findByText(/A talk about love/)).toBeTruthy();

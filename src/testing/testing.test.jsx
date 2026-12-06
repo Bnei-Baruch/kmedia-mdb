@@ -1,6 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { Link, useLocation } from 'react-router-dom';
-import { push } from '@lagunovsky/redux-react-router';
 import axios from 'axios';
 import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 
@@ -22,7 +21,7 @@ const Where = () => {
 describe('renderPage', () => {
   test('UI and store share one history', async () => {
     const { store } = renderPage(<Where />);
-    const storePath = () => store.getState().router.location.pathname;
+    const storePath = () => store.history.location.pathname;
 
     expect(screen.getByTestId('path')).toHaveTextContent('/en/');
     expect(storePath()).toBe('/en/');
@@ -31,9 +30,8 @@ describe('renderPage', () => {
     expect(screen.getByTestId('path')).toHaveTextContent('/en/lessons');
     expect(storePath()).toBe('/en/lessons');
 
-    // The router middleware calls history in a microtask.
     await act(async () => {
-      store.dispatch(push('/en/topics'));
+      store.history.push('/en/topics');
     });
     expect(screen.getByTestId('path')).toHaveTextContent('/en/topics');
     expect(storePath()).toBe('/en/topics');

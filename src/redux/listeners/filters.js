@@ -1,7 +1,6 @@
 import { isAnyOf } from '@reduxjs/toolkit';
-import { push } from '@lagunovsky/redux-react-router';
 
-import { getQuery, stringify } from '../../helpers/url';
+import { getQuery, toSearch } from '../../helpers/url';
 import { filtersTransformer } from '../../filters';
 import { actions as filtersActions } from '../modules/filters';
 import { filtersGetFiltersSelector } from '../selectors';
@@ -22,19 +21,18 @@ const valueChanged = isAnyOf(
 export const startFiltersListeners = startListening => {
   startListening({
     matcher: valueChanged,
-    effect : ({ payload: { namespace } }, { dispatch, getState }) => {
-      const state   = getState();
-      const filters = filtersGetFiltersSelector(state, namespace);
-      const query   = { ...getQuery(state.router.location), ...filtersTransformer.toQueryParams(filters) };
+    effect : ({ payload: { namespace } }, { getState, extra: { history } }) => {
+      const filters = filtersGetFiltersSelector(getState(), namespace);
+      const query   = { ...getQuery(history.location), ...filtersTransformer.toQueryParams(filters) };
 
-      dispatch(push({ search: stringify(query) }));
+      history.push({ search: toSearch(query) });
     }
   });
 
   startListening({
     actionCreator: filtersActions.hydrateFilters,
-    effect       : ({ payload: { namespace } }, { dispatch, getState }) => {
-      const filters = filtersTransformer.fromQueryParams(getQuery(getState().router.location));
+    effect       : ({ payload: { namespace } }, { dispatch, extra: { history } }) => {
+      const filters = filtersTransformer.fromQueryParams(getQuery(history.location));
       dispatch(filtersActions.setHydratedFilterValues(namespace, filters));
     }
   });

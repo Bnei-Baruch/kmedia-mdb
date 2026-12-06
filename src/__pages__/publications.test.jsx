@@ -2,7 +2,6 @@ import React from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { createMemoryHistory, createPath } from 'history';
-import { push } from '@lagunovsky/redux-react-router';
 
 import TwitterContainer from '../components/Sections/Publications/tabs/Twitter/Container';
 import BlogContainer from '../components/Sections/Publications/tabs/Blog/Container';
@@ -54,7 +53,6 @@ const blogTab = (path, options) => renderPage(
 
 const ssrState = store => {
   const state = JSON.parse(JSON.stringify(store.getState()));
-  delete state.router;
   return state;
 };
 
@@ -190,10 +188,10 @@ describe('usePageInUrl', () => {
       return null;
     };
 
-    const { store, history } = renderPage(<Probe/>, { path: '/en/publications/twitter?page=3' });
+    const { history } = renderPage(<Probe/>, { path: '/en/publications/twitter?page=3' });
 
     await act(async () => {
-      store.dispatch(push({ search: `?${DATES}&page=3` }));
+      history.push({ search: `?${DATES}&page=3` });
       setPage(1);
     });
 
