@@ -4,7 +4,7 @@ import { useClickOutside } from '../../../shared/useClickOutside';
 import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
 
-import { actions } from '../../../../redux/modules/my';
+import { removeMy } from '../../../../redux/modules/my';
 import { MY_NAMESPACE_REACTIONS } from '../../../../helpers/consts';
 import PlaylistInfo from '../../../Pages/WithPlayer/widgets/Info/SavePlaylistItemBtn';
 import { getMyItemKey } from '../../../../helpers/my';
@@ -19,7 +19,7 @@ const Actions = ({ cuId, reaction }) => {
 
   const removeItem = e => {
     stopBubbling(e);
-    dispatch(actions.remove(MY_NAMESPACE_REACTIONS, { ...reaction, key }));
+    dispatch(removeMy(MY_NAMESPACE_REACTIONS, { ...reaction, key }));
   };
 
   const handleOpen = e => {

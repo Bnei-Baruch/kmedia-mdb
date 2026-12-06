@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 
-import { actions } from '../../../../redux/modules/my';
+import { loadMy } from '../../../../redux/modules/my';
 import {
   MY_NAMESPACE_HISTORY,
   MY_NAMESPACE_REACTIONS,
@@ -31,7 +31,7 @@ const ItemsContainer = ({ pageSize = 8, pageNo = 1, namespace, withSeeAll }) => 
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(actions.fetch(namespace, { page_no: pageNo, page_size: pageSize }));
+    dispatch(loadMy(namespace, { page_no: pageNo, page_size: pageSize }));
   }, [dispatch, pageNo, pageSize, uiLang, namespace]);
 
   const items = useSelector(state => myGetListSelector(state, namespace));

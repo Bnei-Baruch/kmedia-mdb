@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
 
-import { actions } from '../../../../../redux/modules/my';
+import { actions, addMy, loadMy, loadReactionsCount, removeMy } from '../../../../../redux/modules/my';
 import { MY_NAMESPACE_REACTIONS, MY_REACTION_KINDS } from '../../../../../helpers/consts';
 import { getMyItemKey } from '../../../../../helpers/my';
 import SubscribeBtn from '../../../../shared/SubscribeBtn';
@@ -41,11 +41,11 @@ const PersonalInfo = ({ collection }) => {
   const dispatch = useDispatch();
   useEffect(() => {
     if (key && !reaction) {
-      dispatch(actions.fetch(MY_NAMESPACE_REACTIONS, { addToList: false, ...likeParams }));
+      dispatch(loadMy(MY_NAMESPACE_REACTIONS, { addToList: false, ...likeParams }));
     }
 
     if (id !== undefined) {
-      dispatch(actions.reactionsCount({ 'uids': [id], type: content_type }));
+      dispatch(loadReactionsCount({ 'uids': [id], type: content_type }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, key, id, content_type]);
@@ -58,9 +58,9 @@ const PersonalInfo = ({ collection }) => {
     if (!user)
       return setIsNeedLogin(true);
     if (l)
-      dispatch(actions.remove(MY_NAMESPACE_REACTIONS, { ...likeParams, key }));
+      dispatch(removeMy(MY_NAMESPACE_REACTIONS, { ...likeParams, key }));
     else
-      dispatch(actions.add(MY_NAMESPACE_REACTIONS, likeParams));
+      dispatch(addMy(MY_NAMESPACE_REACTIONS, likeParams));
     return null;
   };
 
