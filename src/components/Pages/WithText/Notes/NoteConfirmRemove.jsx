@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '@headlessui/react';
 import { getLanguageDirection } from '../../../../helpers/i18n-utils';
 import { useSelector, useDispatch } from 'react-redux';
-import { actions, NOTE_STATUS } from '../../../../redux/modules/myNotes';
+import { actions, NOTE_STATUS, removeNote } from '../../../../redux/modules/myNotes';
 import { myNotesGetSelectedSelector, myNotesGetStatusSelector } from '../../../../redux/selectors';
 
 const NoteConfirmRemove = () => {
@@ -17,7 +17,7 @@ const NoteConfirmRemove = () => {
   const dir = getLanguageDirection(note.language);
 
   const handleRemove = () => {
-    dispatch(actions.remove(note.id));
+    dispatch(removeNote(note.id));
   };
 
   const handleCancel = () => {
