@@ -12,9 +12,9 @@ import { getPageFromLocation } from './withPagination';
  * url's page and keeps the rest of the query; it replaces the history entry
  * unless push. Setting the page it's on does nothing (pagination calls
  * onChange for the current page too).
- * A filter change pushes its query (the filters listener's push(), which runs on
- * a microtask) just before it resets the page. So setPage runs on a later
- * microtask, and reads the router's location then, not this render's.
+ * A filter change pushes its query (the filters listener) just before it
+ * resets the page. So setPage runs on a microtask and reads the url then,
+ * not this render's.
  *
  * A filter the user changes (a push that changes the url's filters) goes
  * back to page 1. Back and forward keep the page of their url.
@@ -27,7 +27,7 @@ export const usePageInUrl = () => {
   const store          = useStore();
 
   const setPage = useCallback((page, { push = false } = {}) => queueMicrotask(() => {
-    const { location }               = store.getState().router;
+    const { location }               = store.history;
     if (getPageFromLocation(location) === Math.max(+page || 1, 1)) {
       return;
     }

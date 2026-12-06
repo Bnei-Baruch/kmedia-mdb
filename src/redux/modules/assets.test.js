@@ -125,7 +125,6 @@ describe('assets thunks', () => {
   it('buildKiteiMakor keeps the build status by id and language', async () => {
     server = mockServer([[/km_audio\/build\/l1\?language=he$/, { status: 'ok' }]]);
     const state    = JSON.parse(JSON.stringify(store().getState()));
-    delete state.router;
     state.textPage = { ...state.textPage, subject: { ...state.textPage.subject, id: 'l1' }, file: { language: 'he' } };
     const s        = createStore(state, createMemoryHistory());
 
