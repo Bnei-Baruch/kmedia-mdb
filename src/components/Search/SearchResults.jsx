@@ -2,7 +2,6 @@ import { clsx } from 'clsx';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { skipToken } from '@reduxjs/toolkit/query';
-import isEqual from 'lodash/isEqual';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -35,9 +34,9 @@ import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, sameSearchQ
 import { toWipErr } from '../../redux/api/errors';
 import { useRefetchIfMdbWiped } from '../../redux/api/mdbCache';
 import { useSearchQuery } from '../../redux/api/search';
+import { useTweetsQuery } from '../../redux/api/publications';
+import { useFiltersFollowUrl } from '../FiltersAside/useFiltersFollowUrl';
 import { actions as chroniclesActions } from '../../redux/modules/chronicles';
-import { actions as filtersActions, selectors as filtersSelectors } from '../../redux/modules/filters';
-import { actions as publicationActions } from '../../redux/modules/publications';
 import {
   actions,
   AGENTIC_SEARCH_ENABLED,
@@ -49,13 +48,11 @@ import {
   SEARCH_TYPES
 } from '../../redux/modules/search';
 
-import { filtersTransformer } from '../../filters';
 import {
   authGetUserSelector,
   mdbGetDenormCollectionSelector,
   mdbGetDenormContentUnitSelector,
   publicationsGetBlogPostSelector,
-  publicationsGetTwitterSelector,
   searchGetReasoningPreviousSearchesSelector,
   searchGetReasoningRequestKindSelector,
   searchGetReasoningResultSelector,
@@ -310,16 +307,17 @@ const SearchResults = () => {
       .map(result => result.mdb_uid)
       .filter((mdbUid, index, ids) => ids.indexOf(mdbUid) === index);
   }, [currentAgenticResults, isAgenticSearch, previousAgenticSearches, storedAgenticResults]);
-  const agenticTweetsById = useSelector(state => agenticTweetIds.reduce((acc, mdbUid) => {
-    const tweet = publicationsGetTwitterSelector(state, mdbUid);
-    if (tweet) {
-      acc[mdbUid] = tweet;
-    }
-
+  // While more ids load, data still has the earlier ones.
+  const { data: agenticTweetsData } = useTweetsQuery(agenticTweetIds.length ? {
+    id      : agenticTweetIds,
+    pageSize: agenticTweetIds.length,
+    uiLanguage,
+    contentLanguages
+  } : skipToken);
+  const agenticTweetsById = useMemo(() => (agenticTweetsData?.tweets || []).reduce((acc, tweet) => {
+    acc[tweet.twitter_id] = tweet;
     return acc;
-  }, {}));
-  const missingAgenticTweetIds = agenticTweetIds.filter(mdbUid => !agenticTweetsById[mdbUid]);
-  const missingAgenticTweetIdsKey = missingAgenticTweetIds.join(',');
+  }, {}), [agenticTweetsData]);
 
   const updateUrlQuery = patch => navigate({ search: stringify({ ...getQuery(location), ...patch }) }, { replace: true });
 
@@ -366,19 +364,7 @@ const SearchResults = () => {
   }, [isAgenticSearch, args, currentData, isFetching, searchKey, shown.key, dispatch]);
   const shownSearchId = shown.key === searchKey ? shown.searchId : null;
 
-  // The filters UI (checkboxes, labels, stats, the next filter click) reads
-  // the filters in redux; the hits follow the url. Filters hydrate from the
-  // url when they mount, which a cached result (e.g. Back) doesn't cause:
-  // bring redux to the url whenever they differ.
-  useEffect(() => {
-    const fromUrl = filtersTransformer.fromQueryParams(getQuery(location));
-    const inRedux = filtersSelectors.getNotEmptyFilters(store.getState().filters, SEARCH_NAMESPACE);
-    const fromRedux = filtersTransformer.fromQueryParams(filtersTransformer.toQueryParams(inRedux));
-    if (!isEqual(fromUrl, fromRedux)) {
-      dispatch(filtersActions.setHydratedFilterValues(SEARCH_NAMESPACE, fromUrl));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.search]);
+  useFiltersFollowUrl(SEARCH_NAMESPACE);
 
   useEffect(() => {
     if (canUseAgenticSearch && blockedAgenticSearchType) {
@@ -439,14 +425,6 @@ const SearchResults = () => {
     shouldScrollToCompletedFollowupRef.current = false;
     followupWasRunningRef.current = false;
   }, [reasoningResult, reasoningStatus?.state, wip]);
-
-  useEffect(() => {
-    if (!isAgenticSearch || !missingAgenticTweetIdsKey) {
-      return;
-    }
-
-    dispatch(publicationActions.fetchTweets('tweets_many', 1, { id: missingAgenticTweetIdsKey.split(',') }));
-  }, [dispatch, isAgenticSearch, missingAgenticTweetIdsKey]);
 
   useEffect(() => {
     const shouldWaitForInteraction = (

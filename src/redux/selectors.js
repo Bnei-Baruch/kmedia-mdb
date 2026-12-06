@@ -74,7 +74,6 @@ export const mdbGetCollectionByIdSelector            = createSelector(getMDB, _2
 export const mdbGetDenormCollectionSelector          = createSelector(getMDB, _2, (m, id) => mdbSel.getDenormCollection(m, id));
 export const mdbGetDenormCollectionArrSelector       = createSelector(getMDB, _2, (m, cIDs) => cIDs.map(x => mdbSel.getDenormCollection(m, x)).filter(c => !!c));
 export const mdbNestedGetDenormCollectionSelector    = createSelector([getMDB], m => mdbSel.nestedGetDenormCollection(m));
-export const mdbGetTreeSelector                      = createSelector(getMDB, _2, _3, _4, (state, namespace, t, fn) => fn(state, namespace, t));
 export const mdbNestedGetCollectionByIdSelector      = createSelector([getMDB], m => mdbSel.nestedGetCollectionById(m));
 export const mdbGetPersonByIdSelector                = createSelector([getMDB], m => mdbSel.getPersonById(m));
 export const mdbGetWindowSelector                    = createSelector([getMDB], m => mdbSel.getWindow(m));
@@ -94,15 +93,8 @@ export const mdbGetLabelsById                        = createSelector(getMDB, m 
 export const mdbGetCollectionsByCt                   = createSelector(getMDB, _2, (m, ct) => mdbSel.getCollectionIdsByCt(m, ct));
 
 // publications
-export const publicationsLatestBlogPostsSelector  = createSelector([getPublications], pubs => publicationsSel.getBlogPosts(pubs));
 export const publicationsGetBlogPostSelector      = createSelector(getPublications, _2, _3, (pubs, blog, id) => publicationsSel.getBlogPost(pubs, blog, id));
-export const publicationsLatestTweetsSelector     = createSelector([getPublications], pubs => publicationsSel.getTweets(pubs));
 export const publicationsGetPublisherByIdSelector = createSelector([getPublications], pubs => publicationsSel.getPublisherById(pubs));
-export const publicationsGetTwitterSelector       = createSelector(getPublications, _2, (p, id) => publicationsSel.getTwitter(p, id));
-export const publicationsGetTweetsWipSelector     = createSelector([getPublications], p => publicationsSel.getTweetsWip(p));
-export const publicationsGetTweetsErrorSelector   = createSelector([getPublications], p => publicationsSel.getTweetsError(p));
-export const publicationsGetBlogWipSelector       = createSelector([getPublications], p => publicationsSel.getBlogWipPost(p));
-export const publicationsGetBlogErrorSelector     = createSelector([getPublications], p => publicationsSel.getBlogErrorPost(p));
 
 // filters
 export const filtersGetIsHydratedSelector      = createSelector(getFilters, _2, (f, ns) => filtersSel.getIsHydrated(f, ns));

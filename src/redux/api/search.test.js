@@ -39,7 +39,7 @@ describe('searchApi.search', () => {
     expect(state.mdb.cById.ser1).toBeDefined();
     expect(lessons.getSeriesLoaded(state.lessons)).toBe(true);
     expect(state.recommended.views.u1).toBe(42);
-    expect(state.publications.blog.posts).toHaveLength(1);
+    expect(Object.keys(state.publications.blog.byID)).toHaveLength(1);
 
     const search = server.calls.find(u => u.includes('/search?'));
     expect(search).toBe('http://api.test/search?q=love&ui_language=en&content_languages=en&page_no=1&page_size=20&sort_by=relevance&deb=false');

@@ -1,61 +1,23 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
-import {
-  LANG_ENGLISH,
-  LANG_HEBREW,
-  LANG_RUSSIAN,
-  LANG_SPANISH,
-  LANG_UKRAINIAN,
-  DEFAULT_CONTENT_LANGUAGE
-} from '../../../helpers/consts';
 import { HOME_REFRESH_MS, useHomeQuery } from '../../../redux/api/home';
 import { toWipErr } from '../../../redux/api/errors';
 import { useRefetchIfMdbWiped } from '../../../redux/api/mdbCache';
-import { actions as publicationsActions } from '../../../redux/modules/publications';
+import { useBlogListQuery, useTweetsQuery } from '../../../redux/api/publications';
+import { homeBlogArgs, homeTweetsArgs } from '../Publications/publicationsArgs';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import HomePage from './HomePage';
 import {
   mdbLatestCosSelector,
   mdbLatestLessonSelector,
   mdbLatestUnitsSelector,
-  publicationsLatestBlogPostsSelector,
-  publicationsLatestTweetsSelector,
   settingsGetContentLanguagesSelector,
   settingsGetUILangSelector
 } from '../../../redux/selectors';
 
-const TWITTER_BY_LANG = new Map([
-  [LANG_HEBREW, { username: 'laitman_co_il' }],
-  [LANG_UKRAINIAN, { username: 'Michael_Laitman' }],
-  [LANG_RUSSIAN, { username: 'Michael_Laitman' }],
-  [LANG_SPANISH, { username: 'laitman_es' }],
-  [LANG_ENGLISH, { username: 'laitman' }]
-]);
-
-const BLOG_BY_LANG = new Map([
-  [LANG_HEBREW, { blog: 'laitman-co-il' }],
-  [LANG_UKRAINIAN, { blog: 'laitman-ru' }],
-  [LANG_RUSSIAN, { blog: 'laitman-ru' }],
-  [LANG_SPANISH, { blog: 'laitman-es' }],
-  [LANG_ENGLISH, { blog: 'laitman-com' }]
-]);
-
-const chooseSocialMediaByLanguage = (contentLanguages, socialMediaOptions) =>
-  socialMediaOptions.get(contentLanguages.find(language => socialMediaOptions.has(language)) || DEFAULT_CONTENT_LANGUAGE);
-
-export const fetchSocialMedia = (type, fetchFn, contentLanguages) => {
-  fetchFn(`publications-${type}`, 1, {
-    page_size: 4,
-    ...chooseSocialMediaByLanguage(contentLanguages, type === 'blog' ? BLOG_BY_LANG : TWITTER_BY_LANG)
-  });
-};
-
-const NO_IDS = [];
+const NONE = [];
 
 const HomePageContainer = () => {
-  const dispatch = useDispatch();
-
   const uiLang           = useSelector(settingsGetUILangSelector);
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
 
@@ -65,31 +27,17 @@ const HomePageContainer = () => {
     { uiLanguage: uiLang, contentLanguages },
     { pollingInterval: HOME_REFRESH_MS }
   );
-  const { data, isLoading, isFetching, error } = homeQuery;
+  const { data, isLoading, error } = homeQuery;
   useRefetchIfMdbWiped(homeQuery);
 
   const latestLesson = useSelector(state => mdbLatestLessonSelector(state, data?.latestLessonID));
   const latestUnits  = useSelector(state => mdbLatestUnitsSelector(state, data?.latestUnitIDs));
-  const latestCos    = useSelector(state => mdbLatestCosSelector(state, data?.latestCoIDs || NO_IDS));
+  const latestCos    = useSelector(state => mdbLatestCosSelector(state, data?.latestCoIDs || NONE));
 
-  const fetchBlogList   = useCallback((type, id, options) => dispatch(publicationsActions.fetchBlogList(type, id, options)), [dispatch]);
-  const latestBlogPosts = useSelector(publicationsLatestBlogPostsSelector);
-
-  const fetchTweetsList = useCallback((type, id, options) => dispatch(publicationsActions.fetchTweets(type, id, options)), [dispatch]);
-  const latestTweets    = useSelector(publicationsLatestTweetsSelector);
-
-  // Blog and tweets are still sagas (publications module). They refresh with
-  // the home feed: after /home was fetched here, not when it came from the
-  // cache or the server render (those already brought them).
-  const homeWasFetching = useRef(false);
-  useEffect(() => {
-    if (homeWasFetching.current && !isFetching) {
-      fetchSocialMedia('blog', fetchBlogList, contentLanguages);
-      fetchSocialMedia('tweet', fetchTweetsList, contentLanguages);
-    }
-
-    homeWasFetching.current = isFetching;
-  }, [isFetching, contentLanguages, fetchBlogList, fetchTweetsList]);
+  // Refresh with the home feed.
+  const langs           = { uiLanguage: uiLang, contentLanguages };
+  const latestBlogPosts = useBlogListQuery(homeBlogArgs(langs), { pollingInterval: HOME_REFRESH_MS }).data?.posts ?? NONE;
+  const latestTweets    = useTweetsQuery(homeTweetsArgs(langs), { pollingInterval: HOME_REFRESH_MS }).data?.tweets ?? NONE;
 
   const wipErr = getWipErr(isLoading, toWipErr(error));
   if (wipErr) {
