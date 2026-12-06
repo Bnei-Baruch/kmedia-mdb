@@ -82,7 +82,7 @@ export const searchApi = backendApi.injectEndpoints({
 
         units && api.dispatch(mdbActions.receiveContentUnits(units.data.content_units));
         collections && api.dispatch(mdbActions.receiveCollections(collections.data.collections));
-        posts && api.dispatch(postsActions.fetchBlogListSuccess(posts.data));
+        posts && api.dispatch(postsActions.receivePosts(posts.data.posts));
 
         return { data };
       }
