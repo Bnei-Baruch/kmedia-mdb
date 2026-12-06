@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import clsx from 'clsx';
 
-import { Grid, Container, Divider, Button } from 'semantic-ui-react';
+import { Grid, Container, Divider } from 'semantic-ui-react';
 import { useTranslation } from 'react-i18next';
 import PlaylistHeader from './PlaylistHeader';
 import Info from '../widgets/Info/Info';
@@ -10,22 +10,14 @@ import PlaylistItems from './PlaylistItems';
 import Recommended from '../widgets/Recommended/Main/Recommended';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import { getEmbedFromQuery, hasPlayableFile, EMBED_TYPE_PLAYER, EMBED_TYPE_PLAYLIST } from '../../../../helpers/player';
-import { isEmpty } from '../../../../helpers/utils';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { mdbGetDenormContentUnitSelector, playlistGetInfoSelector, playlistGetPlayedSelector } from '../../../../redux/selectors';
+import { playlistGetInfoSelector, playlistGetPlayedSelector } from '../../../../redux/selectors';
 
 // Shown instead of the player when the unit has no mp4/mp3/HLS (e.g. only old WMV)
-const NoPlayableFiles = ({ cuId }) => {
+const NoPlayableFiles = () => {
   const { t } = useTranslation();
-  const unit  = useSelector(state => mdbGetDenormContentUnitSelector(state, cuId));
-
-  return (
-    <div className="player__no-playable">
-      {t('messages.no-playable-files')}
-      {!isEmpty(unit?.files) && <Button as={Link} to="?activeTab=downloads" inverted basic content={t('media-downloads.title')}/>}
-    </div>
-  );
+  return <div className="player__no-playable">{t('messages.no-playable-files')}</div>;
 };
 
 const PlaylistPage = ({ playerContainer }) => {
@@ -60,7 +52,7 @@ const PlaylistPage = ({ playerContainer }) => {
         <div id="avbox_playlist">
           <PlaylistHeader/>
         </div>
-        {isReady && (hasPlayableFile(played) ? playerContainer : <NoPlayableFiles cuId={cuId}/>)}
+        {isReady && (hasPlayableFile(played) ? playerContainer : <NoPlayableFiles/>)}
         <Container id="unit_container">
           <Info/>
           <Materials/>

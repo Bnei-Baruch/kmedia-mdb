@@ -23,10 +23,8 @@ $odnoklassnikiDownColor: darken($odnoklassnikiColor, 10%);
 .player__no-playable {
   aspect-ratio: 16 / 9;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1em;
   padding: 1em;
   background: $controls-bg;
   color: #fff;
