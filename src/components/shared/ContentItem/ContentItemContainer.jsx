@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 
-import { actions as mdbActions } from '../../../redux/modules/mdb';
+import { loadUnit } from '../../../redux/modules/mdb';
 import {
   CT_CLIPS,
   CT_CONGRESS,
@@ -140,7 +140,7 @@ const ContentItemContainer = (
   const dispatch = useDispatch();
   useEffect(() => {
     if (!unit) {
-      dispatch(mdbActions.fetchUnit(id));
+      dispatch(loadUnit(id));
     }
   }, [id, unit, dispatch]);
 

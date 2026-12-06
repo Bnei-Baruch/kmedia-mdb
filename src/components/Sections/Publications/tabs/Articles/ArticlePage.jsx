@@ -2,7 +2,7 @@ import { Fragment, useContext, useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 
-import { actions as mdbActions } from '../../../../../redux/modules/mdb';
+import { loadUnit } from '../../../../../redux/modules/mdb';
 import Helmets from '../../../../shared/Helmets/index';
 import MediaDownloads from '../../../../Pages/WithPlayer/widgets/MediaDownloads';
 import { getWipErr } from '../../../../shared/WipErr/WipErr';
@@ -45,7 +45,7 @@ const ArticlePage = () => {
       return;
     }
 
-    dispatch(mdbActions.fetchUnit(id));
+    dispatch(loadUnit(id));
   }, [dispatch, err, id, unit, wip]);
 
   const wipErr = getWipErr(wip, err);

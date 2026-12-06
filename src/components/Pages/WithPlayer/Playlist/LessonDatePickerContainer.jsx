@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import Link from '../../../Language/MultiLanguageLink';
 import CollectionDatePicker from './LessonDatePicker';
-import { actions as mdbActions } from '../../../../redux/modules/mdb';
+import { loadWindow } from '../../../../redux/modules/mdb';
 import dayjs from '../../../../helpers/dayjs';
 import { DATE_FORMAT } from '../../../../helpers/consts';
 import { canonicalLink } from '../../../../helpers/links';
@@ -48,7 +48,7 @@ const LessonDatePickerContainer = () => {
     if (isReady && curIndex < 1 && !wipMap.cWindow[cId] && cId !== cWindow.id) {
       const { film_date } = denorm(cId);
       const { start_date, end_date } = getStartEndByFilmDate(film_date);
-      dispatch(mdbActions.fetchWindow({ id: cId, start_date, end_date }));
+      dispatch(loadWindow({ id: cId, start_date, end_date }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReady, cId, cWindow, wipMap.cWindow, curIndex]);
