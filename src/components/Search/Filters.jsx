@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { getQuery, stringify } from '../../helpers/url';
-import { actions } from '../../redux/modules/filtersAside';
+import { loadElasticStats } from '../../redux/modules/filtersAside';
 import { filterParamsFromUrl } from './searchArgs';
 import { FN_SORT_BY_FILTER, FN_TOPICS_MULTI, FN_SOURCES_MULTI } from '../../helpers/consts';
 
@@ -70,11 +70,11 @@ const Filters = ({ namespace }) => {
 
   // Stats for the url's query and filters, as the hits. Not the filters in
   // redux: SearchResults syncs those from the url in its own effect, which
-  // runs after this one. The saga takes the latest request, so a change while
+  // runs after this one. The latest request wins, so a change while
   // loading, or after a failure, still refetches.
   useEffect(() => {
     if (isHydrated) {
-      dispatch(actions.fetchElasticStats(namespace, query, filterParams));
+      dispatch(loadElasticStats(namespace, query, filterParams));
     }
   }, [dispatch, isHydrated, namespace, query, filterParams]);
 

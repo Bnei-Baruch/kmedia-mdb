@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { actions } from '../../../redux/modules/filtersAside';
+import { loadStats } from '../../../redux/modules/filtersAside';
 import FiltersHydrator from '../../FiltersAside/FiltersHydrator';
 import FiltersAsideTitle from '../../FiltersAside/FiltersAsideTitle';
 import { FN_SOURCES_MULTI } from '../../../helpers/consts';
@@ -26,7 +26,7 @@ const Filters = ({ namespace, baseParams }) => {
 
   useEffect(() => {
     if (!isReady) {
-      dispatch(actions.fetchStats(namespace, baseParams, { isPrepare: true, countC: true, countL: true }));
+      dispatch(loadStats(namespace, baseParams, { isPrepare: true, countC: true, countL: true }));
     }
   }, [isReady, baseParams, namespace, dispatch]);
 
@@ -35,7 +35,7 @@ const Filters = ({ namespace, baseParams }) => {
   useEffect(() => {
     logger.log(NAMESPACE, 'fetchStats needFetch', needFetch, selected, baseParams, namespace, isHydrated, isReady);
     if (needFetch && prevSelRef.current !== selectedSignature) {
-      dispatch(actions.fetchStats(namespace, baseParams, { isPrepare: false, countC: true, countL: true }));
+      dispatch(loadStats(namespace, baseParams, { isPrepare: false, countC: true, countL: true }));
       prevSelRef.current = selectedSignature;
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

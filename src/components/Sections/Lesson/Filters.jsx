@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { actions } from '../../../redux/modules/filtersAside';
+import { loadStats } from '../../../redux/modules/filtersAside';
 import isEqual from 'lodash/isEqual';
 
 import { FN_SOURCES_MULTI, FN_TOPICS_MULTI } from '../../../helpers/consts';
@@ -26,7 +26,7 @@ const Filters = ({ namespace, baseParams }) => {
 
   useEffect(() => {
     if (!isReady && !wip && !err) {
-      dispatch(actions.fetchStats(namespace, baseParams, { isPrepare: true }));
+      dispatch(loadStats(namespace, baseParams, { isPrepare: true }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, isReady, wip, err]);
@@ -34,7 +34,7 @@ const Filters = ({ namespace, baseParams }) => {
   const selLen = selected.reduce((acc, x) => acc + x.values.length, 0);
   useEffect(() => {
     if (isHydrated && isReady && prevSelRef.current !== selLen) {
-      dispatch(actions.fetchStats(namespace, baseParams, { isPrepare: false }));
+      dispatch(loadStats(namespace, baseParams, { isPrepare: false }));
       prevSelRef.current = selLen;
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
