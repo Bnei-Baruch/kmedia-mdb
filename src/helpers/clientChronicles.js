@@ -5,8 +5,7 @@ import { chroniclesBackendEnabled } from './Api';
 import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 
-import { actions, CHRONICLES_AUTOCOMPLETE, CHRONICLES_SEARCH } from '../redux/modules/chronicles';
-import { types as recommendedTypes } from '../redux/modules/recommended';
+import { actions, CHRONICLES_AUTOCOMPLETE, CHRONICLES_RECOMMEND, CHRONICLES_SEARCH } from '../redux/modules/chronicles';
 import { types as authTypes } from '../redux/modules/auth';
 import { ClientChroniclesContext } from './app-contexts';
 import {
@@ -185,10 +184,10 @@ export default class ClientChronicles {
   // Handles custom redux actions to append events on them.
   // Note: Have to add the relevant actions to redux/modules/chronicles.js for this to work.
   onAction(action) {
-    if (action.type === recommendedTypes['recommended/fetchRecommendedSuccess']) {
+    if (action.type === CHRONICLES_RECOMMEND) {
       const { feeds, requestData } = action.payload;
       if (feeds && Object.keys(feeds).length) {
-        const recommendations = Object.fromEntries(Object.entries(action.payload.feeds).map(
+        const recommendations = Object.fromEntries(Object.entries(feeds).map(
           ([key, items]) => [key, !items ? [] : items.map(({ uid, content_type }) => ({ uid, content_type }))]));
         this.append('recommend', { request_data: requestData, recommendations });
       }

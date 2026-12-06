@@ -1,4 +1,4 @@
-import { call, put, select, takeEvery, takeLatest } from 'redux-saga/effects';
+import { call, put, putResolve, select, takeEvery, takeLatest } from 'redux-saga/effects';
 import { filtersTransformer } from '../filters';
 import Api from '../helpers/Api';
 import {
@@ -24,7 +24,7 @@ import { checkIsLessonAsCollection } from './filtersAside';
 import { getQuery, pushQuery } from './helpers/url';
 import { fetchCollectionsByIDs, fetchUnitsByIDs } from './mdb';
 import { fetch as fetchMy } from './my';
-import { fetchViewsByUIDs } from './recommended';
+import { loadViews } from '../redux/api/helpers';
 
 const endpointByNamespace = {
   [PAGE_NS_LESSONS] : Api.lessons,
@@ -65,7 +65,7 @@ function* fetchList(action) {
     }
 
     if (withViews) {
-      yield fetchViewsByUIDs(data.content_units?.map(x => x.id));
+      yield putResolve(loadViews(data.content_units?.map(x => x.id)));
     }
 
     yield put(actions.fetchListSuccess(namespace, data));
@@ -116,7 +116,7 @@ function* fetchSectionList(action) {
 
     if (!isEmpty(cuIDs)) {
       yield fetchUnitsByIDs({ payload: { id: cuIDs } });
-      yield fetchViewsByUIDs(cuIDs);
+      yield putResolve(loadViews(cuIDs));
     }
 
     if (!isEmpty(data.content_units)) {

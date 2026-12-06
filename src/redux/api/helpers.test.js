@@ -1,5 +1,5 @@
-import { respond } from './testing/store';
-import { fetchViews } from './helpers';
+import { makeStore, respond } from './testing/store';
+import { fetchViews, loadViews } from './helpers';
 
 // The real fetch, put back after each test.
 const originalFetch = global.fetch;
@@ -64,5 +64,24 @@ describe('fetchViews', () => {
     }
 
     expect(dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('loadViews', () => {
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  // The thunk components and sagas use (no queryFn api object).
+  it('loads the missing views into the store', async () => {
+    global.fetch = vi.fn(() => respond(200, { views: [5] }));
+    const store  = makeStore();
+    store.dispatch({ type: 'recommended/receiveViews', payload: { u1: 9 } });
+
+    await store.dispatch(loadViews(['u1', 'u2']));
+    await store.dispatch(loadViews(undefined));
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(store.getState().recommended.views).toEqual({ u1: 9, u2: 5 });
   });
 });
