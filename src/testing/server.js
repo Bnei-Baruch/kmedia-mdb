@@ -91,3 +91,21 @@ export const mockServer = routes => {
     }
   };
 };
+
+/**
+ * The json bodies of the requests whose url matches re (mockServer sees urls
+ * only). Call after mockServer; its close() puts the original fetch back.
+ */
+export const recordBodies = re => {
+  const bodies = [];
+  const { fetch } = global;
+  global.fetch = async req => {
+    if (re.test(String(req.url))) {
+      bodies.push(JSON.parse(await req.clone().text()));
+    }
+
+    return fetch(req);
+  };
+
+  return bodies;
+};
