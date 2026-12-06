@@ -2,14 +2,16 @@ import { useCallback, useEffect } from 'react';
 import { useStore } from 'react-redux';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
-import { getQuery, updateQuery } from '../../helpers/url';
+import { getQuery, stringify } from '../../helpers/url';
 import { apiParamsFromQuery } from '../../filters';
 import { usePrevious } from '../../helpers/utils';
 import { getPageFromLocation } from './withPagination';
 
 /**
- * The page of a list that follows the url. setPage replaces the url's page
- * and keeps the rest of the query.
+ * The page of a list that follows the url. setPage(page, { push }) sets the
+ * url's page and keeps the rest of the query; it replaces the history entry
+ * unless push. Setting the page it's on does nothing (pagination calls
+ * onChange for the current page too).
  * A filter change pushes its query (the filters saga's push(), which runs on
  * a microtask) just before it resets the page. So setPage runs on a later
  * microtask, and reads the router's location then, not this render's.
@@ -24,12 +26,18 @@ export const usePageInUrl = () => {
   const navigate       = useNavigate();
   const store          = useStore();
 
-  const setPage = useCallback(page => queueMicrotask(() => {
-    updateQuery(navigate, store.getState().router.location, query => {
-      const rest = { ...query };
-      delete rest.page;
-      return page > 1 ? { ...rest, page } : rest;
-    });
+  const setPage = useCallback((page, { push = false } = {}) => queueMicrotask(() => {
+    const { location }               = store.getState().router;
+    if (getPageFromLocation(location) === Math.max(+page || 1, 1)) {
+      return;
+    }
+
+    const query = { ...getQuery(location) };
+    const { deb } = query;
+    delete query.page;
+    delete query.deb;
+    const next = { ...query, ...(deb ? { deb } : {}), ...(page > 1 ? { page } : {}) };
+    navigate({ search: stringify(next), hash: location.hash }, { replace: !push, state: location.state });
   }), [navigate, store]);
 
   const filtersKey     = JSON.stringify(apiParamsFromQuery(getQuery(location)));

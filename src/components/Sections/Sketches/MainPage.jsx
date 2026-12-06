@@ -1,30 +1,24 @@
-import isEqual from 'lodash/isEqual';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router';
+import { useEffect } from 'react';
+import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 
 import { MT_IMAGE, PAGE_NS_SKETCHES, UNIT_LESSONS_TYPE, CT_VIDEO_PROGRAM_CHAPTER } from '../../../helpers/consts';
-import { usePrevious, isEmpty } from '../../../helpers/utils';
-import { actions } from '../../../redux/modules/lists';
+import { isEmpty } from '../../../helpers/utils';
+import { SECTION_UNITS, sectionListArgs, useSectionListQuery } from '../../../redux/api/lists';
+import { selectors as mdb } from '../../../redux/modules/mdb';
+import { useListPage } from '../../shared/useListPage';
+import { useSectionHistory } from '../../shared/useSectionHistory';
 import { actions as assetsActions } from '../../../redux/modules/assets';
 
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
 import ResultsPageHeader from '../../Pagination/ResultsPageHeader';
-import { getPageFromLocation } from '../../Pagination/withPagination';
 import SectionFiltersWithMobile from '../../shared/SectionFiltersWithMobile';
 import SectionHeader from '../../shared/SectionHeader';
 import Filters from './Filters';
 import UnitItem from './UnitItem';
 import MediaHelper from '../../../helpers/media';
 import { isZipFile } from '../../Pages/WithPlayer/widgets/UnitMaterials/Sketches/helper';
-import {
-  settingsGetContentLanguagesSelector,
-  listsGetNamespaceStateSelector,
-  filtersGetNotEmptyFiltersSelector,
-  settingsGetPageSizeSelector,
-  assetsNestedGetZipByIdSelector
-} from '../../../redux/selectors';
+import { assetsNestedGetZipByIdSelector } from '../../../redux/selectors';
 
 export const SKETCHES_SHOWED_CTS = [...UNIT_LESSONS_TYPE, CT_VIDEO_PROGRAM_CHAPTER];
 const FILTER_PARAMS              = {
@@ -34,23 +28,24 @@ const FILTER_PARAMS              = {
   with_files: true
 };
 
-const MainPage = () => {
-  const { items: cus, total } = useSelector(state => listsGetNamespaceStateSelector(state, PAGE_NS_SKETCHES)) || {};
-  const contentLanguages      = useSelector(settingsGetContentLanguagesSelector);
-  const pageSize              = useSelector(settingsGetPageSizeSelector);
-  const selected              = useSelector(state => filtersGetNotEmptyFiltersSelector(state, PAGE_NS_SKETCHES), isEqual);
-  const getZipById            = useSelector(assetsNestedGetZipByIdSelector);
+const LIST_PARAMS = { ...FILTER_PARAMS };
+delete LIST_PARAMS.withViews;
 
-  const prevSel = usePrevious(selected);
+export const sketchesListArgs = rest => sectionListArgs({ section: SECTION_UNITS, params: LIST_PARAMS, ...rest });
+
+const NONE = [];
+
+const MainPage = () => {
+  const { data, pageNo, pageSize, setPage } = useListPage(PAGE_NS_SKETCHES, useSectionListQuery, sketchesListArgs);
+  useSectionHistory(data);
+  const { items = NONE, total = 0 }          = data || {};
+  const cus                                  = useSelector(state => items.map(({ id }) => mdb.getUnitById(state.mdb, id)).filter(Boolean), shallowEqual);
+  const getZipById                           = useSelector(assetsNestedGetZipByIdSelector);
 
   const dispatch = useDispatch();
-  const setPage  = useCallback(pageNo => dispatch(actions.setPage(PAGE_NS_SKETCHES, pageNo)), [dispatch]);
-
-  const location = useLocation();
-  const pageNo   = useMemo(() => getPageFromLocation(location) || 1, [location]);
 
   let wipAll;
-  const zipIdsForFetch = cus?.map(x => x.files).flat()
+  const zipIdsForFetch = cus.map(x => x.files || []).flat()
     .filter(x => MediaHelper.IsImage(x) && isZipFile(x))
     .map(x => x.id)
     .filter(id => {
@@ -59,14 +54,6 @@ const MainPage = () => {
       if (wip) wipAll = true;
       return !wip && isEmpty(data);
     });
-
-  useEffect(() => {
-    if (pageNo !== 1 && !!prevSel && prevSel !== selected) {
-      setPage(1);
-    } else {
-      dispatch(actions.fetchSectionList(PAGE_NS_SKETCHES, pageNo, { pageSize, ...FILTER_PARAMS }));
-    }
-  }, [contentLanguages, dispatch, pageNo, selected, pageSize, prevSel, setPage]);
 
   useEffect(() => {
     if (!wipAll && zipIdsForFetch?.length > 0) {

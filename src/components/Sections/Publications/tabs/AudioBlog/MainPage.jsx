@@ -1,52 +1,25 @@
-import isEqual from 'lodash/isEqual';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
 
 import { CT_BLOG_POST } from '../../../../../helpers/consts';
-import { usePrevious } from '../../../../../helpers/utils';
-import { actions } from '../../../../../redux/modules/lists';
+import { unitListArgs, useUnitListQuery } from '../../../../../redux/api/lists';
+import { toWipErr } from '../../../../../redux/api/errors';
 import FilterLabels from '../../../../FiltersAside/FilterLabels';
 import Pagination from '../../../../Pagination/Pagination';
 import ResultsPageHeader from '../../../../Pagination/ResultsPageHeader';
-import { getPageFromLocation } from '../../../../Pagination/withPagination';
 import SectionFiltersWithMobile from '../../../../shared/SectionFiltersWithMobile';
 import { getWipErr } from '../../../../shared/WipErr/WipErr';
-import {
-  filtersGetNotEmptyFiltersSelector,
-  listsGetNamespaceStateSelector,
-  settingsGetContentLanguagesSelector,
-  settingsGetPageSizeSelector,
-} from '../../../../../redux/selectors';
+import { useListPage } from '../../../../shared/useListPage';
 import Filters from './Filters';
 import SimpleListTemplate from '../../../../shared/ContentItem/SimpleListTemplate';
 
 const NAMESPACE     = 'publications-audio-blog';
 const FILTER_PARAMS = { content_type: CT_BLOG_POST };
+const buildArgs     = rest => unitListArgs({ params: FILTER_PARAMS, ...rest });
 
 const AudioBlogMainPage = () => {
-  const { items, total, wip, err } = useSelector(state => listsGetNamespaceStateSelector(state, NAMESPACE)) || {};
-  const contentLanguages           = useSelector(settingsGetContentLanguagesSelector);
-  const pageSize                   = useSelector(settingsGetPageSizeSelector);
-  const selected                   = useSelector(state => filtersGetNotEmptyFiltersSelector(state, NAMESPACE), isEqual);
-  const prevSel                    = usePrevious(selected);
+  const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(NAMESPACE, useUnitListQuery, buildArgs);
+  const { ids: items, total = 0 } = data || {};
 
-  const dispatch = useDispatch();
-  const setPage  = useCallback(pageNo => dispatch(actions.setPage(NAMESPACE, pageNo)), [dispatch]);
-
-  const location = useLocation();
-  const pageNo   = useMemo(() => getPageFromLocation(location) || 1, [location]);
-
-  useEffect(() => {
-    if (pageNo !== 1 && !!prevSel && prevSel !== selected) {
-      setPage(1);
-    } else {
-      dispatch(actions.fetchList(NAMESPACE, pageNo, { pageSize, ...FILTER_PARAMS }));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentLanguages, dispatch, pageNo, selected]);
-
-  const wipErr = getWipErr(wip, err);
+  const wipErr = getWipErr(isFetching, toWipErr(error));
 
   return (
     <SectionFiltersWithMobile

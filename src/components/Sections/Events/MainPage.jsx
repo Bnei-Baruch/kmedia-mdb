@@ -1,7 +1,5 @@
-import isEqual from 'lodash/isEqual';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
 
 import {
   CT_FRIENDS_GATHERING,
@@ -12,56 +10,39 @@ import {
   PAGE_NS_EVENTS,
   CT_EVENT_PART
 } from '../../../helpers/consts';
-import { usePrevious } from '../../../helpers/utils';
-import { actions } from '../../../redux/modules/lists';
+import { SECTION_EVENTS, sectionListArgs, useSectionListQuery } from '../../../redux/api/lists';
+import { toWipErr } from '../../../redux/api/errors';
 import { actions as prepareActions } from '../../../redux/modules/preparePage';
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
 import ResultsPageHeader from '../../Pagination/ResultsPageHeader';
-import { getPageFromLocation } from '../../Pagination/withPagination';
 import SectionFiltersWithMobile from '../../shared/SectionFiltersWithMobile';
 import SectionHeader from '../../shared/SectionHeader';
 import { getWipErr } from '../../shared/WipErr/WipErr';
+import { useListPage } from '../../shared/useListPage';
+import { useSectionHistory } from '../../shared/useSectionHistory';
 import CollectionItem from './CollectionItem';
 import Filters from './Filters';
 import UnitItem from './UnitItem';
-import {
-  settingsGetContentLanguagesSelector,
-  listsGetNamespaceStateSelector,
-  filtersGetNotEmptyFiltersSelector,
-  settingsGetPageSizeSelector
-} from '../../../redux/selectors';
+import { settingsGetContentLanguagesSelector } from '../../../redux/selectors';
 
 const BASE_PARAMS = { content_type: EVENT_PAGE_CTS };
 
-const MainPage = () => {
-  const { items, total, wip, err } = useSelector(state => listsGetNamespaceStateSelector(state, PAGE_NS_EVENTS)) || {};
-  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
-  const pageSize = useSelector(settingsGetPageSizeSelector);
-  const selected = useSelector(state => filtersGetNotEmptyFiltersSelector(state, PAGE_NS_EVENTS), isEqual);
-  const prevSel = usePrevious(selected);
+export const eventsListArgs = rest => sectionListArgs({ section: SECTION_EVENTS, params: BASE_PARAMS, ...rest });
 
-  const location = useLocation();
-  const pageNo = useMemo(() => getPageFromLocation(location) || 1, [location]);
+const MainPage = () => {
+  const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(PAGE_NS_EVENTS, useSectionListQuery, eventsListArgs);
+  useSectionHistory(data);
+  const { items, total = 0 } = data || {};
+  const contentLanguages     = useSelector(settingsGetContentLanguagesSelector);
 
   const dispatch = useDispatch();
-  const setPage = useCallback(pageNo => dispatch(actions.setPage(PAGE_NS_EVENTS, pageNo)), [dispatch]);
 
   useEffect(() => {
     dispatch(prepareActions.fetchCollections(PAGE_NS_EVENTS, { content_type: CT_HOLIDAY }));
   }, [contentLanguages, dispatch]);
 
-  useEffect(() => {
-    if (pageNo !== 1 && !!prevSel && prevSel !== selected) {
-      setPage(1);
-    } else {
-      dispatch(actions.fetchSectionList(PAGE_NS_EVENTS, pageNo, { pageSize, content_type: EVENT_PAGE_CTS }));
-    }
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentLanguages, dispatch, pageNo, selected]);
-
-  const wipErr = getWipErr(wip, err);
+  const wipErr = getWipErr(isFetching, toWipErr(error));
   return (<>
     <SectionHeader section="events" />
     <SectionFiltersWithMobile
