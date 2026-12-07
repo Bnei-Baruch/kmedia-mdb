@@ -22,7 +22,6 @@
       "design2": "Nákresy",
       "project-status": "Stav projektu",
       "help": "Pomoc",
-      "old-site": "Stará stránka",
       "podcast": "Podcast",
       "subscribe": "Subscribe For Updates",
       "bookmarks": "Bookmarks",
@@ -110,6 +109,8 @@
       "sources-filter-multi": "Kabbalists",
       "topics-filter-multi": "Topics",
       "content-type-filter": "Section",
+      "collections-filter-multi": "Kolekce",
+      "publishers-filter": "Vydavatelé",
       "language-filter": "Language",
       "date-filter": "Date",
       "media-type-filter": "Media",
@@ -1019,6 +1020,9 @@
         "more-buttons": "More",
         "toc": "Obsah",
         "copy-link": "Link",
+        "additions": {
+          "review": "Review labeling and comments"
+        },
         "auto-scroll": "Auto-scroll"
       }
     }

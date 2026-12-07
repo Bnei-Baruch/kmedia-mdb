@@ -23,7 +23,6 @@
       "project-status": "Projekto Statuso",
       "help": "Ayuda",
       "podcast": "Podcast",
-      "old-site": "Viejo Sitio",
       "subscribe": "Suscríbase para actualizaciones",
       "bookmarks": "Marcadores",
       "sketches": "Dibujos",
@@ -110,6 +109,8 @@
       "sources-filter-multi": "Cabalistas",
       "topics-filter-multi": "Temas",
       "content-type-filter": "Sección",
+      "collections-filter-multi": "Colecciones",
+      "publishers-filter": "Editoriales",
       "language-filter": "Idioma",
       "date-filter": "Fecha",
       "media-type-filter": "Medios",
@@ -1008,6 +1009,9 @@
         "more-buttons": "Más",
         "toc": "Contenido",
         "copy-link": "Enlace",
+        "additions": {
+          "review": "Revisar etiquetado y comentarios"
+        },
         "auto-scroll": "Auto-scroll"
       }
     }

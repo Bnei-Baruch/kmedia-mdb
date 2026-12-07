@@ -23,7 +23,6 @@
       "design2": "Layout",
       "project-status": "Status do Projeto",
       "help": "Ajuda",
-      "old-site": "Site Antigo",
       "podcast": "Podcast",
       "subscribe": "Inscreva-se para Atualizações",
       "bookmarks": "Favoritos",
@@ -111,6 +110,8 @@
       "sources-filter-multi": "Cabalistas",
       "topics-filter-multi": "Tópicos",
       "content-type-filter": "Seção",
+      "collections-filter-multi": "Coleções",
+      "publishers-filter": "Editoras",
       "language-filter": "Idioma",
       "date-filter": "Data",
       "media-type-filter": "Mídia",
@@ -1011,6 +1012,9 @@
         "more-buttons": "Mais",
         "toc": "Conteúdo",
         "copy-link": "Link",
+        "additions": {
+          "review": "Rever rotulagem e comentários"
+        },
         "auto-scroll": "Auto-scroll"
       }
     }

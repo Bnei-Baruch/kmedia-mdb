@@ -24,7 +24,6 @@
       "project-status": "Статус проекта",
       "help": "Поддержка",
       "podcast": "Подкаст",
-      "old-site": "Старый сайт",
       "subscribe": "Подписаться на обновления",
       "bookmarks": "Закладки",
       "sketches": "Чертежи",
@@ -111,6 +110,8 @@
       "sources-filter-multi": "Каббалисты",
       "topics-filter-multi": "Темы",
       "content-type-filter": "Раздел",
+      "collections-filter-multi": "Коллекции",
+      "publishers-filter": "Издатели",
       "language-filter": "Язык",
       "date-filter": "Дата",
       "media-type-filter": "Медиа",
@@ -1117,6 +1118,9 @@
         "more-buttons": "Ещё",
         "toc": "Контент",
         "copy-link": "Ссылка",
+        "additions": {
+          "review": "Просмотр тегов и комментариев"
+        },
         "auto-scroll": "Автопрокрутка"
       }
     }

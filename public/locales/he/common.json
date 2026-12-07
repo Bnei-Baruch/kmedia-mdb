@@ -22,7 +22,6 @@
       "design": "עיצוב",
       "project-status": "סטאטוס הפרוייקט",
       "help": "עזרה",
-      "old-site": "לאתר הישן",
       "podcast": "פודקאסט",
       "subscribe": "הרשם לעדכונים",
       "bookmarks": "סימניות",
@@ -110,6 +109,8 @@
       "sources-filter-multi": "מקובלים",
       "topics-filter-multi": "נושאים",
       "content-type-filter": "מדור",
+      "collections-filter-multi": "אוספים",
+      "publishers-filter": "מוציאים לאור",
       "language-filter": "שפה",
       "date-filter": "תאריך",
       "media-type-filter": "מדיה",
@@ -1101,6 +1102,9 @@
         "more-buttons": "עוד",
         "toc": "תוכן",
         "copy-link": "קישור",
+        "additions": {
+          "review": "סקירת תיוגים והערות"
+        },
         "auto-scroll": "גלילה אוטו'"
       }
     }

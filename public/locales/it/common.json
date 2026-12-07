@@ -23,7 +23,6 @@
       "design2": "Impaginazione",
       "project-status": "Stato del progetto",
       "help": "Aiuto",
-      "old-site": "Vecchio sito",
       "podcast": "Podcast",
       "subscribe": "Iscriviti per gli aggiornamenti",
       "bookmarks": "Bookmarks",
@@ -111,6 +110,8 @@
       "sources-filter-multi": "Kabbalists",
       "topics-filter-multi": "Topics",
       "content-type-filter": "Section",
+      "collections-filter-multi": "Raccolte",
+      "publishers-filter": "Editori",
       "language-filter": "Language",
       "date-filter": "Date",
       "media-type-filter": "Media",
@@ -1097,6 +1098,9 @@
         "more-buttons": "More",
         "toc": "Content",
         "copy-link": "Link",
+        "additions": {
+          "review": "Review labeling and comments"
+        },
         "auto-scroll": "Auto-scroll"
       }
     }

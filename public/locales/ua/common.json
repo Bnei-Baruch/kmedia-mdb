@@ -24,7 +24,6 @@
       "project-status": "Статус проекту",
       "help": "Допомогти",
       "podcast": "Подкаст",
-      "old-site": "Старий сайт",
       "subscribe": "Підписатися на оновлення",
       "bookmarks": "Bookmarks",
       "sketches": "Креслення"
@@ -110,6 +109,8 @@
       "sources-filter-multi": "Kabbalists",
       "topics-filter-multi": "Теми",
       "content-type-filter": "Section",
+      "collections-filter-multi": "Колекції",
+      "publishers-filter": "Видавці",
       "language-filter": "Language",
       "date-filter": "Date",
       "media-type-filter": "Media",
@@ -119,10 +120,10 @@
       "free-text": "Free Text"
     },
     "media-types": {
-      "audio" : "Audio",
-      "video" : "Video",
-      "text" : "Transcription",
-      "image" : "Sketch"
+      "audio": "Audio",
+      "video": "Video",
+      "text": "Transcription",
+      "image": "Sketch"
     },
     "content-types": {
       "CONGRESS": "Конгреси",
@@ -1096,6 +1097,9 @@
         "more-buttons": "More",
         "toc": "Content",
         "copy-link": "Link",
+        "additions": {
+          "review": "Review labeling and comments"
+        },
         "auto-scroll": "Автопрокрутка"
       }
     }

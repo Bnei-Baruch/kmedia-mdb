@@ -24,7 +24,6 @@
       "project-status": "Projektstatus",
       "help": "Hilfe",
       "podcast": "Podcast",
-      "old-site": "Alte Seite",
       "subscribe": "Für Updates abonnieren",
       "bookmarks": "Bookmarks",
       "sketches": "Zeichnungen",
@@ -110,6 +109,8 @@
       "sources-filter-multi": "Kabbalists",
       "topics-filter-multi": "Topics",
       "content-type-filter": "Section",
+      "collections-filter-multi": "Sammlungen",
+      "publishers-filter": "Verlage",
       "language-filter": "Language",
       "date-filter": "Date",
       "media-type-filter": "Media",
@@ -120,10 +121,10 @@
       "sort-by-filter": "Sort by"
     },
     "media-types": {
-      "audio" : "Audio",
-      "video" : "Video",
-      "text" : "Transcription",
-      "image" : "Sketch"
+      "audio": "Audio",
+      "video": "Video",
+      "text": "Transcription",
+      "image": "Sketch"
     },
     "content-types": {
       "CONGRESS": "Kongresse",
@@ -1005,6 +1006,9 @@
         "more-buttons": "More",
         "toc": "Inhalt",
         "copy-link": "Link",
+        "additions": {
+          "review": "Review labeling and comments"
+        },
         "auto-scroll": "Auto-Scroll"
       }
     }

@@ -23,7 +23,6 @@
       "design2": "تخطيط",
       "project-status": "حالة المشروع",
       "help": "مساعدة",
-      "old-site": "الموقع القديم",
       "podcast": "بودكاست",
       "subscribe": "إشتراك وتحديثات",
       "bookmarks": "إشارات مرجعية",
@@ -111,6 +110,8 @@
       "sources-filter-multi": "علماء الكابالا",
       "topics-filter-multi": "المواضيع",
       "content-type-filter": "قسك",
+      "collections-filter-multi": "مجموعات",
+      "publishers-filter": "الناشرون",
       "language-filter": "لغة",
       "date-filter": "تاريخ",
       "media-type-filter": "وسائط",
@@ -1006,6 +1007,9 @@
         "more-buttons": "More",
         "toc": "Content",
         "copy-link": "Link",
+        "additions": {
+          "review": "Review labeling and comments"
+        },
         "auto-scroll": "تمرير تلقائي"
       }
     }
