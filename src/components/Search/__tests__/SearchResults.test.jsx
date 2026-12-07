@@ -1,21 +1,21 @@
-import React from 'react';
+import { vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import SearchResults from '../SearchResults';
 
-const mockDispatch = jest.fn();
+const mockDispatch = vi.fn();
 let mockState;
 
-jest.mock('react-redux', () => ({
-  ...jest.requireActual('react-redux'),
+vi.mock('react-redux', async () => ({
+  ...(await vi.importActual('react-redux')),
   useDispatch: () => mockDispatch,
   useSelector: selector => selector(mockState)
 }));
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
+vi.mock('react-router-dom', async () => ({
+  ...(await vi.importActual('react-router-dom')),
   useLocation: () => ({ pathname: '/en/search', search: '?q=initial', hash: '' })
 }));
-jest.mock('../../../redux/selectors', () => ({
+vi.mock('../../../redux/selectors', () => ({
   searchGetQueryResultSelector: state => state.queryResult,
   searchGetReasoningPreviousSearchesSelector: () => [],
   searchGetReasoningRequestKindSelector: state => state.requestKind,
@@ -32,19 +32,19 @@ jest.mock('../../../redux/selectors', () => ({
   tagsAreLoadedSelector: () => true,
   filtersGetFiltersSelector: () => ({})
 }));
-jest.mock('../../../filters', () => ({ filtersTransformer: { toApiParams: () => ({}) } }));
-jest.mock('../SearchResultHooks', () => ({}));
-jest.mock('../Filters', () => () => null);
-jest.mock('../../shared/Helmets', () => ({ Basic: () => null }));
-jest.mock('../../Sections/Publications/tabs/Twitter/Feed', () => () => null);
+vi.mock('../../../filters', () => ({ filtersTransformer: { toApiParams: () => ({}) } }));
+vi.mock('../SearchResultHooks', () => ({}));
+vi.mock('../Filters', () => ({ default: () => null }));
+vi.mock('../../shared/Helmets', () => ({ default: { Basic: () => null, NoIndex: () => null } }));
+vi.mock('../../Sections/Publications/tabs/Twitter/Feed', () => ({ default: () => null }));
 
 describe('agentic follow-up scrolling', () => {
   const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
     mockDispatch.mockClear();
-    HTMLElement.prototype.scrollIntoView = jest.fn();
+    HTMLElement.prototype.scrollIntoView = vi.fn();
     mockState = {
       searchType: 'agentic_rapid',
       queryResult: {},
@@ -56,7 +56,7 @@ describe('agentic follow-up scrolling', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
     HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
   });
 
@@ -78,7 +78,7 @@ describe('agentic follow-up scrolling', () => {
 
     mockState = { ...mockState, wip: true, requestKind: 'followup', status: { state: 'pending', query: 'follow-up question' } };
     rerender(<SearchResults />);
-    act(() => jest.runOnlyPendingTimers());
+    act(() => vi.runOnlyPendingTimers());
 
     expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
     expect(HTMLElement.prototype.scrollIntoView.mock.instances[0])
@@ -92,7 +92,7 @@ describe('agentic follow-up scrolling', () => {
   test('does not scroll when rendering regular search', () => {
     mockState.searchType = 'regular';
     render(<SearchResults />);
-    act(() => jest.runOnlyPendingTimers());
+    act(() => vi.runOnlyPendingTimers());
     expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 });
