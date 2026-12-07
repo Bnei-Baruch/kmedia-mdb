@@ -1,6 +1,7 @@
 export { default as AudioBlog } from "./audioblog.svg?react";
 export { default as LabelIcon } from "./LabelIcon.svg?react";
 export { default as AdditionsMode } from "./additions-mode.svg?react";
+export { default as CookieSettings } from "./CookieSettings";
 export { default as Dailylessons } from "./dailylessons.svg?react";
 export { default as Download } from "./download.svg?react";
 export { default as Events } from "./events.svg?react";

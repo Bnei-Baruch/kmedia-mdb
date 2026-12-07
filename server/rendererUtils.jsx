@@ -265,7 +265,7 @@ export async function renderSSR(req, extraInitialState = {}) {
   `;
 
   const html = htmlData
-    .replace(HTML_TAG_RE, `<html lang="${uiLang}" dir="${direction}" translate="no" ${helmet.htmlAttributes.toString()}>`)
+    .replace(HTML_TAG_RE, `<html lang="${getLanguageLocaleWORegion(uiLang)}" dir="${direction}" translate="no" ${helmet.htmlAttributes.toString()}>`)
     .replace(/<title>.*<\/title>/, helmet.title.toString())
     .replace(
       /<\/head>/,
@@ -294,7 +294,7 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   const headCloseIdx = htmlData.indexOf('</head>');
   const headHtml = `${htmlData
     .slice(0, headCloseIdx)
-    .replace(HTML_TAG_RE, `<html lang="${uiLang}" dir="${direction}" translate="no">`)
+    .replace(HTML_TAG_RE, `<html lang="${getLanguageLocaleWORegion(uiLang)}" dir="${direction}" translate="no">`)
     + canonicalLink(req, uiLang)
     + alternateLinks(req, uiLang)
     + ogUrl(req, uiLang)
