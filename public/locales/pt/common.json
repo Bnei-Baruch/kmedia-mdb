@@ -852,7 +852,9 @@
       "sources": "Fontes Cabalistas",
       "SOURCE": " Fontes Cabalistas ",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Eventos Públicos"
+      "PUBLIC_EVENTS": "Eventos Públicos",
+      "SONGS": "Canções",
+      "SONG": "Canção"
     },
     "media-types": {
       "video": "Video",

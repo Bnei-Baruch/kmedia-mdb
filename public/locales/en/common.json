@@ -855,7 +855,9 @@
       "sources": "Kabbalah Sources",
       "SOURCE": "Kabbalah SourAces",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Songs",
+      "SONG": "Song"
     },
     "media-types": {
       "video": "Video",

@@ -863,7 +863,9 @@
       "sources": "Zdroje",
       "SOURCE": "Zdroje",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Písně",
+      "SONG": "Píseň"
     },
     "media-types": {
       "video": "Video",

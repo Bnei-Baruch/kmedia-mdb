@@ -853,7 +853,9 @@
       "sources": "Kabbalah Sources",
       "SOURCE": "Kabbalah Sources",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Canzoni",
+      "SONG": "Canzone"
     },
     "media-types": {
       "video": "Video",

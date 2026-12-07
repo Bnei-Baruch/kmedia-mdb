@@ -852,7 +852,9 @@
       "sources": "Fuentes",
       "SOURCE": "Fuentes",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Eventos publicos"
+      "PUBLIC_EVENTS": "Eventos publicos",
+      "SONGS": "Canciones",
+      "SONG": "Canción"
     },
     "media-types": {
       "video": "Video",

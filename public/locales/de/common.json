@@ -849,7 +849,9 @@
       "sources": "Primäre Quellen",
       "SOURCE": "Primäre Quellen",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Lieder",
+      "SONG": "Lied"
     },
     "media-types": {
       "video": "Video",

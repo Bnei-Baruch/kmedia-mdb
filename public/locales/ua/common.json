@@ -853,7 +853,9 @@
       "sources": "Першоджерела",
       "SOURCE": "Першоджерела",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Пісні",
+      "SONG": "Пісня"
     },
     "media-types": {
       "video": "Відео",

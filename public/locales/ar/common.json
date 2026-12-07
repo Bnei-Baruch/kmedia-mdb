@@ -854,7 +854,9 @@
       "sources": "مصادر الكابالا",
       "SOURCE": "مصادر الكابال",
       "downloads": "تنزيلات",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "أغاني",
+      "SONG": "أغنية"
     },
     "media-types": {
       "video": "فيديو",

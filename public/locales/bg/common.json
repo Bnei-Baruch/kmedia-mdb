@@ -855,7 +855,9 @@
       "sources": "Кабалистични източници",
       "SOURCE": "Кабалистични източници",
       "downloads": "Изтегляния",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Песни",
+      "SONG": "Песен"
     },
     "media-types": {
       "video": "Видео",

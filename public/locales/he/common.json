@@ -854,7 +854,9 @@
       "sources": "מקורות",
       "SOURCE": "מקורות",
       "downloads": "הורדות",
-      "PUBLIC_EVENTS": "אירועים לקהל הרחב"
+      "PUBLIC_EVENTS": "אירועים לקהל הרחב",
+      "SONGS": "שירים",
+      "SONG": "שיר"
     },
     "media-types": {
       "video": "וידאו",

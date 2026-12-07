@@ -854,7 +854,9 @@
       "sources": "Kabala Kaynakları",
       "SOURCE": "Kabala Kaynakları",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Şarkılar",
+      "SONG": "Şarkı"
     },
     "media-types": {
       "video": "Görüntü",
