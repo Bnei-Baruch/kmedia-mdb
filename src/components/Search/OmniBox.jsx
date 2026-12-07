@@ -14,9 +14,9 @@ import ButtonDayPicker from '../shared/DayPicker/ButtonDayPicker';
 import { clsx } from 'clsx';
 import {
   actions,
+  DEFAULT_AGENTIC_SEARCH_TYPE,
   isAgenticSearchType,
-  REASONING_QUERY_TOO_LONG_ERROR,
-  SEARCH_TYPES
+  REASONING_QUERY_TOO_LONG_ERROR
 } from '../../redux/modules/search';
 import {
   searchGetAutocompleteWipSelector,
@@ -57,7 +57,7 @@ const OmniBox = ({ isHomePage = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const agenticQuery = (query || '').trim();
-  const agenticResult = agenticQuery ? makeResult(uiLang, {
+  const agenticResult = agenticQuery && isAgenticSearchType(DEFAULT_AGENTIC_SEARCH_TYPE) ? makeResult(uiLang, {
     key: `agentic_${agenticQuery}`,
     title: t('search.agentic.autocompleteAsk', { query: agenticQuery }),
     description: t('search.agentic.autocompleteDescription'),
@@ -130,7 +130,7 @@ const OmniBox = ({ isHomePage = false }) => {
     if (isAgenticResult) {
       setUserInteracted(true);
       setInputFocused(false);
-      dispatch(actions.setSearchType(SEARCH_TYPES.AGENTIC_RAPID));
+      dispatch(actions.setSearchType(DEFAULT_AGENTIC_SEARCH_TYPE));
       dispatch(actions.search());
       return;
     }

@@ -3,7 +3,7 @@ import { all, call, put, select, spawn, takeEvery, takeLatest } from 'redux-saga
 import Api from '../helpers/Api';
 import { getQuery, updateQuery as urlUpdateQuery } from './helpers/url';
 import { GenerateSearchId } from '../helpers/search';
-import { actions, isAgenticSearchType, SEARCH_TYPES, selectors, types } from '../redux/modules/search';
+import { actions, availableSearchType, isAgenticSearchType, SEARCH_TYPES, selectors, types } from '../redux/modules/search';
 import { types as settingsTypes } from '../redux/modules/settings';
 import { actions as mbdActions } from '../redux/modules/mdb';
 import { actions as postsActions } from '../redux/modules/publications';
@@ -703,7 +703,7 @@ export function* hydrateUrl(action) {
   const urlQuery                                            = yield* getQuery();
   const { q, page = '1', deb = false, search_type: type } = urlQuery;
 
-  const searchType      = isAgenticSearchType(type) ? type : SEARCH_TYPES.REGULAR;
+  const searchType      = availableSearchType(type);
   const isDeb           = isDebEnabled(deb);
   const pageNo          = parseInt(page, 10);
   const payload         = {
@@ -721,6 +721,14 @@ export function* hydrateUrl(action) {
   }
 
   yield put(actions.hydrateUrlSuccess(payload));
+
+  // Disabled-mode URLs must not restore a session created in a different mode.
+  if (isAgenticSearchType(type) && type !== searchType) {
+    yield* urlUpdateQuery(query => Object.assign(query, {
+      search_type: isAgenticSearchType(searchType) ? searchType : null,
+      session_id : null
+    }));
+  }
 
   if (!action?.payload?.searchAfterHydrate || !q || !isSearchPath(router.location?.pathname)) {
     return;
@@ -772,7 +780,8 @@ function* updateSortByInQuery(action) {
 }
 
 function* updateSearchTypeInQuery(action) {
-  const searchType = isAgenticSearchType(action.payload) ? action.payload : null;
+  const enabledType = availableSearchType(action.payload);
+  const searchType = isAgenticSearchType(enabledType) ? enabledType : null;
   let status = null;
   if (searchType) {
     status = yield select(sharedReasoningStatus);
