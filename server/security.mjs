@@ -1,7 +1,7 @@
 /* eslint-disable quotes -- CSP tokens such as "'self'" must stay double-quoted */
 import helmet from 'helmet';
 
-// Security headers (CSP, frameguard, etc.) ported from app-prod.js.
+// Security headers (CSP, frameguard, etc.).
 // Kept in a dedicated module so the allow-lists stay easy to review and update.
 export const securityHeaders = helmet({
   frameguard: false, // we want to allow embed in iframes
