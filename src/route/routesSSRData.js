@@ -170,6 +170,8 @@ export const cuPage = async (store, match) => {
     await store.sagaMiddleWare.run(assetsSagas.doc2Html, assetsActions.doc2html(file.id)).toPromise();
   }
 
+  // TODO: fetches the whole canonical collection into SSR state — for big collections this bloats HTML
+  //  (see TODO in sagas/playlist.js build: switch playlist to a windowed backend API).
   const c = canonicalCollection(unit);
   if (c) {
     store.dispatch(mdbActions.fetchCollection(c.id));
