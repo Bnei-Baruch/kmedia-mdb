@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { init, takePlayTiming, wasReplaced } from '../adapter';
 
 const STATE_BY_EVENT = { play: 'playing', buffer: 'buffering', pause: 'paused', idle: 'idle', complete: 'complete' };
@@ -24,12 +25,21 @@ const click       = t => {   // the user clicks play
 };
 
 beforeEach(() => {
+  // Node 25 exposes its own (undefined without --localstorage-file) localStorage over jsdom's
+  if (!globalThis.localStorage) {
+    const store = {};
+    vi.stubGlobal('localStorage', {
+      getItem   : k => (k in store ? store[k] : null),
+      setItem   : (k, v) => (store[k] = String(v)),
+      removeItem: k => delete store[k]
+    });
+  }
   now       = 0;
   state     = 'idle';
   handlers  = {};
   gestureAt = -Infinity;
   Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { get isActive() { return now - gestureAt < 5000; } } });
-  jest.spyOn(performance, 'now').mockImplementation(() => now);
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
   window.jwplayer = () => ({
     id      : 'test',
     on      : (name, h) => (handlers[name] = [...(handlers[name] || []), h]),

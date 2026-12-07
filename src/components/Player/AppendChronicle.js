@@ -78,6 +78,7 @@ const AppendChronicle = () => {
     chronicles.append(event, data, /*sync*/ false, _defaultUnload);
     if (event === 'player-play') open.current = { item, file };
     if (event === 'player-stop') open.current = null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, prevEvent, file, item, autoPlay, isPlayerReady]);
 
   return null;

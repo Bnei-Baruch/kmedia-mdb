@@ -11,6 +11,16 @@ on:
         options:
           - staging
           - production
+      agentic_search_mode:
+        description: 'Available agentic search modes'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - rapid
+          - non-rapid
+          - none
         
 jobs:
   build:
@@ -55,6 +65,7 @@ jobs:
             cdn_url=${{env.CDN_URL}}
             feed_api_url=${{env.FEED_API_URL}}
             personal_api_url=${{env.PERSONAL_API_URL}}
+            agentic_search_mode=${{ inputs.agentic_search_mode }}
 
   deploy:
     runs-on: ubuntu-latest
