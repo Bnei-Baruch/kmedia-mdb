@@ -30,6 +30,7 @@
       "about": "About Kabbalah Media"
     },
     "footer": {
+      "cookieSettings": "Çerez ayarları",
       "copyright": "Telif Hakkı © 2003-{{year}}",
       "rights": "Bnei Baruch – Kabbalah L’Am Association, Tüm Hakları Saklıdır",
       "bottomTextStart": "",
@@ -853,7 +854,9 @@
       "sources": "Kabala Kaynakları",
       "SOURCE": "Kabala Kaynakları",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Şarkılar",
+      "SONG": "Şarkı"
     },
     "media-types": {
       "video": "Görüntü",

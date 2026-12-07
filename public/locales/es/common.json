@@ -29,6 +29,7 @@
       "about": "Acerca de Kabbalah Media"
     },
     "footer": {
+      "cookieSettings": "Configuración de cookies",
       "copyright": "Derecho de autor 2003-{{year}}",
       "rights": "Benei Baruj ‘ Cabalá LaAm",
       "bottomTextStart": "",
@@ -851,7 +852,9 @@
       "sources": "Fuentes",
       "SOURCE": "Fuentes",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Eventos publicos"
+      "PUBLIC_EVENTS": "Eventos publicos",
+      "SONGS": "Canciones",
+      "SONG": "Canción"
     },
     "media-types": {
       "video": "Video",

@@ -13,6 +13,7 @@ import { playlistGetInfoSelector } from '../../../../redux/selectors';
 import useLessonMarkup from '../widgets/LessonFlow/useLessonMarkup';
 import LessonFlowPanel from '../widgets/LessonFlow/LessonFlowPanel';
 import NowNext from '../widgets/LessonFlow/NowNext';
+import { PlayerPlaceholder } from '../../../Player/PlayerContainer';
 
 const PlaylistPage = ({ playerContainer }) => {
   const { isMobile } = useContext(DeviceInfoContext);
@@ -36,7 +37,8 @@ const PlaylistPage = ({ playerContainer }) => {
     <div className='avbox avbox--grid'>
       <div className='avbox__main'>
         <PlaylistHeader />
-        {isReady && playerContainer}
+        {/* keep the player's box while the playlist builds — otherwise the page jumps when it appears */}
+        {isReady ? playerContainer : <PlayerPlaceholder />}
         {isReady && markup && <NowNext markup={markup} />}
         <div id="unit_container">
           <Info />

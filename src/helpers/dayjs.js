@@ -17,7 +17,7 @@ import 'dayjs/locale/ru';
 import 'dayjs/locale/tr';
 import 'dayjs/locale/uk';
 
-import { LANG_UKRAINIAN } from './consts';
+import { getLanguageLocaleWORegion } from './i18n-utils';
 
 dayjs.extend(utc);
 dayjs.extend(localizedFormat);
@@ -28,7 +28,7 @@ dayjs.extend(customParseFormat);
 dayjs.extend(localeData);
 dayjs.extend(relativeTime);
 
-// Site UI language codes mostly match dayjs locale codes; map the exceptions here.
-export const setDayjsLocale = uiLang => dayjs.locale(uiLang === LANG_UKRAINIAN ? 'uk' : uiLang);
+// Site UI language codes don't always match dayjs locale codes (e.g. ua -> uk); use the ISO code from LANGUAGES.
+export const setDayjsLocale = uiLang => dayjs.locale(getLanguageLocaleWORegion(uiLang));
 
 export default dayjs;

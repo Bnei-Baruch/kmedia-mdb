@@ -3,7 +3,7 @@ import qs from 'qs';
 
 import omit from 'lodash/omit.js';
 import { KC_SEARCH_KEYS, KC_SEARCH_KEY_SESSION } from '../pkg/ksAdapter/adapter.js';
-import { COOKIE_UI_LANG, DEFAULT_UI_LANGUAGE, LANGUAGES, LANG_UI_LANGUAGES } from './consts.js';
+import { COOKIE_UI_LANG, DEFAULT_UI_LANGUAGE, LANGUAGES, LANG_UI_LANGUAGES, LANG_UKRAINIAN } from './consts.js';
 
 export const parse = str => qs.parse(str);
 
@@ -60,7 +60,7 @@ export const getUILangFromPath = (path, headers, userAgent) => {
   if (acceptLanguage) {
     const languages = acceptLanguage.match(/[a-zA-Z-]{2,10}/g) || [];
     const headerLanguages = languages
-      .map(lang => lang.substr(0, 2))
+      .map(lang => lang.substr(0, 2).replace(/^uk$/, LANG_UKRAINIAN))
       .filter(lang => LANG_UI_LANGUAGES.includes(lang));
     if (headerLanguages.length > 0) {
       // THAT'S NOT STRUCTURE, THAT'S ARRAY OF LANGUAGES

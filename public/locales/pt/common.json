@@ -30,6 +30,7 @@
       "about": "Sobre o Kabbalah Media"
     },
     "footer": {
+      "cookieSettings": "Configurações de cookies",
       "copyright": "Copyright © 2003-{{year}}",
       "rights": "Bnei Baruch – Kabbalah L’Am Association, Todos os direitos reservedos",
       "bottomTextStart": " Kabbalah Media é o arquivo oficial do Bnei Baruch Kabbalah Education & Research Institute - ",
@@ -851,7 +852,9 @@
       "sources": "Fontes Cabalistas",
       "SOURCE": " Fontes Cabalistas ",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Eventos Públicos"
+      "PUBLIC_EVENTS": "Eventos Públicos",
+      "SONGS": "Canções",
+      "SONG": "Canção"
     },
     "media-types": {
       "video": "Video",

@@ -8,6 +8,7 @@ import {
   BLOGS,
   CT_ARTICLE,
   CT_BLOG_POST,
+  CT_LIKUTIM,
   CT_SOURCE,
   CT_TAG,
   CT_VIDEO_PROGRAM,
@@ -30,6 +31,9 @@ import { login } from '../../pkg/ksAdapter/adapter';
 import { actions as publicationActions } from '../../redux/modules/publications';
 import {
   actions,
+  AGENTIC_SEARCH_ENABLED,
+  AGENTIC_RAPID_SEARCH_ENABLED,
+  DEFAULT_AGENTIC_SEARCH_TYPE,
   isAgenticSearchType,
   REASONING_QUERY_TOO_LONG_ERROR,
   SEARCH_TYPES
@@ -292,11 +296,16 @@ const SearchResults = () => {
 
   useEffect(() => {
     if (!scrollToFollowupStatus || !wip || !followupStatusRef.current) {
-      return;
+      return undefined;
     }
 
-    followupStatusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setScrollToFollowupStatus(false);
+    // Wait for the follow-up banner layout after dismissing the mobile keyboard.
+    const frameId = window.requestAnimationFrame(() => {
+      followupStatusRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setScrollToFollowupStatus(false);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, [scrollToFollowupStatus, wip]);
 
   useEffect(() => {
@@ -410,7 +419,7 @@ const SearchResults = () => {
   };
 
   const renderAgenticNudge = () => {
-    if (!showAgenticNudge) {
+    if (!showAgenticNudge || !isAgenticSearchType(DEFAULT_AGENTIC_SEARCH_TYPE)) {
       return null;
     }
 
@@ -424,7 +433,7 @@ const SearchResults = () => {
         <button
           type="button"
           className="agentic-search__nudge-button"
-          onClick={() => handleSearchTypeChange(SEARCH_TYPES.AGENTIC_RAPID, true)}
+          onClick={() => handleSearchTypeChange(DEFAULT_AGENTIC_SEARCH_TYPE, true)}
         >
           <span className="agentic-search__nudge-button-sparkle" aria-hidden="true">&#10022;</span>
           {t('search.agentic.nudge.button')}
@@ -454,7 +463,7 @@ const SearchResults = () => {
     );
   };
 
-  const renderSearchTypeSwitch = () => (
+  const renderSearchTypeSwitch = () => isAgenticSearchType(DEFAULT_AGENTIC_SEARCH_TYPE) && (
     <div className="p-[14px] text-end">
       {isAgenticSearchType(visibleSearchType) ? (
         <button
@@ -471,7 +480,7 @@ const SearchResults = () => {
           <button
             type="button"
             className="agentic-search__type-group-item"
-            onClick={() => handleSearchTypeChange(SEARCH_TYPES.AGENTIC_RAPID, true)}
+            onClick={() => handleSearchTypeChange(DEFAULT_AGENTIC_SEARCH_TYPE, true)}
           >
             {t('search.types.agentic')}
           </button>
@@ -723,6 +732,10 @@ const SearchResults = () => {
   };
 
   const renderAgenticLogo = (result, contentType, contentTypeLabel, to) => {
+    if (contentType === CT_LIKUTIM) {
+      return renderAgenticIcon(CT_SOURCE, contentTypeLabel, to);
+    }
+
     if (contentType === CT_BLOG_POST) {
       return renderAgenticIcon(contentType, contentTypeLabel, to);
     }
@@ -947,9 +960,11 @@ const SearchResults = () => {
       return;
     }
 
+    followupInputRef.current?.blur();
+    setScrollToFollowupStatus(true);
+    shouldScrollToCompletedFollowupRef.current = true;
     dispatch(actions.reasoningFollowup({ query }));
     setFollowupQuery('');
-    shouldScrollToCompletedFollowupRef.current = true;
   };
 
   const handleDeeperSearch = () => {
@@ -971,7 +986,7 @@ const SearchResults = () => {
 
     const remaining = reasoningResult?.followups_remaining || 0;
     const canFollowup = !!reasoningResult?.session_id && remaining > 0;
-    const canSearchDeeper = canFollowup && reasoningResult?.is_rapid && !hasStartedFollowupQuery;
+    const canSearchDeeper = AGENTIC_SEARCH_ENABLED && canFollowup && reasoningResult?.is_rapid && !hasStartedFollowupQuery;
     const showSearchDeeperHint = isSearchDeeperHintVisible && canSearchDeeper && previousAgenticSearches.length === 0;
 
     if (!canFollowup) {
@@ -1003,21 +1018,23 @@ const SearchResults = () => {
             }}
           />
           <div className="agentic-search__followup-toolbar">
-            <label className={clsx('agentic-search__advanced-option', { 'is-active': !isRapidAgenticSearch })}>
-              <span className="agentic-search__brain-icon" aria-hidden="true">&#129504;</span>
-              <span>{t('search.agentic.advancedThinking')}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={!isRapidAgenticSearch}
-                aria-label={t('search.agentic.advancedThinking')}
-                title={t('search.agentic.advancedThinking')}
-                className="agentic-search__toggle"
-                onClick={() => dispatch(actions.setSearchType(
-                  isRapidAgenticSearch ? SEARCH_TYPES.AGENTIC : SEARCH_TYPES.AGENTIC_RAPID
-                ))}
-              />
-            </label>
+            {AGENTIC_SEARCH_ENABLED && AGENTIC_RAPID_SEARCH_ENABLED && (
+              <label className={clsx('agentic-search__advanced-option', { 'is-active': !isRapidAgenticSearch })}>
+                <span className="agentic-search__brain-icon" aria-hidden="true">&#129504;</span>
+                <span>{t('search.agentic.advancedThinking')}</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!isRapidAgenticSearch}
+                  aria-label={t('search.agentic.advancedThinking')}
+                  title={t('search.agentic.advancedThinking')}
+                  className="agentic-search__toggle"
+                  onClick={() => dispatch(actions.setSearchType(
+                    isRapidAgenticSearch ? SEARCH_TYPES.AGENTIC : SEARCH_TYPES.AGENTIC_RAPID
+                  ))}
+                />
+              </label>
+            )}
             {canSearchDeeper && (
               <div className="agentic-search__deeper-action">
                 {showSearchDeeperHint && (

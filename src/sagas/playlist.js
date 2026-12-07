@@ -30,12 +30,17 @@ import { fetchViewsByUIDs } from './recommended';
 
 const ONE_FETCH_SIZE = 50;
 
-function* build(action) {
+export function* build(action) {
   const { cId } = action.payload;
   let { cuId }  = action.payload;
 
   const { location } = yield select(state => state.router);
 
+  // TODO: big collections (e.g. CLIPS 6XxpgzJ7 has ~12.6k units) are fetched in full here:
+  //  /collections/:id returns every unit (~2MB JSON), and with SSR (cuPage) it ends up in window.__data (~4.4MB HTML).
+  //  The playlist only shows a window of ONE_FETCH_SIZE units around the current one; the full list is used just
+  //  to find the current position and the up/down bounds. Need a backend API that returns only a window
+  //  (units around cuId + position + total count), or a lightweight id-only list / pagination, and build the playlist from it.
   const fetchedC = yield select(state => mdb.getFullCollectionFetched(state.mdb));
   if (!fetchedC?.[cId]) {
     yield call(fetchCollection, { payload: cId });

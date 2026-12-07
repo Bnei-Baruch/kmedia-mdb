@@ -30,6 +30,7 @@
       "about": "About Kabbalah Media"
     },
     "footer": {
+      "cookieSettings": "Cookie-Einstellungen",
       "copyright": "Copyright © 2003-{{year}}",
       "rights": "Bnei Baruch - Kabbala La Am Association, Alle Rechte vorbehalten",
       "bottomTextStart": "",
@@ -848,7 +849,9 @@
       "sources": "Primäre Quellen",
       "SOURCE": "Primäre Quellen",
       "downloads": "Downloads",
-      "PUBLIC_EVENTS": "Public Events"
+      "PUBLIC_EVENTS": "Public Events",
+      "SONGS": "Lieder",
+      "SONG": "Lied"
     },
     "media-types": {
       "video": "Video",
