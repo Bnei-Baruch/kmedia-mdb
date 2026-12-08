@@ -101,7 +101,7 @@ export function createStore(preloadedState, history) {
   });
 
   // used server side
-  store.rootSagaPromise = sagaMiddleware.run(rootSaga).done;
+  store.rootSagaPromise = sagaMiddleware.run(rootSaga).toPromise();
   store.stopSagas       = () => store.dispatch(END);
   store.sagaMiddleWare  = sagaMiddleware;
   return store;

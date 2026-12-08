@@ -237,6 +237,8 @@ export async function renderSSR(req, extraInitialState = {}) {
   t.mark('await data fetches');
 
   try {
+    // END lets the root saga finish once its running tasks do.
+    store.stopSagas();
     await store.rootSagaPromise;
     logger.info(NAMESPACE, 'root saga prepared');
   } catch (error) {
@@ -376,6 +378,8 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   t.mark('await data fetches');
 
   try {
+    // END lets the root saga finish once its running tasks do.
+    store.stopSagas();
     await store.rootSagaPromise;
     logger.info(NAMESPACE, 'root saga prepared');
   } catch (error) {
