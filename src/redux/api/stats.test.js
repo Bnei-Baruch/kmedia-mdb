@@ -12,7 +12,7 @@ describe('statsApi.unitsStats', () => {
   });
 
   it('builds the cu_class url and returns the counts', async () => {
-    global.fetch = jest.fn(() => respond(200, { total: 3 }));
+    global.fetch = vi.fn(() => respond(200, { total: 3 }));
     const store  = makeStore();
 
     const result = await store.dispatch(statsApi.endpoints.unitsStats.initiate({ ...params, contentTypes: ['LESSON_PART'] }));
@@ -26,7 +26,7 @@ describe('statsApi.unitsStats', () => {
   });
 
   it('fetches once per params while cached (the saga did this by hand)', async () => {
-    global.fetch = jest.fn(() => respond(200, { total: 1 }));
+    global.fetch = vi.fn(() => respond(200, { total: 1 }));
     const store  = makeStore();
 
     await store.dispatch(statsApi.endpoints.unitsStats.initiate(params));
