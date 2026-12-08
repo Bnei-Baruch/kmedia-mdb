@@ -1,0 +1,233 @@
+import { vi } from 'vitest';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
+
+import SearchResults from '../components/Search/SearchResults';
+import OmniBox from '../components/Search/OmniBox';
+import { timing } from '../redux/api/agenticSearch';
+import { getQuery } from '../helpers/url';
+import { ClientChroniclesContext } from '../helpers/app-contexts';
+import { actions as sources } from '../redux/modules/sources';
+import { actions as tags } from '../redux/modules/tags';
+import { mockServer } from '../testing/server';
+import * as fx from '../testing/fixtures';
+import { renderPage } from '../testing/renderPage';
+
+const Location = () => {
+  const { pathname, search } = useLocation();
+  return <div data-testid="location">{pathname + search}</div>;
+};
+
+const urlQuery = () => getQuery({ search: screen.getByTestId('location').textContent.replace(/^[^?]*/, '') });
+
+const signedIn = { auth: { user: { id: 'user1' }, token: null } };
+
+const completed = sessionId => ({ session_id: sessionId, state: 'completed', phase: 'done', done: true });
+
+const answer = (sessionId, query, extra = {}) => ({
+  session_id         : sessionId,
+  query,
+  followups_remaining: 2,
+  results            : [],
+  no_results         : true,
+  ...extra
+});
+
+const searchResponse = {
+  language     : 'en',
+  search_result: { hits: { total: 0, max_score: 0, hits: [] }, took: 1, timed_out: false }
+};
+
+const commonRoutes = [
+  [/api\.test\/search\?/, searchResponse],
+  [/api\.test\/autocomplete\?/, { suggest: {} }],
+  [/stats/, {}]
+];
+
+const chronicles = { autocompleteSelected: vi.fn(), searchSelected: vi.fn() };
+
+const renderSearch = (path, preloadedState = signedIn) => {
+  const page = renderPage(
+    <ClientChroniclesContext.Provider value={chronicles}><OmniBox/><SearchResults/><Location/></ClientChroniclesContext.Provider>,
+    { path, preloadedState }
+  );
+  // Regular results wait for the sources and tags.
+  act(() => {
+    page.store.dispatch(sources.receiveSources({ sources: fx.sources(), uiLang: 'en' }));
+    page.store.dispatch(tags.receiveTags([{ id: 'tag1', label: 'Love', children: [] }]));
+  });
+  return page;
+};
+
+const turnQueries = () => [...document.querySelectorAll('.agentic-search__turn-query')].map(h => h.textContent);
+
+describe('Agentic search page', () => {
+  let server;
+  const pollInterval = timing.statusPollIntervalMs;
+
+  const { scrollIntoView } = HTMLElement.prototype;
+
+  beforeEach(() => {
+    timing.statusPollIntervalMs = 0;
+    // jsdom has no scrolling.
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterEach(() => {
+    timing.statusPollIntervalMs = pollInterval;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    server.close();
+  });
+
+  const reasoningCalls = path => server.requests.filter(r => r.url.includes(`/search/reasoning/${path}`));
+
+  it('searches for the url\'s query and shows the answer', async () => {
+    server = mockServer([
+      [/reasoning\/cache/, { cache_hit: false }],
+      [/reasoning\/start/, { session_id: 's1' }],
+      [/reasoning\/status/, completed('s1')],
+      [/reasoning\/result/, answer('s1', 'love')],
+      ...commonRoutes
+    ]);
+    renderSearch('/en/search?q=love&search_type=agentic_rapid');
+
+    await waitFor(() => expect(turnQueries()).toEqual(['love']));
+    expect(urlQuery().session_id).toBe('s1');
+    expect(reasoningCalls('start')).toHaveLength(1);
+    expect(reasoningCalls('start')[0].body).toMatchObject({ q: 'love', is_rapid: true });
+    // Regular search is not run for an agentic url.
+    expect(server.calls.filter(u => /api\.test\/search\?/.test(u))).toHaveLength(0);
+  });
+
+  it('asks a signed-out user to sign in, and searches nothing', async () => {
+    server = mockServer(commonRoutes);
+    renderSearch('/en/search?q=love&search_type=agentic', {});
+
+    expect(await screen.findByText('search.agentic.loginRequired.title')).toBeTruthy();
+    expect(reasoningCalls('')).toHaveLength(0);
+  });
+
+  it('a url session is restored, not searched again', async () => {
+    server = mockServer([
+      [/reasoning\/status/, completed('shared')],
+      [/reasoning\/result/, answer('shared', 'love')],
+      ...commonRoutes
+    ]);
+    renderSearch('/en/search?q=love&search_type=agentic_rapid&session_id=shared');
+
+    await waitFor(() => expect(turnQueries()).toEqual(['love']));
+    expect(reasoningCalls('start')).toHaveLength(0);
+    expect(reasoningCalls('cache')).toHaveLength(0);
+  });
+
+  describe('follow-ups', () => {
+    const askFollowup = text => {
+      const input = screen.getByPlaceholderText('search.agentic.followupPlaceholder');
+      fireEvent.change(input, { target: { value: text } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+    };
+
+    const routes = () => {
+      let results = 0;
+      return [
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, completed('s1')],
+        [/reasoning\/result/, () => (++results === 1 ? answer('s1', 'love') : answer('s1', 'and peace?'))],
+        ...commonRoutes
+      ];
+    };
+
+    it('asks on the same session and shows both turns', async () => {
+      server = mockServer(routes());
+      renderSearch('/en/search?q=love&search_type=agentic');
+      await waitFor(() => expect(turnQueries()).toEqual(['love']));
+
+      askFollowup('and peace?');
+
+      await waitFor(() => expect(turnQueries()).toEqual(['love', 'and peace?']));
+      expect(reasoningCalls('start')[1].body).toMatchObject({ q: 'and peace?', session_id: 's1', is_rapid: false });
+      // To the follow-up's answer.
+      expect(HTMLElement.prototype.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'start' });
+      expect(urlQuery()).toMatchObject({ q: 'love', session_id: 's1' });
+    });
+
+    // The conversation is about the url's query, though the latest turn isn't.
+    it('switching the mode after a follow-up keeps the conversation', async () => {
+      server = mockServer(routes());
+      renderSearch('/en/search?q=love&search_type=agentic');
+      await waitFor(() => expect(turnQueries()).toEqual(['love']));
+      askFollowup('and peace?');
+      await waitFor(() => expect(turnQueries()).toEqual(['love', 'and peace?']));
+      const requests = server.requests.length;
+
+      fireEvent.click(screen.getByRole('switch', { name: 'search.agentic.advancedThinking' }));
+
+      await waitFor(() => expect(urlQuery().search_type).toBe('agentic_rapid'));
+      await new Promise(r => setTimeout(r, 20));
+      expect(urlQuery().session_id).toBe('s1');
+      expect(server.requests.length).toBe(requests);
+      expect(turnQueries()).toEqual(['love', 'and peace?']);
+    });
+  });
+
+  it('cancel stops the running search', async () => {
+    timing.statusPollIntervalMs = 10;
+    server = mockServer([
+      [/reasoning\/start/, { session_id: 's1' }],
+      [/reasoning\/status/, { session_id: 's1', state: 'running', phase: 'thinking', done: false }],
+      [/reasoning\/cancel/, { canceled: true }],
+      ...commonRoutes
+    ]);
+    renderSearch('/en/search?q=love&search_type=agentic');
+    await waitFor(() => expect(urlQuery().session_id).toBe('s1'));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'buttons.cancel' }));
+
+    await waitFor(() => expect(reasoningCalls('cancel')).toHaveLength(1));
+    expect(reasoningCalls('cancel')[0].body).toEqual({ session_id: 's1' });
+    await waitFor(() => expect(urlQuery().session_id).toBeUndefined());
+    // The polling stopped with it.
+    const polls = reasoningCalls('status').length;
+    await new Promise(r => setTimeout(r, 50));
+    expect(reasoningCalls('status').length).toBe(polls);
+  });
+
+  it('the omnibox "Ask" suggestion runs an agentic search for the typed query', async () => {
+    server = mockServer([
+      [/reasoning\/cache/, { cache_hit: true, session_id: 'cached' }],
+      [/reasoning\/result/, answer('cached', 'peace')],
+      ...commonRoutes
+    ]);
+    renderSearch('/en/search?q=love');
+    const input = screen.getByRole('combobox');
+    input.focus();
+
+    fireEvent.change(input, { target: { value: 'peace' } });
+    await screen.findByText('search.agentic.autocompleteAsk {"query":"peace"}');
+    // The first option, picked with the keyboard.
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 });
+
+    await waitFor(() => expect(turnQueries()).toEqual(['peace']));
+    expect(urlQuery()).toMatchObject({ q: 'peace', search_type: 'agentic_rapid', session_id: 'cached' });
+  });
+
+  it('the nudge on regular results starts an agentic search for the same query', async () => {
+    server = mockServer([
+      [/reasoning\/cache/, { cache_hit: false }],
+      [/reasoning\/start/, { session_id: 's1' }],
+      [/reasoning\/status/, completed('s1')],
+      [/reasoning\/result/, answer('s1', 'love')],
+      ...commonRoutes
+    ]);
+    renderSearch('/en/search?q=love');
+
+    await act(async () => {
+      fireEvent.click(await screen.findByText('search.agentic.nudge.button'));
+    });
+
+    await waitFor(() => expect(turnQueries()).toEqual(['love']));
+    expect(reasoningCalls('start')).toHaveLength(1);
+    expect(urlQuery()).toMatchObject({ q: 'love', search_type: 'agentic_rapid', session_id: 's1' });
+  });
+});
