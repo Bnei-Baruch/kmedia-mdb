@@ -195,22 +195,12 @@ export const chroniclesGetLastActionSelector  = createSelector([getChronicles], 
 export const chroniclesGetActionCountSelector = createSelector([getChronicles], c => chroniclesSel.getActionsCount(c));
 
 // search
-export const searchGetSortBySelector           = createSelector(getSearch, _2, (s, ns) => searchSel.getSortBy(s, ns));
-export const searchGetQuerySelector            = createSelector([getSearch], s => searchSel.getQuery(s));
-export const searchGetDebSelector              = createSelector([getSearch], s => searchSel.getDeb(s));
-export const searchGetPrevQuerySelector        = createSelector([getSearch], s => searchSel.getPrevQuery(s));
-export const searchGetSuggestionsSelector      = createSelector([getSearch], s => searchSel.getSuggestions(s));
-export const searchGetAutocompleteWipSelector  = createSelector([getSearch], s => searchSel.getAutocompleteWip(s));
-export const searchGetQueryResultSelector      = createSelector([getSearch], s => searchSel.getQueryResult(s));
+export const searchGetSearchTypeSelector       = createSelector([getSearch], s => searchSel.getSearchType(s));
 export const searchGetReasoningPreviousSearchesSelector = createSelector([getSearch], s => searchSel.getReasoningPreviousSearches(s));
 export const searchGetReasoningRequestKindSelector = createSelector([getSearch], s => searchSel.getReasoningRequestKind(s));
 export const searchGetReasoningResultSelector  = createSelector([getSearch], s => searchSel.getReasoningResult(s));
 export const searchGetReasoningStatusSelector  = createSelector([getSearch], s => searchSel.getReasoningStatus(s));
-export const searchGetSearchTypeSelector       = createSelector([getSearch], s => searchSel.getSearchType(s));
-export const searchGetWipSelector              = createSelector([getSearch], s => searchSel.getWip(s));
-export const searchGetErrorSelector            = createSelector([getSearch], s => searchSel.getError(s));
-export const searchGetPageNoSelector           = createSelector([getSearch], s => searchSel.getPageNo(s));
-export const searchGetPrevFilterParamsSelector = createSelector([getSearch], s => searchSel.getPrevFilterParams(s));
+export const searchGetReasoningWipSelector     = createSelector([getSearch], s => searchSel.getReasoningWip(s));
 
 // lists
 export const listsGetNamespaceStateSelector = createSelector(getLists, _2, (l, ns) => listsSel.getNamespaceState(l, ns));

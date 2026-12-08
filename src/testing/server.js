@@ -9,7 +9,9 @@ import axios from 'axios';
  *     [/banners-list/, () => ({ status: 500, body: {} })],
  *   ]);
  *   [/slow/, () => promise]  // a route may answer later (resolve to body or { status, body })
+ *   [/start/, (url, { method, body }) => ...]   // the request's method and json body
  *   server.calls      // every url requested
+ *   server.requests   // every request: { url, method, body }
  *   server.unmatched  // urls no route answered (404)
  *   server.close()    // puts the original fetch and axios adapter back
  *
@@ -32,10 +34,12 @@ export const jsonResponse = (status, body) => ({
 
 export const mockServer = routes => {
   const calls     = [];
+  const requests  = [];
   const unmatched = [];
 
-  const answer = url => {
+  const answer = (url, request = { method: 'GET' }) => {
     calls.push(url);
+    requests.push({ url, ...request });
     const route = routes.find(([pattern]) => pattern.test(url));
     if (!route) {
       unmatched.push(url);
@@ -43,14 +47,24 @@ export const mockServer = routes => {
     }
 
     const toResponse = value => (value && value.status && 'body' in value ? value : { status: 200, body: value });
-    const value      = typeof route[1] === 'function' ? route[1](url) : route[1];
+    const value      = typeof route[1] === 'function' ? route[1](url, request) : route[1];
     return value && typeof value.then === 'function' ? value.then(toResponse) : toResponse(value);
   };
 
   const originalAdapter = axios.defaults.adapter;
   const originalFetch   = global.fetch;
 
-  global.fetch = req => Promise.resolve(answer(String(req.url || req))).then(({ status, body }) => jsonResponse(status, body));
+  // A POST's json body is passed to route functions as request.body.
+  const fetchRequest = async req => {
+    const method = req.method || 'GET';
+    const text   = method === 'GET' || !req.text ? '' : await req.clone().text();
+    return { method, body: text ? JSON.parse(text) : undefined };
+  };
+
+  global.fetch = async req => {
+    const { status, body } = await answer(String(req.url || req), await fetchRequest(req));
+    return jsonResponse(status, body);
+  };
 
   axios.defaults.adapter = config => {
     const url = axios.getUri(config);
@@ -69,6 +83,7 @@ export const mockServer = routes => {
 
   return {
     calls,
+    requests,
     unmatched,
     close() {
       global.fetch = originalFetch;

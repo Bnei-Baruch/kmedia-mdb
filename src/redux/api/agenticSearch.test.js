@@ -1,0 +1,279 @@
+import { createMemoryHistory } from 'history';
+import { onLocationChanged } from '@lagunovsky/redux-react-router';
+
+import { createStore } from '../createStore';
+import { mockServer } from '../../testing/server';
+import { getQuery } from '../../helpers/url';
+import { actions, SEARCH_TYPES } from '../modules/search';
+import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, timing } from './agenticSearch';
+
+const reasoning = store => store.getState().search.reasoning;
+const urlQuery  = history => getQuery(history.location);
+
+const makeStore = (path = '/en/search?q=love&search_type=agentic_rapid') => {
+  const history = createMemoryHistory({ initialEntries: [path] });
+  const store   = createStore(undefined, history);
+  // As ReduxRouter does in the app: state.router follows the history.
+  history.listen(({ location, action }) => store.dispatch(onLocationChanged(location, action)));
+  return { store, history };
+};
+
+// Resolves once the store matches (the session polls in the background).
+const waitFor = async (store, check) => {
+  for (let i = 0; i < 200; i++) {
+    if (check(store.getState())) {
+      return;
+    }
+
+    await new Promise(r => setTimeout(r, 0));
+  }
+
+  throw new Error('store never matched');
+};
+
+const completed = sessionId => ({ session_id: sessionId, state: 'completed', phase: 'done', done: true });
+
+const resultFor = (sessionId, query, extra = {}) => ({
+  session_id         : sessionId,
+  query,
+  followups_remaining: 2,
+  results            : [{ mdb_uid: `${sessionId}-hit` }],
+  ...extra
+});
+
+describe('agentic search', () => {
+  let server;
+  const pollInterval = timing.statusPollIntervalMs;
+
+  beforeEach(() => {
+    timing.statusPollIntervalMs = 0;
+  });
+
+  afterEach(() => {
+    timing.statusPollIntervalMs = pollInterval;
+    server?.close();
+  });
+
+  const requestsTo = path => server.requests.filter(r => r.url.includes(`/search/reasoning/${path}`));
+
+  it('starts a session, polls it to the end and shows the result', async () => {
+    let polls = 0;
+    server    = mockServer([
+      [/reasoning\/start/, { session_id: 's1' }],
+      [/reasoning\/status/, () => (++polls < 2
+        ? { session_id: 's1', state: 'running', phase: 'thinking', done: false }
+        : completed('s1'))],
+      [/reasoning\/result/, resultFor('s1', 'love')]
+    ]);
+    const { store, history } = makeStore('/en/search?q=love&search_type=agentic');
+
+    await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC, deb: false }));
+    expect(urlQuery(history).session_id).toBe('s1');
+    expect(reasoning(store).wip).toBe(true);
+
+    await waitFor(store, s => s.search.reasoning.result);
+    expect(reasoning(store)).toMatchObject({
+      wip   : false,
+      result: { session_id: 's1', display_query: 'love', is_rapid: false },
+      status: { state: 'completed', query: 'love' }
+    });
+    expect(requestsTo('start')[0]).toMatchObject({
+      method: 'POST',
+      body  : { q: 'love', ui_language: 'en', deb: false, is_rapid: false }
+    });
+    expect(polls).toBe(2);
+  });
+
+  it('answers a rapid search from the cache', async () => {
+    server = mockServer([
+      [/reasoning\/cache/, { cache_hit: true, session_id: 'cached' }],
+      [/reasoning\/result/, resultFor('cached', 'love')]
+    ]);
+    const { store, history } = makeStore();
+
+    await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+
+    expect(reasoning(store).result).toMatchObject({ session_id: 'cached', is_rapid: true });
+    expect(urlQuery(history).session_id).toBe('cached');
+    expect(requestsTo('cache')[0].body).toEqual({ q: 'love', ui_language: 'en', is_rapid: true });
+    expect(requestsTo('start')).toHaveLength(0);
+  });
+
+  it('restores the url session instead of starting one', async () => {
+    server = mockServer([
+      [/reasoning\/status/, completed('url-session')],
+      [/reasoning\/result/, resultFor('url-session', 'love')]
+    ]);
+    const { store } = makeStore('/en/search?q=love&search_type=agentic_rapid&session_id=url-session');
+
+    await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC_RAPID, restoreSessionId: 'url-session' }));
+
+    expect(reasoning(store).result.session_id).toBe('url-session');
+    expect(requestsTo('cache')).toHaveLength(0);
+    expect(requestsTo('start')).toHaveLength(0);
+  });
+
+  it('starts over when the url session expired', async () => {
+    server = mockServer([
+      [/reasoning\/status\?session_id=old/, { status: 404, body: { error: 'not found' } }],
+      [/reasoning\/cache/, { cache_hit: false }],
+      [/reasoning\/start/, { session_id: 'new' }],
+      [/reasoning\/status\?session_id=new/, completed('new')],
+      [/reasoning\/result/, resultFor('new', 'love')]
+    ]);
+    const { store, history } = makeStore('/en/search?q=love&search_type=agentic_rapid&session_id=old');
+
+    await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC_RAPID, restoreSessionId: 'old' }));
+    await waitFor(store, s => s.search.reasoning.result);
+
+    expect(reasoning(store).result.session_id).toBe('new');
+    expect(urlQuery(history).session_id).toBe('new');
+    expect(requestsTo('start')[0].body.cancel_session_id).toBeUndefined();
+  });
+
+  it('shows a failed search, with the backend\'s error code', async () => {
+    server = mockServer([
+      [/reasoning\/start/, {
+        status: 400,
+        body  : { error: 'too long', code: 'reasoning_search_query_too_long', max_characters: 10 }
+      }]
+    ]);
+    const { store } = makeStore('/en/search?q=love&search_type=agentic');
+
+    await store.dispatch(agenticSearch({ query: 'a long question', searchType: SEARCH_TYPES.AGENTIC }));
+
+    expect(reasoning(store).wip).toBe(false);
+    expect(reasoning(store).status).toMatchObject({
+      state         : 'failed',
+      message       : 'too long',
+      code          : 'reasoning_search_query_too_long',
+      max_characters: 10,
+      http_status   : 400
+    });
+  });
+
+  describe('follow-ups', () => {
+    const withResult = (store, extra) => {
+      store.dispatch(actions.reasoningSearchStart({ query: 'love' }));
+      store.dispatch(actions.reasoningSearchSuccess({
+        searchResults: resultFor('s1', 'love', extra),
+        query        : 'love',
+        searchType   : SEARCH_TYPES.AGENTIC_RAPID
+      }));
+    };
+
+    it('asks on the same session and keeps the earlier turn', async () => {
+      server = mockServer([
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, completed('s1')],
+        [/reasoning\/result/, resultFor('s1', 'and peace?')]
+      ]);
+      const { store } = makeStore();
+      withResult(store);
+
+      await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC, followupQuery: 'and peace?' }));
+      expect(reasoning(store).requestKind).toBe('followup');
+      await waitFor(store, s => s.search.reasoning.previousSearches.length === 1);
+
+      expect(requestsTo('start')[0].body).toMatchObject({ q: 'and peace?', session_id: 's1', is_rapid: false });
+      expect(reasoning(store).previousSearches[0].query).toBe('love');
+      expect(reasoning(store).result.query).toBe('and peace?');
+    });
+
+    it('does nothing when no follow-ups remain', async () => {
+      server = mockServer([]);
+      const { store } = makeStore();
+      withResult(store, { followups_remaining: 0 });
+
+      await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC, followupQuery: 'more' }));
+
+      expect(server.calls).toEqual([]);
+    });
+
+    it('recovers an expired session from the cache, in the original search\'s mode', async () => {
+      let starts = 0;
+      server     = mockServer([
+        [/reasoning\/start/, () => (++starts === 1 ? { status: 404, body: {} } : { session_id: 'recovered' })],
+        [/reasoning\/cache/, { cache_hit: true, session_id: 'recovered' }],
+        [/reasoning\/status/, completed('recovered')],
+        [/reasoning\/result/, resultFor('recovered', 'and peace?')]
+      ]);
+      const { store } = makeStore();
+      withResult(store);
+
+      await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC, followupQuery: 'and peace?' }));
+      await waitFor(store, s => s.search.reasoning.previousSearches.length === 1);
+
+      expect(requestsTo('cache')[0].body).toEqual({ q: 'love', ui_language: 'en', is_rapid: true });
+      expect(requestsTo('start')[1].body).toMatchObject({ q: 'and peace?', session_id: 'recovered', is_rapid: false });
+    });
+
+    it('starts over with both questions when the cache has nothing', async () => {
+      let starts = 0;
+      server     = mockServer([
+        [/reasoning\/start/, () => (++starts === 1 ? { status: 404, body: {} } : { session_id: 'fresh' })],
+        [/reasoning\/cache/, { cache_hit: false }],
+        [/reasoning\/status/, completed('fresh')],
+        [/reasoning\/result/, resultFor('fresh', 'love; and peace?')]
+      ]);
+      const { store, history } = makeStore();
+      withResult(store);
+
+      await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC_RAPID, followupQuery: 'and peace?' }));
+      await waitFor(store, s => s.search.reasoning.result?.session_id === 'fresh');
+
+      expect(requestsTo('start')[1].body).toMatchObject({ q: 'love; and peace?', is_rapid: true });
+      expect(requestsTo('start')[1].body.session_id).toBeUndefined();
+      expect(urlQuery(history)).toMatchObject({ q: 'love; and peace?', session_id: 'fresh' });
+      expect(reasoning(store).previousSearches).toEqual([]);
+    });
+  });
+
+  it('a newer search stops an older one between requests', async () => {
+    let releaseCache;
+    server = mockServer([
+      [/reasoning\/cache/, (url, { body }) => (body.q === 'old'
+        ? new Promise(r => {
+          releaseCache = () => r({ cache_hit: true, session_id: 'old-cached' });
+        })
+        : { cache_hit: true, session_id: 'new-cached' })],
+      [/reasoning\/result/, url => resultFor(url.includes('new-cached') ? 'new-cached' : 'old-cached', 'q')]
+    ]);
+    const { store } = makeStore();
+
+    const older = store.dispatch(agenticSearch({ query: 'old', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+    await new Promise(r => setTimeout(r, 0));
+    await store.dispatch(agenticSearch({ query: 'new', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+    releaseCache();
+    await older;
+
+    expect(reasoning(store).result.session_id).toBe('new-cached');
+    expect(server.calls.filter(u => u.includes('result'))).toHaveLength(1);
+  });
+
+  it('finishing now fetches the draft for the running follow-up\'s question', async () => {
+    server = mockServer([
+      [/reasoning\/finish-now/, { result_ready: true }],
+      [/reasoning\/result/, resultFor('s1', 'draft')]
+    ]);
+    const { store } = makeStore();
+    store.dispatch(actions.reasoningSearchStart({ keepResult: true, requestKind: 'followup', sessionId: 's1', query: 'active follow-up' }));
+
+    await store.dispatch(finishAgenticSearchNow(SEARCH_TYPES.AGENTIC));
+
+    expect(requestsTo('finish-now')[0].body).toEqual({ session_id: 's1' });
+    expect(reasoning(store).result.display_query).toBe('active follow-up');
+  });
+
+  it('cancel stops the session and drops it from the url', async () => {
+    server = mockServer([[/reasoning\/cancel/, { canceled: true }]]);
+    const { store, history } = makeStore('/en/search?q=love&search_type=agentic&session_id=s1');
+    store.dispatch(actions.reasoningSearchStart({ sessionId: 's1', query: 'love' }));
+
+    await store.dispatch(cancelAgenticSearch());
+
+    expect(reasoning(store)).toMatchObject({ wip: false, status: { state: 'canceled', session_id: 's1' } });
+    expect(requestsTo('cancel')[0].body).toEqual({ session_id: 's1' });
+    expect(urlQuery(history).session_id).toBeUndefined();
+  });
+});
