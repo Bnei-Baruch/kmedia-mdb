@@ -30,5 +30,6 @@ describe('Scroll to search, prepareScrollToSearch:', () => {
 
     const nowEnd = Date.now();
     expect(nowEnd - nowStart).toBeLessThan(15000);
-  });
+    // The test checks its own 15s budget; Vitest's default 5s timeout would stop it first on CI.
+  }, 20000);
 });
