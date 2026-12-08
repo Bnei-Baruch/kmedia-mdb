@@ -3,7 +3,9 @@ import { Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
 import { byIdsUrl, fetchViews, langParams } from './helpers';
 import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
-import logger from '../../helpers/logger';
+import logger from '../../logger/logger.js';
+
+const NAMESPACE = 'api_tags';
 
 export const tagsApi = backendApi.injectEndpoints({
   endpoints: builder => ({
@@ -50,7 +52,7 @@ export const tagsApi = backendApi.injectEndpoints({
         units?.data && api.dispatch(mdbActions.fetchUnitsByIDsSuccess({ data: units.data.content_units }));
         collections?.data && api.dispatch(mdbActions.receiveCollections(collections.data.collections));
         labels?.data && api.dispatch(mdbActions.receiveLabels(labels.data.labels));
-        [units, collections, labels].filter(r => r?.error).forEach(r => logger.error('tag dashboard follow-up', r.error));
+        [units, collections, labels].filter(r => r?.error).forEach(r => logger.error(NAMESPACE, 'tag dashboard follow-up', r.error));
 
         return {
           data: {
