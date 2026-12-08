@@ -251,8 +251,15 @@ export const selectors = assetsSlice.getSelectors();
  * store, so SSR loaders can wait for it.
  */
 
-// A failed request keeps a string: the store is serialized for the client.
-const errText = err => err?.message || String(err);
+// A failed request keeps what WipErr reads (message and the response's
+// status, e.g. 404 shows "not found"), not the axios error: the store is
+// serialized for the client.
+const errText = err => (err?.response
+  ? {
+    message : err.message,
+    response: { status: err.response.status, statusText: err.response.statusText, data: err.response.data }
+  }
+  : err?.message || String(err));
 
 // The latest call of a kind wins: an earlier answer that comes later is dropped.
 const latest = () => {
