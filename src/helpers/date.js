@@ -9,10 +9,17 @@ import { DATE_FORMAT } from './consts';
  * @return {string}
  */
 export function fromToLocalized(from, to) {
-  const mFrom = dayjs.utc(from, DATE_FORMAT);
-  const mTo   = dayjs.utc(to, DATE_FORMAT);
+  const parse = d => (d ? dayjs.utc(d, DATE_FORMAT) : null);
+  let mFrom   = parse(from);
+  let mTo     = parse(to);
+  if (!mFrom?.isValid()) mFrom = null;
+  if (!mTo?.isValid()) mTo = null;
 
-  const toStr     = mTo.format('DD MMMM YYYY');
+  // Missing dates (e.g. music collections have none) – render nothing instead of "Invalid Date"
+  if (!mFrom && !mTo) return '';
+  if (!mFrom || !mTo) return (mFrom || mTo).format('DD MMMM YYYY');
+
+  const toStr    = mTo.format('DD MMMM YYYY');
   const SEPARATOR = ' - ';
 
   let fromFormat;

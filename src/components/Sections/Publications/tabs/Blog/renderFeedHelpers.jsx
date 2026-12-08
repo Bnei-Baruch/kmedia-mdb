@@ -1,4 +1,5 @@
 import dayjs from '../../../../../helpers/dayjs';
+import LocalDateTime from '../../../../shared/LocalDateTime';
 
 import Link from '../../../../Language/MultiLanguageLink';
 
@@ -25,7 +26,6 @@ export const renderBlogItemForHomepage = (item, uiLang, t) => {
 
 export const renderBlogItemForPublications = (item, uiLang) => {
   const { url, title, content, created_at: ts } = item;
-  const mts = dayjs(ts);
   const dir = item.blog.includes('il') ? 'rtl' : 'ltr';
 
   const pHtml = content.replace(/href="\/publications\/blog\//gi, `href="/${uiLang}/publications/blog/`);
@@ -40,7 +40,7 @@ export const renderBlogItemForPublications = (item, uiLang) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {mts.format('lll')}
+            <LocalDateTime ts={ts} />
           </a>
         </div>
       </h3>

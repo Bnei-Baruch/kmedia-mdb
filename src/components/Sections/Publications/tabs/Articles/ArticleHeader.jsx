@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import i18next from 'i18next';
 
 import * as shapes from '../../../../shapes';
 
 const SECTION = 'publications';
 
 const ArticleHeader = ({ unit }) => {
-  const { t } = useTranslation();
-  // eslint-disable-next-line import/no-named-as-default-member
-  const subText2 = i18next.exists(`${SECTION}.header.subtext2`) ? t(`${SECTION}.header.subtext2`) : '';
+  const { t, i18n } = useTranslation();
+  const subText2 = i18n.exists(`${SECTION}.header.subtext2`) ? t(`${SECTION}.header.subtext2`) : '';
 
   return (
     <div className="section-header">

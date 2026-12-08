@@ -3,14 +3,12 @@ import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 
 import Helmets from './Helmets';
-import i18next from 'i18next';
 
 const SectionHeader = ({ section, submenuItems }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const title    = t(`${section}.header.text`);
   const subText1 = t(`${section}.header.subtext`);
-  // eslint-disable-next-line import/no-named-as-default-member
-  const subText2 = i18next.exists(`${section}.header.subtext2`) ? t(`${section}.header.subtext2`) : '';
+  const subText2 = i18n.exists(`${section}.header.subtext2`) ? t(`${section}.header.subtext2`) : '';
   const hasMenu  = Array.isArray(submenuItems) && submenuItems.length > 0;
 
   return (
