@@ -59,7 +59,6 @@ import { actions as listsActions } from './../redux/modules/lists';
 import { actions as mdbActions } from './../redux/modules/mdb';
 import { actions as prepareActions } from './../redux/modules/preparePage';
 import { actions as publicationsActions } from './../redux/modules/publications';
-import { actions as searchActions } from './../redux/modules/search';
 import { selectors as settings } from './../redux/modules/settings';
 import { actions as sources } from './../redux/modules/sources';
 import { actions as tagsActions } from './../redux/modules/tags';
@@ -69,11 +68,13 @@ import { actions as playlistActions } from '../redux/modules/playlist';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import * as publicationsSagas from './../sagas/publications';
-import * as searchSagas from './../sagas/search';
 import * as tagsSagas from './../sagas/tags';
 import * as textPageSagas from './../sagas/textPage';
 import logger from '../logger/logger.js';
 import { homeApi } from '../redux/api/home';
+import { searchApi } from '../redux/api/search';
+import { availableSearchType, isAgenticSearchType } from '../redux/modules/search';
+import { searchArgsFromUrl, SEARCH_NAMESPACE } from '../components/Search/searchArgs';
 
 const NAMESPACE = 'routesSSRData';
 
@@ -305,11 +306,22 @@ export const lessonsCollectionPage = (store, match) => {
   return collectionPage('lessons-collection')(store, match);
 };
 
-export const searchPage = store =>
-  Promise.all([
-    store.sagaMiddleWare.run(searchSagas.hydrateUrl).toPromise(),
-    store.sagaMiddleWare.run(filtersSagas.hydrateFilters, filtersActions.hydrateFilters('search')).toPromise(),
-  ]).then(() => store.dispatch(searchActions.search({ hydrated: true })));
+// Same args as SearchResults derives from the url, so the client reuses this
+// result. Agentic search needs a signed-in user: the client runs it.
+export const searchPage = (store, match) => {
+  const state    = store.getState();
+  const urlQuery = getQuery(match.parsedURL);
+  const args     = !isAgenticSearchType(availableSearchType(urlQuery.search_type)) && searchArgsFromUrl(urlQuery, {
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state),
+    pageSize        : settingsGetPageSizeSelector(state)
+  });
+
+  return Promise.all([
+    store.sagaMiddleWare.run(filtersSagas.hydrateFilters, filtersActions.hydrateFilters(SEARCH_NAMESPACE)).toPromise(),
+    args && store.dispatch(searchApi.endpoints.search.initiate(args))
+  ]);
+};
 
 function firstLeafId(sourceId, state) {
   const source = sourcesGetSourceByIdSelector(state)(sourceId);
