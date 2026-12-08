@@ -100,7 +100,6 @@
     "prop-types": "^15.8.1",
     "qs": "^6.15.2",
     "react": "^19.2.7",
-    "react-copy-to-clipboard": "^5.1.1",
     "react-day-picker": "^10.0.1",
     "react-dom": "^19.2.7",
     "react-fast-compare": "^3.2.2",

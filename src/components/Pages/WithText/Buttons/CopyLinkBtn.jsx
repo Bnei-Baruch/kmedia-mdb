@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import CopyToClipboard from 'react-copy-to-clipboard';
+import CopyToClipboard from '../../../shared/CopyToClipboard';
 import ToolbarBtnTooltip from './ToolbarBtnTooltip';
 import { useSelector } from 'react-redux';
 import { textPageGetUrlInfoSelector, textPageGetFileSelector } from '../../../../redux/selectors';

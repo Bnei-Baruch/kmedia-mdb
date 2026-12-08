@@ -2,7 +2,7 @@ import { useState, useContext } from 'react';
 import { faDownload, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
-import CopyToClipboard from 'react-copy-to-clipboard';
+import CopyToClipboard from '../shared/CopyToClipboard';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 import Icon from '../Icon';
 import { POPOVER_CONFIRMATION_TIMEOUT } from '../../helpers/consts';

@@ -1,4 +1,4 @@
-import CopyToClipboard from 'react-copy-to-clipboard';
+import CopyToClipboard from './CopyToClipboard';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 
 import useStateWithCallback from '../../helpers/use-state-with-callback';

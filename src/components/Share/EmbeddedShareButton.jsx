@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { faCode } from '@fortawesome/free-solid-svg-icons';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
-import CopyToClipboard from 'react-copy-to-clipboard';
+import CopyToClipboard from '../shared/CopyToClipboard';
 import { POPOVER_CONFIRMATION_TIMEOUT } from '../../helpers/consts';
 import Icon from '../Icon';
 
