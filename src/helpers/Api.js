@@ -1,6 +1,6 @@
-import axios from 'axios';
 import logger from '../logger/logger.js';
 import { kcUpdateToken } from '../pkg/ksAdapter/adapter';
+import { request } from './http';
 import { MY_NAMESPACE_LABELS, MY_NAMESPACE_PLAYLIST_EDIT, MY_NAMESPACE_PLAYLISTS } from './consts';
 
 const NAMESPACE = 'Api_Requests';
@@ -49,14 +49,14 @@ export class Requests {
   static get = async path => {
     try {
       logger.log(NAMESPACE, 'Requests.get', path);
-      return await axios.get(backendUrl(path));
+      return await request({ url: backendUrl(path) });
     } catch (err) {
       logger.error(NAMESPACE, `Requests.get failed for ${backendUrl(path)}: ${err?.message}`);
       return err?.response;
     }
   };
 
-  static getAsset = path => axios(assetUrl(path));
+  static getAsset = path => request({ url: assetUrl(path) });
 
   static getCMS = (item, options) => {
     let url;
@@ -74,7 +74,7 @@ export class Requests {
         return null;
     }
 
-    return axios(url);
+    return request({ url });
   };
 
   static auth = (params, url, token, method = 'GET', retry = true) => {
@@ -90,14 +90,14 @@ export class Requests {
       config.data = JSON.stringify(params);
     }
 
-    return axios(config)
+    return request(config)
       .catch(err => {
-        if (err.request?.status === 401 && retry) {
+        if (err.response?.status === 401 && retry) {
           return kcUpdateToken()
             .then(token => Requests.auth(params, url, token, method, false));
         }
 
-        logger.error(NAMESPACE, 'axios auth catch', err);
+        logger.error(NAMESPACE, 'auth request failed', err);
         return err;
       });
   };
@@ -232,35 +232,35 @@ class Api {
 
   static recommended = requestData => {
     const config = {
-      method : 'post',
+      method : 'POST',
       url    : feedUrl('recommend'),
       headers: { 'Content-Type': 'application/json' },
       data   : JSON.stringify(requestData)
     };
 
-    return axios(config);
+    return request(config);
   };
 
   static views = uids => {
     const config = {
-      method : 'post',
+      method : 'POST',
       url    : feedUrl('views'),
       headers: { 'Content-Type': 'application/json' },
       data   : JSON.stringify({ uids })
     };
 
-    return axios(config);
+    return request(config);
   };
 
   static watchingNow = uids => {
     const config = {
-      method : 'post',
+      method : 'POST',
       url    : feedUrl('watchingnow'),
       headers: { 'Content-Type': 'application/json' },
       data   : JSON.stringify({ uids })
     };
 
-    return axios(config);
+    return request(config);
   };
 
   static my = (namespace, params, token, method = 'GET') => {
@@ -318,20 +318,20 @@ class Api {
   static reactionsCount = params => {
     const url    = `${PERSONAL_API_BACKEND}reaction_count?${Requests.makeParams(params)}`;
     const config = { url, method: 'GET' };
-    return axios(config);
+    return request(config);
   };
 
   static trimFile = params => {
     const url    = `${FILE_TRIMMER_API}?${Requests.makeParams(params)}`;
     const config = { url, method: 'GET' };
-    return axios(config);
+    return request(config);
   };
 
   static mdbCreateLabel = (params, token) => {
     const url     = `${MDB_REST_API_URL}labels/`;
     const headers = { 'Content-Type': 'application/json', 'Authorization': `bearer ${token}` };
     const config  = { url, headers, method: 'POST', data: JSON.stringify(params) };
-    return axios(config);
+    return request(config);
   };
 }
 
