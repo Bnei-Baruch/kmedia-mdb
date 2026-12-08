@@ -1,5 +1,5 @@
 import { tagsApi } from './tags';
-import createStore from '../createStore';
+import { createStore } from '../createStore';
 import { createMemoryHistory } from 'history';
 import { mockServer } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
@@ -66,7 +66,7 @@ describe('tagsApi.tagDashboard', () => {
       [/feed\.test\/views/, { views: [1] }]
     ]);
     const store = createStore(undefined, createMemoryHistory());
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const { data } = await store.dispatch(tagsApi.endpoints.tagDashboard.initiate(args));
 

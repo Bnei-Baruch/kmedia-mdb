@@ -8,13 +8,13 @@ import { actions as tags } from '../redux/modules/tags';
 import { actions as sources } from '../redux/modules/sources';
 import { actions as settings } from '../redux/modules/settings';
 import { topicsPage } from '../route/routesSSRData';
-import createStore from '../redux/createStore';
+import { createStore } from '../redux/createStore';
 import { mockServer } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
 import * as fx from '../testing/fixtures';
 
 // The filters aside needs the whole topics tree; this page test is about the dashboard.
-jest.mock('../components/Sections/Topics/Filters', () => () => null);
+vi.mock('../components/Sections/Topics/Filters', () => ({ default: () => null }));
 
 const tagList = [{ id: 'tag1', label: 'Love', children: [] }];
 
