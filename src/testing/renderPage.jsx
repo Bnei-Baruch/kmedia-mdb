@@ -1,12 +1,11 @@
-import React from 'react';
 import { Provider } from 'react-redux';
 import { ReduxRouter } from '@lagunovsky/redux-react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import { createMemoryHistory } from 'history';
 import { render } from '@testing-library/react';
-import moment from 'moment';
 
-import createStore from '../redux/createStore';
+import { createStore } from '../redux/createStore';
+import dayjs from '../helpers/dayjs';
 import { DeviceInfoContext } from '../helpers/app-contexts';
 
 const deviceInfo = {
@@ -23,8 +22,8 @@ const deviceInfo = {
  * Pair with mockServer() for the network.
  */
 export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = {}) => {
-  // Importing locale files flips moment's global locale; pin it for stable text.
-  moment.locale('en');
+  // A test that changes the language changes dayjs' global locale; pin it for stable text.
+  dayjs.locale('en');
   const history = createMemoryHistory({ initialEntries: [path] });
   const store   = createStore(preloadedState, history);
 

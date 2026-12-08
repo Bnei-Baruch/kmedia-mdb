@@ -1,4 +1,3 @@
-import React from 'react';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { Link, useLocation } from 'react-router-dom';
 import { push } from '@lagunovsky/redux-react-router';
@@ -51,7 +50,7 @@ describe('mockServer created in beforeAll', () => {
 
   afterAll(() => server.close());
 
-  // CRA runs with resetMocks: a jest.fn fetch would be emptied before this test.
+  // A vi.fn fetch would be emptied before this test if mockReset were on.
   test('still answers fetch and axios inside a test', async () => {
     const res = await fetch('http://api.test/home');
     expect(res.status).toBe(200);
