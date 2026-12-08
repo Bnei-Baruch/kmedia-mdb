@@ -1,4 +1,3 @@
-import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 import TrimBtn from '../components/Share/TrimBtn';
@@ -29,7 +28,8 @@ const renderTrim = chronicles => renderPage(
   { preloadedState }
 );
 
-const clickTrim = container => fireEvent.click(container.querySelector('.ui.circular.button'));
+// The download icon is a Headless UI PopoverButton (a span with no text).
+const clickTrim = container => fireEvent.click(container.querySelector('[id^="headlessui-popover-button"]'));
 
 describe('Trim (player download of a selected range)', () => {
   let server;
@@ -40,7 +40,7 @@ describe('Trim (player download of a selected range)', () => {
     server = mockServer([[/trimmer\.test/, () => new Promise(r => {
       finish = r;
     })]]);
-    const append        = jest.fn();
+    const append        = vi.fn();
     const { container } = renderTrim({ append });
 
     clickTrim(container);

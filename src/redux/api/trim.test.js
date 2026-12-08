@@ -12,7 +12,7 @@ describe('trimApi.trim + trim slice', () => {
   });
 
   it('tracks the job while it runs and lists the result', async () => {
-    global.fetch = jest.fn(() => respond(200, { download: 'd', link: 'https://x/y/file.mp4' }));
+    global.fetch = vi.fn(() => respond(200, { download: 'd', link: 'https://x/y/file.mp4' }));
     const store  = makeStore();
 
     const pending = store.dispatch(trimApi.endpoints.trim.initiate(params));
@@ -25,7 +25,7 @@ describe('trimApi.trim + trim slice', () => {
   });
 
   it('does not dedupe: two identical clicks are two jobs', async () => {
-    global.fetch = jest.fn(() => respond(200, { download: 'd', link: 'https://x/f' }));
+    global.fetch = vi.fn(() => respond(200, { download: 'd', link: 'https://x/f' }));
     const store  = makeStore();
 
     await Promise.all([
@@ -38,7 +38,7 @@ describe('trimApi.trim + trim slice', () => {
   });
 
   it('records a failure and clears the job', async () => {
-    global.fetch = jest.fn(() => respond(500, { error: 'nope' }));
+    global.fetch = vi.fn(() => respond(500, { error: 'nope' }));
     const store  = makeStore();
 
     await store.dispatch(trimApi.endpoints.trim.initiate(params));
