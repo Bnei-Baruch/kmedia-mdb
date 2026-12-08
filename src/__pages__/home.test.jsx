@@ -95,15 +95,15 @@ describe('Home page', () => {
     await screen.findByText('A blog post title');
     const before = server.calls.length;
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       fireEvent.click(screen.getByText('toggle'));
       act(() => {
-        jest.advanceTimersByTime(60 * 1000);
+        vi.advanceTimersByTime(60 * 1000);
       });
       fireEvent.click(screen.getByText('toggle'));
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
 
     expect(screen.getByText('Latest collection title')).toBeTruthy();

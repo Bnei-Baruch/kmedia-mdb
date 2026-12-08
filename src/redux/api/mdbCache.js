@@ -42,7 +42,7 @@ export const useRefetchIfMdbWiped = ({ requestId, isSuccess, isFetching, refetch
  * keeps the same languages across a wipe; that response is still right.)
  */
 export const mdbWriteGuard = ({ getState }, contentLanguages) => {
-  const wipes = getState().mdb.wipes;
+  const { wipes } = getState().mdb;
   return {
     stale: () => {
       const state = getState();
