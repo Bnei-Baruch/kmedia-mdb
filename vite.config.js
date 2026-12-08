@@ -88,6 +88,16 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       setupFiles: ["./src/setupTests.js"],
       include: ["src/**/*.{test,spec}.{js,jsx}"],
+      // One react-router instance, as in the app bundle. Under Vitest, react-router-dom
+      // (loaded by Node) and src imports of react-router (loaded by Vite) are separate
+      // instances with separate router contexts, and redux-react-router's CommonJS build
+      // requires a third. So send react-router-dom to react-router (v7 only re-exports it)
+      // and load redux-react-router's ES build through Vite.
+      alias: [
+        { find: /^react-router-dom$/, replacement: "react-router" },
+        { find: /^@lagunovsky\/redux-react-router$/, replacement: "@lagunovsky/redux-react-router/dist/index.es.js" },
+      ],
+      server: { deps: { inline: [/@lagunovsky\/redux-react-router/] } },
     },
   };
 });

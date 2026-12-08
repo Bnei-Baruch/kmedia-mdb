@@ -13,8 +13,8 @@ import axios from 'axios';
  *   server.unmatched  // urls no route answered (404)
  *   server.close()    // puts the original fetch and axios adapter back
  *
- * fetch is a plain function, not jest.fn: CRA's resetMocks would empty a mock
- * between tests, so a server made in beforeAll would stop answering.
+ * fetch is a plain function, not vi.fn: with mockReset on, a mock
+ * would be emptied between tests, so a server made in beforeAll would stop answering.
  */
 /**
  * A minimal fetch Response, enough for RTK's fetchBaseQuery. An undefined body

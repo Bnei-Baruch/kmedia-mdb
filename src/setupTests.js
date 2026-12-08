@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 
 vi.mock('react-i18next', () => {
   const t    = k => k;
