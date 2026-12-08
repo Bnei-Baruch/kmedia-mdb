@@ -10,7 +10,7 @@ const originalFetch = global.fetch;
 describe('musicApi', () => {
   let consoleError;
   beforeEach(() => {
-    consoleError = jest.spyOn(console, 'error');
+    consoleError = vi.spyOn(console, 'error');
   });
 
   afterEach(() => {
@@ -19,7 +19,7 @@ describe('musicApi', () => {
   });
 
   it('puts the songs in mdb', async () => {
-    global.fetch = jest.fn(() => respond(200, { collections: [{ id: 'song1' }], total: 1 }));
+    global.fetch = vi.fn(() => respond(200, { collections: [{ id: 'song1' }], total: 1 }));
     const store  = makeStore();
 
     const result = await store.dispatch(musicApi.endpoints.music.initiate({ uiLanguage: 'en', contentLanguages: ['en'] }));
@@ -31,7 +31,7 @@ describe('musicApi', () => {
 
   // HandleLanguages invalidates this tag when the UI or content languages change.
   it('refetches when its tag is invalidated', async () => {
-    global.fetch = jest.fn(() => respond(200, { collections: [] }));
+    global.fetch = vi.fn(() => respond(200, { collections: [] }));
     const store  = makeStore();
 
     const sub = store.dispatch(musicApi.endpoints.music.initiate({ uiLanguage: 'en', contentLanguages: ['en'] }));
