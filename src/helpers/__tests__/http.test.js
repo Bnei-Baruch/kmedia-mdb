@@ -47,7 +47,7 @@ describe('request', () => {
     expect(accepts).toEqual([false]);
   });
 
-  test('a 4xx rejects with the response, as axios did', async () => {
+  test('a 4xx rejects with an Error that has the response', async () => {
     server = mockServer([[/\/person/, () => reply(404, { error: 'not found' })]]);
     await expect(request({ url: 'http://api.test/person/1' })).rejects.toMatchObject({
       message : 'Request failed with status code 404',
