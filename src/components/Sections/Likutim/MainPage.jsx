@@ -1,7 +1,6 @@
 
 import { CT_LIKUTIM, PAGE_NS_LIKUTIM } from '../../../helpers/consts';
 import { unitListArgs, useUnitListQuery } from '../../../redux/api/lists';
-import { toWipErr } from '../../../redux/api/errors';
 import { useListPage } from '../../shared/useListPage';
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
@@ -20,7 +19,7 @@ const MainPage = () => {
   const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(PAGE_NS_LIKUTIM, useUnitListQuery, likutimListArgs);
   const { ids: items, total = 0 } = data || {};
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
 
   return (<>
     <SectionHeader section="likutim" />

@@ -9,7 +9,6 @@ import {
   CT_EVENT_PART
 } from '../../../helpers/consts';
 import { SECTION_EVENTS, sectionListArgs, useSectionListQuery } from '../../../redux/api/lists';
-import { toWipErr } from '../../../redux/api/errors';
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
 import ResultsPageHeader from '../../Pagination/ResultsPageHeader';
@@ -33,7 +32,7 @@ const MainPage = () => {
   const { items, total = 0 } = data || {};
   useSectionCollections(CT_HOLIDAY);
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
   return (<>
     <SectionHeader section="events" />
     <SectionFiltersWithMobile

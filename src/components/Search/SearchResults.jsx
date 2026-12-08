@@ -31,7 +31,6 @@ import logger from '../../logger/logger.js';
 import { login } from '../../pkg/ksAdapter/adapter';
 
 import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, sameSearchQuery } from '../../redux/api/agenticSearch';
-import { toWipErr } from '../../redux/api/errors';
 import { useRefetchIfMdbWiped } from '../../redux/api/mdbCache';
 import { useSearchQuery } from '../../redux/api/search';
 import { useTweetsQuery } from '../../redux/api/publications';
@@ -254,7 +253,7 @@ const SearchResults = () => {
   const postMap = useSelector(state => postMapFromState(state, searchResults));
 
   const wip = isAgenticSearch ? reasoningWip : isFetching;
-  const err = isAgenticSearch ? null : toWipErr(error);
+  const err = isAgenticSearch ? null : error;
   const storedAgenticResults = useMemo(() => (
     Array.isArray(reasoningResult?.results) ? reasoningResult.results : []
   ), [reasoningResult]);

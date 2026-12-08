@@ -4,7 +4,6 @@ import { useParams } from 'react-router-dom';
 
 import { PAGE_NS_LESSONS } from '../../../helpers/consts';
 import { collectionListArgs, useUnitListQuery } from '../../../redux/api/lists';
-import { toWipErr } from '../../../redux/api/errors';
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import PageHeader from '../../Pages/Collection/Header';
 import Pagination from '../../Pagination/Pagination';
@@ -28,7 +27,7 @@ const LessonPage = () => {
   const { ids: items, total = 0 } = data || {};
   const baseParams                = useMemo(() => ({ collection: [cid] }), [cid]);
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
 
   return (<>
     <PageHeader collection={collection} namespace={namespace} title="lessons-collection" />

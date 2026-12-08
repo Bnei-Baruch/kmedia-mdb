@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { shallowEqual, useSelector } from 'react-redux';
 
 import { unitListArgs, useUnitListQuery } from '../../../redux/api/lists';
-import { toWipErr } from '../../../redux/api/errors';
 import { useListPage } from '../../shared/useListPage';
 import { mdbGetDenormContentUnitSelector } from '../../../redux/selectors';
 
@@ -21,5 +20,5 @@ export const useUnitList = (namespace, params) => {
   const ids   = data?.ids || NONE;
   const items = useSelector(state => ids.map(id => mdbGetDenormContentUnitSelector(state, id)), shallowEqual);
 
-  return { items, total: data?.total || 0, wip: isFetching, err: toWipErr(error), pageNo, pageSize, setPage };
+  return { items, total: data?.total || 0, wip: isFetching, err: error, pageNo, pageSize, setPage };
 };

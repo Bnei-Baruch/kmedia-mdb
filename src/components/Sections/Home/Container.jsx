@@ -1,7 +1,6 @@
 import { useSelector } from 'react-redux';
 
 import { HOME_REFRESH_MS, useHomeQuery } from '../../../redux/api/home';
-import { toWipErr } from '../../../redux/api/errors';
 import { useRefetchIfMdbWiped } from '../../../redux/api/mdbCache';
 import { useBlogListQuery, useTweetsQuery } from '../../../redux/api/publications';
 import { homeBlogArgs, homeTweetsArgs } from '../Publications/publicationsArgs';
@@ -39,7 +38,7 @@ const HomePageContainer = () => {
   const latestBlogPosts = useBlogListQuery(homeBlogArgs(langs), { pollingInterval: HOME_REFRESH_MS }).data?.posts ?? NONE;
   const latestTweets    = useTweetsQuery(homeTweetsArgs(langs), { pollingInterval: HOME_REFRESH_MS }).data?.tweets ?? NONE;
 
-  const wipErr = getWipErr(isLoading, toWipErr(error));
+  const wipErr = getWipErr(isLoading, error);
   if (wipErr) {
     return null;
   }
