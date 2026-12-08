@@ -104,7 +104,6 @@
     "react-day-picker": "^10.0.1",
     "react-dom": "^19.2.7",
     "react-fast-compare": "^3.2.2",
-    "react-ga": "^3.3.1",
     "react-headroom": "^3.2.1",
     "react-helmet-async": "2.0.5",
     "react-i18next": "^17.0.8",
