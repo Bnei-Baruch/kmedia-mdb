@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 
-import createStore from '../redux/createStore';
+import { createStore } from '../redux/createStore';
 import { actions as searchActions, selectors as searchSelectors } from '../redux/modules/search';
 import { selectors as lessons } from '../redux/modules/lessons';
 import { mockServer } from '../testing/server';
