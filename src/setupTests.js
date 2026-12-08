@@ -43,3 +43,14 @@ if (typeof globalThis.localStorage?.getItem !== 'function') {
     }
   });
 }
+
+// jsdom has no ResizeObserver; Headless UI's combobox observes its options.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+
+    unobserve() {}
+
+    disconnect() {}
+  };
+}
