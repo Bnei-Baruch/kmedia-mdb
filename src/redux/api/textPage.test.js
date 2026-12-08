@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/react';
 import { fetchSubject } from './textPage';
 import { mdbApi } from './mdb';
-import createStore from '../createStore';
+import { createStore } from '../createStore';
 import { createMemoryHistory } from 'history';
 import { actions as mdbActions } from '../modules/mdb';
 import { actions as settingsActions } from '../modules/settings';

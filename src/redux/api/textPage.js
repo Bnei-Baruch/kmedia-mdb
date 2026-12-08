@@ -1,5 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import logger from '../../helpers/logger';
+import logger from '../../logger/logger.js';
 
 import { mdbApi } from './mdb';
 import { isStaleResponse } from './mdbCache';
@@ -16,6 +16,8 @@ import {
   textPageGetFileFilterSelector,
   textPageGetFileSelector
 } from '../selectors';
+
+const NAMESPACE = 'api_textPage';
 
 /**
  * Load a text page's unit (unless mdb has it in full), pick its file and
@@ -53,7 +55,8 @@ const fetchSubjectThunk = createAsyncThunk(FETCH_SUBJECT, async ({ id: rawId, so
   const isSource      = subject.type === CT_SOURCE;
   let prefereLanguage = source_language || (isSource && _language);
   if (!prefereLanguage && typeof window !== 'undefined') {
-    prefereLanguage = getQuery(window.location).source_language;
+    const query = getQuery(window.location);
+    prefereLanguage = query.source_language || query.language;
   }
 
   prefereLanguage = prefereLanguage || (isSource && cu.original_language);
@@ -61,7 +64,7 @@ const fetchSubjectThunk = createAsyncThunk(FETCH_SUBJECT, async ({ id: rawId, so
   const language = selectSuitableLanguage([...langs.contentLanguages, prefereLanguage], subject.languages, prefereLanguage);
   const file     = selectTextFile(subject.files, id, language, isSource, fileFilter);
   if (!file) {
-    logger.warn('Did not find matching file', subject.files, id, language);
+    logger.warn(NAMESPACE, 'Did not find matching file', subject.files, id, language);
   }
 
   dispatch(mdbApi.endpoints.labels.initiate({ content_unit: id, language, ...langs }, { subscribe: false }));
