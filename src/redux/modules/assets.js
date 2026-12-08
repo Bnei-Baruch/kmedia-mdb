@@ -267,7 +267,7 @@ export const selectors = assetsSlice.getSelectors();
  */
 
 // A failed request keeps what WipErr reads (message and the response's
-// status, e.g. 404 shows "not found"), not the axios error: the store is
+// status, e.g. 404 shows "not found"), not the Error itself: the store is
 // serialized for the client.
 const errText = err => (err?.response
   ? {
