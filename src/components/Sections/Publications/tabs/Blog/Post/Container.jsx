@@ -1,7 +1,6 @@
 import { useParams } from 'react-router-dom';
 
 import { useBlogPostQuery } from '../../../../../../redux/api/publications';
-import { toWipErr } from '../../../../../../redux/api/errors';
 import Page from './Page';
 
 const BlogPostContainer = () => {
@@ -12,7 +11,7 @@ const BlogPostContainer = () => {
     <Page
       post={isFetching || error ? null : data}
       wip={isFetching}
-      err={toWipErr(error)}
+      err={error}
     />
   );
 };

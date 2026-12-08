@@ -8,7 +8,6 @@ import {
   UNIT_LESSONS_TYPE
 } from '../../../helpers/consts';
 import { lessonsListArgs, useSectionListQuery } from '../../../redux/api/lists';
-import { toWipErr } from '../../../redux/api/errors';
 import { useListPage } from '../../shared/useListPage';
 import { useSectionHistory } from '../../shared/useSectionHistory';
 import { useSectionCollections } from '../../shared/useSectionCollections';
@@ -35,7 +34,7 @@ const MainPage = () => {
   useSectionCollections(LESSONS_COLLECTIONS);
   const { items, total = 0 } = data || {};
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
   const filterComponent = <Filters namespace={PAGE_NS_LESSONS} baseParams={FILTER_PARAMS} />;
 
   return (

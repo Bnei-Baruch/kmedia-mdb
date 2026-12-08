@@ -3,7 +3,8 @@ import { formatError } from '../../../helpers/utils';
 import { ErrorSplash, FrownSplash, LoadingSplash } from '../Splash/Splash';
 import { useTranslation } from 'react-i18next';
 
-const errorStatusNotFound = err => err.response?.status === 404;
+// A thunk's error has the status on its response; an RTK Query error has it on itself.
+const errorStatusNotFound = err => (err.response ? err.response.status : err.status) === 404;
 
 const serverErrorSplash = (err, t) => <ErrorSplash text={t('messages.server-error')} subtext={formatError(err)} />;
 export const wipLoadingSplash = t => <LoadingSplash text={t('messages.loading')} subtext={t('messages.loading-subtext')} />;

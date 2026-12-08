@@ -1,6 +1,5 @@
 import { COLLECTION_PROGRAMS_TYPE, PAGE_NS_PROGRAMS, UNIT_PROGRAMS_TYPE } from '../../../helpers/consts';
 import { programsListArgs, useUnitListQuery } from '../../../redux/api/lists';
-import { toWipErr } from '../../../redux/api/errors';
 import { useListPage } from '../../shared/useListPage';
 import { useSectionCollections } from '../../shared/useSectionCollections';
 
@@ -20,7 +19,7 @@ const MainPage = () => {
   const { ids: items, total = 0 } = data || {};
   useSectionCollections(COLLECTION_PROGRAMS_TYPE);
 
-  const wipErr          = getWipErr(isFetching, toWipErr(error));
+  const wipErr          = getWipErr(isFetching, error);
   const filterComponent = <Filters namespace={PAGE_NS_PROGRAMS} baseParams={FILTER_PARAMS}/>;
 
   return (
