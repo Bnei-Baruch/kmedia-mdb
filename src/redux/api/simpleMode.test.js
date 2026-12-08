@@ -7,7 +7,7 @@ import { makeStore, respond } from './testing/store';
 describe('simpleModeApi', () => {
   let consoleError;
   beforeEach(() => {
-    consoleError = jest.spyOn(console, 'error');
+    consoleError = vi.spyOn(console, 'error');
   });
 
   afterEach(() => {
@@ -18,7 +18,7 @@ describe('simpleModeApi', () => {
   // Was `provideTags` (typo), so invalidating the tag on a language change
   // (HandleLanguages) did not refetch simple mode.
   it('refetches when its tag is invalidated', async () => {
-    global.fetch = jest.fn(() => respond(200, { lessons: [], others: [] }));
+    global.fetch = vi.fn(() => respond(200, { lessons: [], others: [] }));
     const store  = makeStore();
 
     const sub = store.dispatch(simpleModeApi.endpoints.simpleMode.initiate({

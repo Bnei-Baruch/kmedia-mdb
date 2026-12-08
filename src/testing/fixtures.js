@@ -56,8 +56,8 @@ export const eventsResponse = () => ({
 export const musicResponse = () => ({
   total      : 2,
   collections: [
-    collection('song1', { content_type: CT_SONGS, name: 'First song collection' }),
-    collection('song2', { content_type: CT_SONGS, name: 'Second song collection' })
+    collection('song1', { content_type: CT_SONGS, name: 'First song collection', content_units: [unit('s1u1')] }),
+    collection('song2', { content_type: CT_SONGS, name: 'Second song collection', content_units: [unit('s2u1')] })
   ]
 });
 
