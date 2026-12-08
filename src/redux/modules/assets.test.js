@@ -12,7 +12,7 @@ describe('assets thunks', () => {
   let server;
   afterEach(() => server.close());
 
-  it('loadDoc2html keeps the html by file id, or the error as text', async () => {
+  it('loadDoc2html keeps the html by file id, or the error with its status', async () => {
     server = mockServer([
       [/doc2html\/f1$/, '<p>text</p>'],
       [/doc2html\/f2$/, () => ({ status: 500, body: {} })]
@@ -24,7 +24,7 @@ describe('assets thunks', () => {
 
     expect(server.calls).toEqual(['http://assets.test/api/doc2html/f1', 'http://assets.test/api/doc2html/f2']);
     expect(assets(s).doc2htmlById.f1).toEqual({ wip: false, data: '<p>text</p>' });
-    expect(assets(s).doc2htmlById.f2).toEqual({ wip: false, err: 'Request failed with status code 500' });
+    expect(assets(s).doc2htmlById.f2).toMatchObject({ wip: false, err: { message: 'Request failed with status code 500', response: { status: 500 } } });
   });
 
   it('loadZipIndexes keeps each zip index by uid; a failure marks every id', async () => {
@@ -35,7 +35,7 @@ describe('assets thunks', () => {
     expect(assets(s).zipIndexById.z2).toEqual({ wip: false, data: { uid: 'z2', full: [] } });
 
     await s.dispatch(loadZipIndexes(['z3']));
-    expect(assets(s).zipIndexById.z3).toEqual({ wip: false, err: 'Request failed with status code 404' });
+    expect(assets(s).zipIndexById.z3).toMatchObject({ wip: false, err: { response: { status: 404 } } });
   });
 
   it('loadAbout asks in the content languages and the default one', async () => {
@@ -64,6 +64,15 @@ describe('assets thunks', () => {
     await first;
 
     expect(assets(s).person.data).toEqual({ name: 'new' });
+  });
+
+  it('loadPerson keeps a 404 so the page shows "not found", and resolves with its status', async () => {
+    server = mockServer([]);
+    const s = store();
+
+    expect(await s.dispatch(loadPerson({ sourceId: 'nobody', contentLanguages: ['en'] }))).toEqual({ status: 404 });
+    expect(assets(s).person.err).toMatchObject({ response: { status: 404 } });
+    expect(JSON.parse(JSON.stringify(assets(s).person.err))).toEqual(assets(s).person.err);
   });
 
   it('loadTimeCode keeps times by text position', async () => {
