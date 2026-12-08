@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
 
 import { jsonResponse } from '../../../testing/server';
@@ -21,7 +22,7 @@ export const respond = (status, body) => Promise.resolve(jsonResponse(status, bo
  */
 export const deferredFetch = () => {
   const pending = [];
-  const fetch   = jest.fn(req => new Promise(resolve => pending.push({ url: String(req.url), resolve })));
+  const fetch   = vi.fn(req => new Promise(resolve => pending.push({ url: String(req.url), resolve })));
   const answer  = async (re, body) => {
     const i = pending.findIndex(p => re.test(p.url));
     if (i === -1) {
@@ -31,6 +32,7 @@ export const deferredFetch = () => {
     pending.splice(i, 1)[0].resolve(await respond(200, body));
     await new Promise(r => setTimeout(r, 0));
   };
+
   return { fetch, answer, pending };
 };
 

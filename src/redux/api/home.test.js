@@ -16,7 +16,7 @@ describe('homeApi', () => {
   });
 
   it('keeps ids in the cache and puts entities in mdb', async () => {
-    global.fetch = jest.fn(() => respond(200, homeData(1)));
+    global.fetch = vi.fn(() => respond(200, homeData(1)));
     const store  = makeStore();
 
     const result = await store.dispatch(homeApi.endpoints.home.initiate(args));
@@ -28,7 +28,7 @@ describe('homeApi', () => {
   });
 
   it('returns the HTTP error and leaves mdb alone', async () => {
-    global.fetch = jest.fn(() => respond(500, { error: 'boom' }));
+    global.fetch = vi.fn(() => respond(500, { error: 'boom' }));
     const store  = makeStore();
 
     const result = await store.dispatch(homeApi.endpoints.home.initiate(args));
@@ -38,7 +38,7 @@ describe('homeApi', () => {
   });
 
   it('dedupes concurrent requests with the same args', async () => {
-    global.fetch = jest.fn(() => respond(200, homeData(1)));
+    global.fetch = vi.fn(() => respond(200, homeData(1)));
     const store  = makeStore();
 
     await Promise.all([
@@ -57,7 +57,7 @@ describe('homeApi', () => {
     };
 
     it('reuses the cache while mdb still has the entities', async () => {
-      global.fetch = jest.fn(() => respond(200, homeData(1)));
+      global.fetch = vi.fn(() => respond(200, homeData(1)));
       const store  = makeStore();
 
       await visit(store, ['en']);
@@ -69,7 +69,7 @@ describe('homeApi', () => {
     // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
     // is still cached, but both language changes wiped mdb.
     it('refetches after a language round trip', async () => {
-      global.fetch = jest.fn(() => respond(200, homeData(1)));
+      global.fetch = vi.fn(() => respond(200, homeData(1)));
       const store  = makeStore();
 
       await visit(store, ['en']);
@@ -86,7 +86,7 @@ describe('homeApi', () => {
 
   // The entry may come from the server render, fetched on another clock.
   it('refetches after a language round trip when the entry came from a clock ahead', async () => {
-    global.fetch = jest.fn(() => respond(200, homeData(1)));
+    global.fetch = vi.fn(() => respond(200, homeData(1)));
     const store  = makeStore();
     const visit  = async contentLanguages => {
       const sub = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages }));
@@ -159,7 +159,7 @@ describe('homeApi', () => {
   });
 
   it('fetches banners from the CMS host', async () => {
-    global.fetch = jest.fn(() => respond(200, [{ id: 'b1' }]));
+    global.fetch = vi.fn(() => respond(200, [{ id: 'b1' }]));
     const store  = makeStore();
 
     const result = await store.dispatch(homeApi.endpoints.banners.initiate({ contentLanguages: ['he'] }));
@@ -169,24 +169,30 @@ describe('homeApi', () => {
   });
 
   it('fetches banners once under a relative API_BACKEND with no CMS_BACKEND (Docker build)', async () => {
-    const env = { ...process.env };
-    process.env.REACT_APP_API_BACKEND = '/backend/';
-    delete process.env.REACT_APP_CMS_BACKEND;
+    vi.stubEnv('REACT_APP_API_BACKEND', '/backend/');
+    vi.stubEnv('REACT_APP_CMS_BACKEND', undefined);
+    vi.resetModules();
+    // Node's Request rejects relative urls; a browser resolves them against the page.
+    const NodeRequest = global.Request;
+    vi.stubGlobal('Request', class extends NodeRequest {
+      constructor(input, init) {
+        super(typeof input === 'string' ? new URL(input, window.location.href).href : input, init);
+      }
+    });
     try {
-      let api, testStore;
-      jest.isolateModules(() => {
-        api       = require('./home').homeApi;
-        testStore = require('./testing/store');
-      });
-      global.fetch = jest.fn(() => respond(200, [{ id: 'b1' }]));
+      const api       = (await import('./home')).homeApi;
+      const testStore = await import('./testing/store');
+      global.fetch = vi.fn(() => respond(200, [{ id: 'b1' }]));
       const store  = testStore.makeStore();
 
       const result = await store.dispatch(api.endpoints.banners.initiate({ contentLanguages: ['he'] }));
 
       expect(result.data).toEqual([{ id: 'b1' }]);
-      expect(fetchedUrl(global.fetch)).toBe('/backend/cms/banners-list?content_languages=he');
+      expect(fetchedUrl(global.fetch)).toBe(new URL('/backend/cms/banners-list?content_languages=he', window.location.href).href);
     } finally {
-      process.env = env;
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      vi.resetModules();
     }
   });
 });

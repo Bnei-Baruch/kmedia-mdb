@@ -1,4 +1,3 @@
-import React from 'react';
 import { Provider } from 'react-redux';
 import { render, screen, waitFor } from '@testing-library/react';
 
@@ -7,7 +6,7 @@ import { homeApi } from '../../../redux/api/home';
 import { fetchedUrl, makeStore, respond } from '../../../redux/api/testing/store';
 import { settingsGetContentLanguagesSelector } from '../../../redux/selectors';
 
-jest.mock('./Promoted', () => ({ banner }) => <div data-testid="banner">{banner.id}</div>);
+vi.mock('./Promoted', () => ({ default: ({ banner }) => <div data-testid="banner">{banner.id}</div> }));
 
 const renderBanner = store => render(<Provider store={store}><LatestLessonBanner/></Provider>);
 
@@ -17,7 +16,7 @@ describe('LatestLessonBanner', () => {
   });
 
   it('fetches banners for the content languages and shows the first', async () => {
-    global.fetch = jest.fn(() => respond(200, [{ id: 'b1' }, { id: 'b2' }]));
+    global.fetch = vi.fn(() => respond(200, [{ id: 'b1' }, { id: 'b2' }]));
 
     renderBanner(makeStore());
 
@@ -26,7 +25,7 @@ describe('LatestLessonBanner', () => {
   });
 
   it('renders nothing when the CMS fails', async () => {
-    global.fetch = jest.fn(() => respond(500, {}));
+    global.fetch = vi.fn(() => respond(500, {}));
 
     const store         = makeStore();
     const { container } = renderBanner(store);
