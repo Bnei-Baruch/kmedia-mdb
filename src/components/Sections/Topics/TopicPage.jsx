@@ -28,7 +28,7 @@ const TopicPage = () => {
   // Refetches on topic, page, filters or language change.
   const { mediaTotal, textTotal } = useTopicDashboard().dashboard;
   const total = Math.max(mediaTotal, textTotal);
-  const pageNo = getPageFromLocation(useLocation());
+  const pageNo = getPageFromLocation(useLocation()) || 1;
 
   const dispatch = useDispatch();
 
