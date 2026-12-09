@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { actions, SEARCH_TYPES } from '../../redux/modules/search';
 
 vi.mock('../Api', async importOriginal => ({
   ...(await importOriginal()),
@@ -75,5 +76,76 @@ describe('ClientChronicles', () => {
       return JSON.parse(options.body).append_requests.map(({ append }) => append.client_event_type);
     });
     expect(sent).toContainEqual(['page-enter', 'page-leave', 'user-inactive']);
+  });
+});
+
+// The constructor needs a chronicles backend; onAction only depends on append.
+const onAction = action => {
+  const chronicles = { append: vi.fn() };
+  ClientChronicles.prototype.onAction.call(chronicles, action);
+  return chronicles.append;
+};
+
+describe('clientChronicles reasoning search events', () => {
+  test('appends a compact reasoning-search event for a completed run', () => {
+    const append = onAction(actions.reasoningSearchSuccess({
+      query        : 'what is light',
+      searchType   : SEARCH_TYPES.AGENTIC_RAPID,
+      requestKind  : 'followup',
+      restored     : false,
+      searchResults: {
+        session_id         : 'session-1',
+        query              : 'backend query',
+        cache_hit          : true,
+        no_results         : false,
+        followups_used     : 1,
+        followups_remaining: 2,
+        summary            : 'summary text',
+        reasoning_summary  : [{ thoughts: 'secret' }],
+        results            : [{
+          mdb_uid     : 'abc12345',
+          result_type : 'units',
+          content_type: 'LESSON_PART',
+          relevance   : 'high',
+          title       : 'Title',
+          reason      : 'Because',
+          highlights  : [{ field: 'content', text: 'text' }]
+        }]
+      }
+    }));
+
+    expect(append).toHaveBeenCalledTimes(1);
+    expect(append).toHaveBeenCalledWith('reasoning-search', {
+      state         : 'completed',
+      session_id    : 'session-1',
+      query         : 'what is light',
+      is_rapid      : true,
+      request_kind  : 'followup',
+      restored      : false,
+      cache_hit     : true,
+      no_results    : false,
+      followups_used: 1,
+      results       : [{ mdb_uid: 'abc12345', result_type: 'units', content_type: 'LESSON_PART', relevance: 'high' }]
+    });
+  });
+
+  test('appends canceled and failed terminal states', () => {
+    expect(onAction(actions.reasoningCancel({ sessionId: 'session-2' })))
+      .toHaveBeenCalledWith('reasoning-search', { state: 'canceled', session_id: 'session-2' });
+    expect(onAction(actions.searchFailure({ error: new Error('boom'), searchType: SEARCH_TYPES.AGENTIC, sessionId: 'session-3' })))
+      .toHaveBeenCalledWith('reasoning-search', { state: 'failed', session_id: 'session-3' });
+  });
+
+  test('ignores regular search failures and agentic failures without an error', () => {
+    expect(onAction(actions.searchFailure(new Error('boom')))).not.toHaveBeenCalled();
+    expect(onAction(actions.searchFailure({ error: null, searchType: SEARCH_TYPES.AGENTIC }))).not.toHaveBeenCalled();
+    expect(onAction(actions.reasoningCancel())).not.toHaveBeenCalled();
+  });
+
+  test('appends reasoning-search-selected clicks', () => {
+    const chronicles = { append: vi.fn() };
+    const data       = { session_id: 's', mdb_uid: 'abc12345', rank: 0, source: 'final', link: '/en/lessons/cu/abc12345' };
+    ClientChronicles.prototype.reasoningSearchSelected.call(chronicles, data);
+    expect(chronicles.append).toHaveBeenCalledWith('reasoning-search-selected', data);
   });
 });
