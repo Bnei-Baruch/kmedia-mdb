@@ -2,7 +2,6 @@ import { setupListeners } from '@reduxjs/toolkit/query';
 import { createBrowserHistory } from 'history';
 import { setDayjsLocale } from '../../helpers/dayjs';
 import { hydrateRoot } from 'react-dom/client';
-import { initialize as gaInitialize } from 'react-ga';
 import { getDeviceInfo } from '../../helpers/deviceInfo';
 import { CreateAbTesting } from '../../helpers/ab-testing';
 import ClientChronicles from '../../helpers/clientChronicles';
@@ -20,9 +19,6 @@ const NAMESPACE = 'app-client';
 
 
 async function buildApp(kcInfo = null) {
-
-  gaInitialize('UA-108372395-1', { gaOptions: { transport: 'beacon' } });
-
   const initialState = window.__data ? { ...window.__data } : {};
   if (kcInfo) {
     initialState.auth = kcInfo;
