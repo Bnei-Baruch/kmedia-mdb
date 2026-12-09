@@ -1,5 +1,5 @@
 import { backendApi, MDB_TAG } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import { actions as mdbActions } from '../modules/mdb';
 import { byIdsUrl, fetchViews, langParams } from './helpers';
 import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
@@ -23,7 +23,7 @@ export const tagsApi = backendApi.injectEndpoints({
           return STALE_RESPONSE;
         }
 
-        const res = await baseQuery(`tags/dashboard?${Requests.makeParams({
+        const res = await baseQuery(`tags/dashboard?${makeParams({
           tag,
           page_no  : pageNo,
           page_size: pageSize,
@@ -45,7 +45,7 @@ export const tagsApi = backendApi.injectEndpoints({
         const [units, collections, labels] = await Promise.all([
           cuIDs.length ? baseQuery(byIdsUrl('content_units', cuIDs, langs)) : null,
           cIDs.length ? baseQuery(byIdsUrl('collections', cIDs, langs)) : null,
-          labelIDs.length ? baseQuery(`labels?${Requests.makeParams({ id: labelIDs, ...langParams(langs) })}`) : null,
+          labelIDs.length ? baseQuery(`labels?${makeParams({ id: labelIDs, ...langParams(langs) })}`) : null,
           mediaIDs.length ? fetchViews(mediaIDs, api) : null
         ]);
 

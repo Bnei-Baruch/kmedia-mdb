@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 
-import { Requests, assetUrl, cLogoUrl } from '../../../helpers/Api';
+import { assetUrl, cLogoUrl, imaginary } from '../../../helpers/urls';
 import FallbackImage from '../FallbackImage';
 
 import { sourcesGetPathByIDSelector } from '../../../redux/selectors';
@@ -14,15 +14,15 @@ const portraits = { bs: portraitBS, rb: portraitRB, ml: portraitML };
 
 const makeImaginary = (cuId, cId, width, height) => {
   if (cuId) {
-    const src = Requests.imaginary('thumbnail', { url: assetUrl(`api/thumbnail/${cuId}`), width, stripmeta: true });
+    const src = imaginary('thumbnail', { url: assetUrl(`api/thumbnail/${cuId}`), width, stripmeta: true });
     return { src, fallbacks: [] };
   }
 
   if (cId) {
     const srcParams = { url: cLogoUrl(`${cId}.jpg`), width, height, stripmeta: true };
-    const src       = Requests.imaginary('thumbnail', srcParams);
+    const src       = imaginary('thumbnail', srcParams);
     srcParams.url   = assetUrl(`logos/collections/${cId}.jpg`);
-    const fallbacks = [Requests.imaginary('thumbnail', srcParams)];
+    const fallbacks = [imaginary('thumbnail', srcParams)];
 
     return { src, fallbacks };
   }

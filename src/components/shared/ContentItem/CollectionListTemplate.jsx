@@ -9,7 +9,7 @@ import { canonicalLink } from '../../../helpers/links';
 import { useDispatch, useSelector } from 'react-redux';
 import { loadCollection } from '../../../redux/modules/mdb';
 import { imageWidthBySize } from './helper';
-import { assetUrl } from '../../../helpers/Api';
+import { assetUrl } from '../../../helpers/urls';
 import { fromToLocalized } from '../../../helpers/date';
 import { mdbGetDenormCollectionSelector } from '../../../redux/selectors';
 

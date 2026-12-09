@@ -1,4 +1,4 @@
-import { CHRONICLES_BACKEND } from '../../helpers/Api';
+import { CHRONICLES_BACKEND } from '../../helpers/urls';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const chroniclesApi = createApi({
