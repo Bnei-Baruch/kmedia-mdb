@@ -36,7 +36,7 @@ import {
   initialState as settingsInitialState,
 } from '../src/redux/modules/settings';
 import { actions as ssr } from '../src/redux/modules/ssr';
-import { fetchSQData } from '../src/sagas/mdb';
+import { loadSQData } from '../src/redux/modules/mdb';
 import buildRoutes from '../src/route/routes';
 
 const initializeI18nBackend = async uiLang => {
@@ -227,13 +227,15 @@ export async function renderSSR(req, extraInitialState = {}) {
   logger.log(NAMESPACE, 'promises %d, RTK promises %d', promises.length, rtkPromises.length);
   rtkPromises.forEach(promise => promises.push(promise));
   // Global sources/tags/publishers/persons — awaited so it lands in window.__data.
-  promises.push(store.sagaMiddleWare.run(fetchSQData).toPromise());
+  promises.push(store.dispatch(loadSQData()));
   t.mark(`dispatch data fetches (${promises.length})`);
 
   // A missing entity (NotFoundError) still renders the page, but with HTTP 404; the catch-all route is a 404 too.
   let status = branch.some(b => b.route.notFound) ? 404 : 200;
   if (await awaitDataPromises(promises)) status = 404;
   await settleQueries(store);
+  // Thunks the loaders did not wait for (and what those started).
+  await store.settled();
   t.mark('await data fetches');
 
   try {
@@ -369,12 +371,14 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   const rtkPromises = store.dispatch(backendApi.util.getRunningQueriesThunk());
   rtkPromises.forEach(promise => promises.push(promise));
   // Global sources/tags/publishers/persons — awaited so it lands in window.__data.
-  promises.push(store.sagaMiddleWare.run(fetchSQData).toPromise());
+  promises.push(store.dispatch(loadSQData()));
   t.mark(`dispatch data fetches (${promises.length})`);
 
   // Headers are already sent: a missing entity can't change the status here, just keep rendering.
   await awaitDataPromises(promises);
   await settleQueries(store);
+  // Thunks the loaders did not wait for (and what those started).
+  await store.settled();
   t.mark('await data fetches');
 
   try {

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { actions as mdbActions } from '../../../redux/modules/mdb';
+import { loadCollection } from '../../../redux/modules/mdb';
 import BuildPlaylistByCollection from './BuildPlaylistByCollection';
 import { mdbGetFullCollectionFetchedSelector, mdbGetWipFn } from '../../../redux/selectors';
 
@@ -16,7 +16,7 @@ const BuildPlaylistByCollectionByParams = () => {
 
   useEffect(() => {
     if (!wip && !fetched) {
-      dispatch(mdbActions.fetchCollection(id));
+      dispatch(loadCollection(id));
     }
   }, [wip, fetched, id, dispatch]);
 

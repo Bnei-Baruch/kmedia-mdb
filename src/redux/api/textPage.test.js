@@ -44,7 +44,7 @@ describe('textPage fetchSubject', () => {
 
     await s.dispatch(fetchSubject('t1'));
 
-    // Once: dispatching mdb's fetchUnit for the wip flag also started the mdb saga's fetch.
+    // Once: the wip flag must not start a second fetch.
     expect(server.calls.filter(u => u.includes('content_units/t1'))).toHaveLength(1);
     const { subject, file, wipErr } = s.getState().textPage;
     expect(subject.id).toBe('t1');

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from '../../../../helpers/dayjs';
 import { DATE_FORMAT } from '../../../../helpers/consts';
-import { actions as mdbActions } from '../../../../redux/modules/mdb';
+import { actions as mdbActions, loadDatepickerCO } from '../../../../redux/modules/mdb';
 import ButtonDayPicker from '../../../shared/DayPicker/ButtonDayPicker';
 import { canonicalLink } from '../../../../helpers/links';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
@@ -48,7 +48,7 @@ const LessonDatePicker = () => {
 
   const fetchNextCO = date => {
     const filmDate = dayjs.utc(date);
-    dispatch(mdbActions.fetchDatepickerCO({
+    dispatch(loadDatepickerCO({
       start_date: filmDate.format(DATE_FORMAT),
       end_date  : filmDate.format(DATE_FORMAT)
     }));
