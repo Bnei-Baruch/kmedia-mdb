@@ -16,9 +16,10 @@ const LANG_MAP = {
   '': '',
 };
 
+// path: a string, or a location from canonicalLink ({ pathname, search }).
 function kmRedirect(req, res, path) {
   const lang = LANG_MAP[req.params.lang || ''];
-  let p      = path;
+  let p      = typeof path === 'string' ? path : `${path.pathname}${path.search ? `?${path.search}` : ''}`;
   if (!lang && p.startsWith('/')) {
     p = p.substring(1);
   }
