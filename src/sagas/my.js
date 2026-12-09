@@ -1,4 +1,4 @@
-import { call, put, select, takeEvery, takeLatest } from 'redux-saga/effects';
+import { call, put, putResolve, select, takeEvery, takeLatest } from 'redux-saga/effects';
 
 import { actions, types } from '../redux/modules/my';
 import Api from '../helpers/Api';
@@ -14,7 +14,7 @@ import {
   MY_NAMESPACE_SUBSCRIPTIONS
 } from '../helpers/consts';
 import { updateQuery } from './helpers/url';
-import { fetchViewsByUIDs } from './recommended';
+import { loadViews } from '../redux/api/helpers';
 import { settingsGetContentLanguagesSelector, settingsGetUILangSelector } from '../redux/selectors';
 
 const NAMESPACE = 'my_sagas';
@@ -102,7 +102,7 @@ export function* fetch(action) {
     yield put(actions.fetchSuccess({ namespace, addToList, ...data }));
 
     try {
-      yield fetchViewsByUIDs(cu_uids);
+      yield putResolve(loadViews(cu_uids));
     } catch (err) {
       logger.error(NAMESPACE, 'error on recommendation service', err);
     }
