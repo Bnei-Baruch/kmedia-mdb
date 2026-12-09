@@ -1,5 +1,5 @@
 import { backendApi } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import { actions as mdbActions } from '../modules/mdb';
 import { langParams } from './helpers';
 import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
@@ -15,7 +15,7 @@ export const mdbApi = backendApi.injectEndpoints({
       queryFn: async ({ id, ...langs }, api, _extra, baseQuery) => {
         const guard = mdbWriteGuard(api, langs.contentLanguages);
         api.dispatch(mdbActions.unitRequested(id));
-        const res = await baseQuery(`content_units/${id}?${Requests.makeParams(langParams(langs))}`);
+        const res = await baseQuery(`content_units/${id}?${makeParams(langParams(langs))}`);
         if (guard.stale()) {
           return STALE_RESPONSE; // the wipe already cleared its wip
         }
@@ -36,7 +36,7 @@ export const mdbApi = backendApi.injectEndpoints({
 
       queryFn: async ({ uiLanguage, contentLanguages, ...params }, api, _extra, baseQuery) => {
         const guard = mdbWriteGuard(api, contentLanguages);
-        const res = await baseQuery(`labels?${Requests.makeParams({
+        const res = await baseQuery(`labels?${makeParams({
           ...params,
           ...langParams({ uiLanguage, contentLanguages })
         })}`);
@@ -63,7 +63,7 @@ export const mdbApi = backendApi.injectEndpoints({
 
       queryFn: async ({ contentType, uiLanguage, contentLanguages }, api, _extra, baseQuery) => {
         const guard = mdbWriteGuard(api, contentLanguages);
-        const res   = await baseQuery(`collections?${Requests.makeParams({
+        const res   = await baseQuery(`collections?${makeParams({
           page_no     : 1,
           page_size   : 1000,
           content_type: contentType,

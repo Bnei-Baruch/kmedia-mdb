@@ -1,5 +1,5 @@
 import { backendApi } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 
 export const statsApi = backendApi.injectEndpoints({
   endpoints: builder => ({
@@ -7,7 +7,7 @@ export const statsApi = backendApi.injectEndpoints({
     // saga's per-namespace "fetch once" bookkeeping.
     unitsStats: builder.query({
       query: ({ contentTypes, ...rest }) =>
-        `stats/cu_class?${Requests.makeParams({ content_type: contentTypes, ...rest })}`
+        `stats/cu_class?${makeParams({ content_type: contentTypes, ...rest })}`
     })
   })
 });

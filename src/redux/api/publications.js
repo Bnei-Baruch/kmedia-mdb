@@ -1,5 +1,5 @@
 import { backendApi } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import { langParams } from './helpers';
 import { HOME_REFRESH_MS } from './home';
 
@@ -7,7 +7,7 @@ import { HOME_REFRESH_MS } from './home';
 // back to it within that time needs no request.
 const FEED_CACHE_SECONDS = HOME_REFRESH_MS / 1000;
 
-const listParams = ({ pageNo = 1, pageSize, filterParams = {}, uiLanguage, contentLanguages, ...rest }) => Requests.makeParams({
+const listParams = ({ pageNo = 1, pageSize, filterParams = {}, uiLanguage, contentLanguages, ...rest }) => makeParams({
   page_no  : pageNo,
   page_size: pageSize,
   ...rest,

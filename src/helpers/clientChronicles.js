@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { ulid } from 'ulid';
-import { chroniclesBackendEnabled } from './Api';
+import { chroniclesBackendEnabled } from './urls';
 import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 

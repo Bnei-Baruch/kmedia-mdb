@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux';
 
 import { LANG_ENGLISH, LANG_HEBREW, LANG_RUSSIAN } from '../../../helpers/consts';
-import { assetUrl } from '../../../helpers/Api';
+import { assetUrl } from '../../../helpers/urls';
 import SectionHeader from '../../shared/SectionHeader';
 import { settingsGetUILangSelector } from '../../../redux/selectors';
 

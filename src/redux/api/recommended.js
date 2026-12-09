@@ -1,5 +1,5 @@
 import { anyUrlQuery, backendApi } from './backendApi';
-import Api, { feedUrl } from '../../helpers/Api';
+import { feedUrl } from '../../helpers/urls';
 import { AB_RECOMMEND_NEW, AB_RECOMMEND_RANDOM } from '../../helpers/ab-testing';
 import {
   CT_LESSONS_SERIES,
@@ -74,6 +74,34 @@ const SERIES_FEED = [
 
 const missingIds = (items, isType, has) => [...new Set(items.filter(x => x && isType(x.content_type)).map(x => x.uid))].filter(uid => !has(uid));
 
+// The feed's recommend request body.
+const recommendRequestData = (
+  {
+    uid,
+    languages,
+    skipUids: skip_uids,
+    size    : more_items,
+    spec,
+    specs,
+    watchingNowMin: watching_now_min,
+    popularMin    : popular_min
+  }
+) => ({
+  more_items,
+  'current_feed': [],
+  'options'     : {
+    'recommend': {
+      uid
+    },
+    languages,
+    skip_uids,
+    spec,
+    specs,
+    watching_now_min,
+    popular_min
+  }
+});
+
 export const recommendedApi = backendApi.injectEndpoints({
   endpoints: builder => ({
     /**
@@ -93,7 +121,7 @@ export const recommendedApi = backendApi.injectEndpoints({
           variant, isLesson: UNIT_LESSONS_TYPE.includes(contentType), sources, sourcesCollections, tags, collections
         });
 
-        const requestData = Api.recommendedRequestData({
+        const requestData = recommendRequestData({
           uid           : id,
           languages     : contentLanguages,
           skipUids      : skip,
