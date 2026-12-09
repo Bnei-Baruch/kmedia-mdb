@@ -4,7 +4,6 @@ import { useParams } from 'react-router-dom';
 
 import { CT_ARTICLE } from '../../../../../helpers/consts';
 import { useUnitListQuery } from '../../../../../redux/api/lists';
-import { toWipErr } from '../../../../../redux/api/errors';
 import { unitListPageArgs } from '../../../../Pages/UnitList/useUnitList';
 import { loadCollection } from '../../../../../redux/modules/mdb';
 import CollectionHeader from '../../../../Pages/Collection/Header';
@@ -42,7 +41,7 @@ const PublicationCollection = () => {
     }
   }, [id, mdbWip, dispatch]);
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
 
   return (
     <SectionFiltersWithMobile
