@@ -1,15 +1,13 @@
-import { replace } from '@lagunovsky/redux-react-router';
-
-import { getQuery, stringify } from '../../helpers/url';
+import { getQuery, toSearch } from '../../helpers/url';
 import { actions as myActions } from '../modules/my';
 
 /** A personal list's page goes into the url (page 1 is no page param). */
 export const startMyListeners = startListening => startListening({
   actionCreator: myActions.setPage,
-  effect       : ({ payload: { pageNo } }, { dispatch, getState }) => {
-    const query = { ...getQuery(getState().router.location), page: pageNo > 1 ? pageNo : null };
+  effect       : ({ payload: { pageNo } }, { extra: { history } }) => {
+    const { location } = history;
+    const query        = { ...getQuery(location), page: pageNo > 1 ? pageNo : null };
 
-    const { state, hash } = (typeof window !== 'undefined') && window.location;
-    dispatch(replace({ search: stringify(query), state, hash }));
+    history.replace({ search: toSearch(query), hash: location.hash }, location.state);
   }
 });

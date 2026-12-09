@@ -1,5 +1,4 @@
 import { createMemoryHistory } from 'history';
-import { onLocationChanged } from '@lagunovsky/redux-react-router';
 
 import { createStore } from '../createStore';
 import { mockServer } from '../../testing/server';
@@ -13,8 +12,6 @@ const urlQuery  = history => getQuery(history.location);
 const makeStore = (path = '/en/search?q=love&search_type=agentic_rapid') => {
   const history = createMemoryHistory({ initialEntries: [path] });
   const store   = createStore(undefined, history);
-  // As ReduxRouter does in the app: state.router follows the history.
-  history.listen(({ location, action }) => store.dispatch(onLocationChanged(location, action)));
   return { store, history };
 };
 
