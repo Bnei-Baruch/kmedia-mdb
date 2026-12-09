@@ -82,46 +82,61 @@ Priorities come from real usage in `~/projects/archive-analytics/findings.md` (C
 - **Unit page tabs per week** (users): transcription 1832, downloads 1097, sources 856, summary 148, research 6.
 - Recommendations and "My" as a path to content — ≤2%; "My" is used by logged-in users only.
 
+Implemented in PR #1217: `e2e/with-text/text-functional.spec.ts`, `e2e/player/player-functional-{desktop,mobile}.spec.ts`.
+Run them with `--workers=1` locally: with 4 workers the dev server can't keep up with video streams and pages time out.
+
 ## WithText — P1
-- [ ] Direct open of `/sources/<uid>` as the first page (cold load, SSR): text, title, TOC render; no console errors
-- [ ] Quote link `?srchstart=…&srchend=…`: fragment highlighted and scrolled into view (17% of entries)
-- [ ] Create a quote link: select text → share/copy → URL has `srchstart`/`srchend`; opening it highlights the same text
-- [ ] TOC: click a chapter → scrolls to it, URL updated; back/forward restores position
-- [ ] Text settings: zoom ± changes font size, font and theme change; settings persist after reload
-- [ ] Search on page: type → highlights, next/prev, counter, close clears highlight
-- [ ] Toolbar on desktop stays sticky while reading a long text (fix existing `y=12162` failure first)
-- [ ] Open the same source in he/ru/en/es UI: text direction (`rtl` for he), text language matches
+- [x] Direct open of `/sources/<uid>` as the first page (cold load, SSR): text, title, TOC render; no console errors
+- [x] Quote link `?srchstart=…&srchend=…`: fragment highlighted and scrolled into view (17% of entries)
+- [x] Create a quote link: select text → share/copy → URL has `srchstart`/`srchend`; opening it highlights the same text
+- [x] TOC: click a chapter → opens it, URL updated
+- [ ] TOC: back/forward restores position
+- [x] Text settings: zoom ±, theme; theme persists after reload
+- [ ] **Bug:** font sans-serif has no effect (`.is-sans-serif` has no CSS rule, `.en_styles` forces Georgia; prod too) — test is `test.fail()`
+- [x] Search on page: type → highlights, next/prev, counter, close clears highlight
+- [x] Toolbar on desktop hides while scrolling down and comes back on scroll up (same as prod, not sticky)
+- [x] Hebrew UI: `rtl`, `lang=he`
+- [ ] Same check for ru/es UI
 ## WithText — P2
-- [ ] Language switch of the text (`LanguageTextBtn`) — rare (1–2%), but must not break
+- [x] Language switch of the text (`LanguageTextBtn`) — rare (1–2%), but must not break
 - [ ] Scan toggle: PDF scan shows, zoom, download
-- [ ] Copy link / share (new clipboard code from PR #1211), download text (200 + content type), print (stub `window.print`)
+- [x] Copy link to selection, download text, print (stub `window.print`)
+- [ ] Share modal
 - [ ] Auto-scroll start/stop/speed, scroll-to-top button
-- [ ] Anonymous: bookmark / note / label → login prompt
+- [x] Anonymous: bookmark → login prompt (desktop toolbar and mobile "more" menu)
+- [ ] Anonymous: note / label → login prompt
 ## WithText — P3 (needs a Keycloak test user)
 - [ ] Notes: create, edit, delete; bookmarks and labels show up in "My"
 
 ## WithPlayer — P1
-- [ ] Mobile (iPhone UA): play → timecode moves, pause stops it; tap shows/hides controls (65% of today's lesson views are mobile)
-- [ ] Audio language / translator track: switching language changes the file; choice persists for the next unit
-- [ ] Audio ↔ video (`MediaTypeControl`): source changes, `mediaType` in URL, `AudioBg` for audio
-- [ ] Fragment link `?sstart=…&send=…`: starts at `sstart`, `SlicesBar` shows the slice, stops/marks at `send`
-- [ ] Create a fragment: share panel start/end → copy URL contains `sstart`/`send`; reset to full clears them
-- [ ] Next part: next button / playlist item switches unit, URL and title; auto-advance at the end of the file
-- [ ] Seek: progress bar click and ±10s buttons change current time
-- [ ] Materials tabs in usage order — transcription, downloads, sources, summary: each renders real content
+- [x] Mobile (iPhone UA): play → timecode moves, pause stops it; tap shows/hides controls (65% of today's lesson views are mobile)
+- [x] Audio language / translator track: switching changes the HLS audio track; choice persists for the next unit
+- [ ] Check: the language is not kept after page reload (back to the UI language) — intended?
+- [x] Audio ↔ video (`MediaTypeControl`): source changes (`no_video=true`), `mediaType` in URL
+- [x] Fragment link `?sstart=…&send=…`: starts at `sstart`, `SlicesBar` shows the slice (desktop and mobile)
+- [ ] Stops at `send`
+- [x] Create a fragment: share panel start → URL contains `sstart`; reset to full clears it
+- [x] Next part: next button (desktop), playlist tab (mobile)
+- [ ] Auto-advance at the end of the file
+- [x] Seek: progress bar click and ±5s buttons change current time
+- [x] Materials tabs in usage order — transcription, downloads, sources, summary: each renders real content
       (fix `networkidle` timeouts first); `?activeTab=` opens the right tab
-- [ ] Downloads: links answer 200 (HEAD), language filter works
+- [x] Downloads: links answer (ranged GET — the CDN returns 405 for HEAD)
+- [ ] Downloads: language filter works
 ## WithPlayer — P2
-- [ ] Rate: `video.playbackRate` really changes (not only the CSS class); quality and subtitles toggles
-- [ ] Lesson date picker opens the lesson of the chosen date
+- [x] Rate: `video.playbackRate` really changes
+- [ ] Quality and subtitles toggles
+- [x] Lesson date picker opens the lesson of the chosen date (Asia/Jerusalem and America/New_York) — **bug found and fixed in #1217**: east of UTC it opened the previous day
 - [ ] Transcription tab → WithText features work inside the unit page (search, settings)
 - [ ] Recommendations load and a click opens another unit (low usage, smoke only)
-- [ ] Anonymous: save to playlist / tag → `NeedToLoginModal`
+- [x] Anonymous: save to playlist → login prompt
+- [ ] Tag for anonymous opens the tagging panel, not a login prompt — check if intended
 
 ## Both pages
 - [ ] No console errors (filter CookieYes on localhost), no hydration error #418
-- [ ] SSR: correct `<title>`, `og:*`, canonical for source and unit pages
-- [ ] Back/forward restores state: tab, time, language, scroll position
+- [x] SSR: `<title>`, `og:*`, canonical for the unit page; text and `<article lang>` for the source page
+- [ ] **Bug:** back/forward changes `?activeTab` but not the active tab (prod too) — test is `test.fail()`
+- [ ] Back/forward restores time, language, scroll position
 
 ## Chronicles events in e2e
 Intercept `POST …/appends` and assert the payload, so analytics doesn't break silently during refactors (RTK stack, PR #1180–1215).
