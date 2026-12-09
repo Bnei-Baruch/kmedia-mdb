@@ -25,10 +25,25 @@ const readBody = async (res, responseType) => {
   }
 };
 
+// Like axios: a header given as undefined or null is left out (fetch would send "undefined").
+const cleanHeaders = headers => Object.fromEntries(
+  Object.entries(headers || {}).filter(([, v]) => v !== undefined && v !== null)
+);
+
+const hasHeader = (headers, name) => Object.keys(headers).some(k => k.toLowerCase() === name);
+
 export const request = async ({ url, method = 'GET', headers, data, responseType }) => {
-  const init = { method, headers };
+  const init = { method, headers: cleanHeaders(headers) };
   if (data !== undefined && method !== 'GET') {
-    init.body = typeof data === 'string' ? data : JSON.stringify(data);
+    if (typeof data === 'string') {
+      init.body = data;
+    } else {
+      // Like axios: an object goes as json, with the json content type unless one is given.
+      init.body = JSON.stringify(data);
+      if (!hasHeader(init.headers, 'content-type')) {
+        init.headers['Content-Type'] = 'application/json';
+      }
+    }
   }
 
   let res;
