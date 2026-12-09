@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { ulid } from 'ulid';
-import { chroniclesBackendEnabled } from './Api';
+import { CHRONICLES_BACKEND, chroniclesBackendEnabled } from './Api';
 import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 
@@ -32,12 +32,12 @@ const FLOWS = [
   {
     start   : 'unit-page-enter',
     end     : 'unit-page-leave',
-    subFlows: ['player-play', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['player-play', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   {
     start   : 'collection-page-enter',
     end     : 'collection-page-leave',
-    subFlows: ['collection-unit-selected', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['collection-unit-selected', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   { start: 'collection-unit-selected', end: 'collection-unit-unselected', subFlows: ['player-play', 'user-inactive'] },
   { start: 'player-play', end: 'player-stop', subFlows: ['mute-unmute', 'user-inactive'] },
@@ -64,6 +64,8 @@ const SUBFLOWS     = new Map(Object.entries(FLOWS.reduce((acc, flow) => {
 
 const MAX_INACTIVITY_MS = 60 * 1000; // Minute in milliseconds.
 const APPENDS_FLUSH_MS  = 60 * 1000; // Minute in milliseconds.
+// Browsers cap the total body of keepalive requests at 64KB.
+const KEEPALIVE_MAX_BYTES = 60 * 1024;
 
 export default class ClientChronicles {
   constructor(history, store) {
@@ -112,7 +114,8 @@ export default class ClientChronicles {
       }
     }, APPENDS_FLUSH_MS);
 
-    window.addEventListener('beforeunload', () => {
+    // pagehide (unlike beforeunload) also fires on mobile when the tab is closed or put in the background.
+    window.addEventListener('pagehide', () => {
       this.sessionActivities.add('beforeunload');
       if (this.currentPathname) {
         // Sync is false here because it will be sent together with user-inactive append.
@@ -125,7 +128,8 @@ export default class ClientChronicles {
         }
       }
 
-      this.append('user-inactive', { activities: Array.from(this.sessionActivities) }, /* sync= */ true);
+      this.append('user-inactive', { activities: Array.from(this.sessionActivities) });
+      this.flushAppendsOnUnload();
       store.dispatch(actions.userInactive());
     }, true);
 
@@ -149,7 +153,7 @@ export default class ClientChronicles {
     this.currentPathname = window.location.pathname;
     this.appendPage('enter');
     history.listen(historyEvent => {
-      if (historyEvent.pathname !== this.currentPathname) {
+      if (historyEvent.location.pathname !== this.currentPathname) {
         if (this.currentPathname) {
           store.dispatch(actions.pauseOnLeave());
           this.appendPage('leave');
@@ -284,7 +288,7 @@ export default class ClientChronicles {
     let prefix = 'collection-';
     let match  = this.currentPathname.match(/\/(latest)$|\/c\/([a-zA-Z0-9]{8})$/);
     if (match) {
-      data.collection_uid = match[1];
+      data.collection_uid = match[1] || match[2];
     } else {
       match  = this.currentPathname.match(/\/cu\/([a-zA-Z0-9]{8})$/);
       prefix = 'unit-';
@@ -340,7 +344,7 @@ export default class ClientChronicles {
     return this.isPlayerPlaying() || this.lastEventType().eventType !== 'user-inactive';
   }
 
-  async flushAppends(sync = false) {
+  takeAppends() {
     const nowTimestampMs           = Date.now();
     const appends                  = {
       append_requests: this.timestampedAppends.map(timestampAppend => ({
@@ -350,7 +354,29 @@ export default class ClientChronicles {
     };
     // Clear bulk without checking whether post worked or not.
     this.timestampedAppends.length = 0;
+    return appends;
+  }
 
+  // A regular request is cancelled when the page goes away; keepalive lets it finish.
+  flushAppendsOnUnload() {
+    if (!this.timestampedAppends.length) {
+      return;
+    }
+
+    const appends = this.takeAppends();
+    const body    = JSON.stringify(appends);
+    if (new TextEncoder().encode(body).length > KEEPALIVE_MAX_BYTES) {
+      this.store.dispatch(chroniclesApi.endpoints.appends.initiate(appends));
+      return;
+    }
+
+    const url = `${CHRONICLES_BACKEND.replace(/\/$/, '')}/appends`;
+    fetch(url, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'application/json' } })
+      .catch(err => logger.error(NAMESPACE, 'flushAppendsOnUnload', err));
+  }
+
+  async flushAppends(sync = false) {
+    const appends = this.takeAppends();
     const promise = this.store.dispatch(chroniclesApi.endpoints.appends.initiate(appends));
     if (sync) {
       await promise;

@@ -14,7 +14,7 @@ const paramsFromLocation = location => {
 
 const activeFromDefault = items => (items.length > 0 ? items[0].name : null);
 
-const TabsMenu = ({ items = [], active = '' }) => {
+const TabsMenu = ({ items = [], active = '', onSelect }) => {
   const location = useLocation();
   const { activeLocation, isHighLighted } = paramsFromLocation(location);
 
@@ -23,7 +23,10 @@ const TabsMenu = ({ items = [], active = '' }) => {
     || activeFromDefault(items);
 
   const [internalActive, setInternalActive] = useState(computedActive);
-  const handleActiveChange = useCallback((e, { name }) => setInternalActive(name), []);
+  const handleActiveChange = useCallback((e, { name }) => {
+    if (name !== internalActive) onSelect?.(name);
+    setInternalActive(name);
+  }, [internalActive, onSelect]);
 
   const scrollRef = useRef();
 
@@ -66,6 +69,7 @@ TabsMenu.propTypes = {
     component: PropTypes.node.isRequired,
   })),
   active: PropTypes.string,
+  onSelect: PropTypes.func,
 };
 
 export default TabsMenu;
