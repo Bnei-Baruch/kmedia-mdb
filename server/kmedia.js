@@ -1,4 +1,5 @@
 import { Requests } from '../src/helpers/Api.js';
+import { makeParams } from '../src/helpers/urls.js';
 import { canonicalLink } from '../src/helpers/links.js';
 
 const BASE_URL = process.env.REACT_APP_BASE_URL;
@@ -35,7 +36,7 @@ export async function kmediaContainer(req, res, next) {
       kmRedirect(req, res, '/');
       break;
     default:
-      await Requests.get(`content_units?${Requests.makeParams({ kmedia_id: req.params.cnID })}`)
+      await Requests.get(`content_units?${makeParams({ kmedia_id: req.params.cnID })}`)
         .then(resp => {
           const { data: { total, content_units: cus } } = resp;
           if (total === 1) {
@@ -59,11 +60,11 @@ export async function kmediaSearch(req, res, next) {
 
   if (search.query_string) {
     // free text search
-    kmRedirect(req, res, `/search?${Requests.makeParams({ q: search.query_string })}`);
+    kmRedirect(req, res, `/search?${makeParams({ q: search.query_string })}`);
     return;
   } else if (search.catalog_ids) {
     // catalog mode
-    await Requests.get(`collections?${Requests.makeParams({ kmedia_id: search.catalog_ids })}`)
+    await Requests.get(`collections?${makeParams({ kmedia_id: search.catalog_ids })}`)
       .then(resp => {
         const { data: { total, collections: cs } } = resp;
         if (total === 1) {
