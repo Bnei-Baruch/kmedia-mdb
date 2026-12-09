@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import Api from '../../helpers/Api';
+import { ask, change } from '../api/personalApi';
 import logger from '../../logger/logger.js';
 import { FETCH_SUBJECT } from './textPage';
 import { selectors as authSelectors } from './auth';
@@ -103,15 +103,10 @@ export const selectors = myNotesService.getSelectors();
 
 const tokenOf = getState => authSelectors.getToken(getState().auth);
 
-// Requests.auth hands back a failed request instead of rejecting.
-const callNotes = async (params, token, method) => {
-  const res = await Api.myNotes({ ...params }, token, method);
-  if (res instanceof Error) {
-    throw res;
-  }
-
-  return res.data;
-};
+// The personal API adds the token; a failure rejects.
+const callNotes = (dispatch, params, method = 'GET') => (
+  method === 'GET' ? ask(dispatch, 'notes', params) : change(dispatch, 'changeNote', { params, method })
+);
 
 // The user's notes on a text: { subject_uid, language }.
 export const loadNotes = params => async (dispatch, getState) => {
@@ -120,7 +115,7 @@ export const loadNotes = params => async (dispatch, getState) => {
   if (!token) return;
 
   try {
-    const { items = [] } = await callNotes(params, token);
+    const { items = [] } = await callNotes(dispatch, params);
     dispatch(actions.fetchSuccess({ items }));
   } catch (err) {
     logger.error(NAMESPACE, err);
@@ -134,7 +129,7 @@ export const addNote = (content, properties) => async (dispatch, getState) => {
   if (!token) return;
 
   try {
-    const item = await callNotes({ content, ...properties }, token, 'POST');
+    const item = await callNotes(dispatch, { content, ...properties }, 'POST');
     dispatch(actions.addSuccess({ item }));
   } catch (err) {
     logger.error(NAMESPACE, err);
@@ -146,7 +141,7 @@ export const editNote = (content, id) => async (dispatch, getState) => {
   if (!token) return;
 
   try {
-    const item = await callNotes({ content, id }, token, 'PUT');
+    const item = await callNotes(dispatch, { content, id }, 'PUT');
     dispatch(actions.editSuccess({ item }));
   } catch (err) {
     logger.error(NAMESPACE, err);
@@ -158,7 +153,7 @@ export const removeNote = id => async (dispatch, getState) => {
   if (!token) return;
 
   try {
-    await callNotes({ id }, token, 'DELETE');
+    await callNotes(dispatch, { id }, 'DELETE');
     dispatch(actions.removeSuccess(id));
   } catch (err) {
     logger.error(NAMESPACE, err);

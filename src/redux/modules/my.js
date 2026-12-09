@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 import Api from '../../helpers/Api';
+import { ask, change } from '../api/personalApi';
 import logger from '../../logger/logger.js';
 import {
   IsCollectionContentType,
@@ -201,15 +202,12 @@ export const selectors = mySlice.getSelectors();
 
 const tokenOf = getState => authSelectors.getToken(getState().auth);
 
-// Requests.auth hands back a failed request instead of rejecting.
-const callMy = async (namespace, params, token, method) => {
-  const res = await Api.my(namespace, { ...params }, token, method);
-  if (res instanceof Error) {
-    throw res;
-  }
-
-  return res.data;
-};
+// The personal API adds the token; a failure rejects.
+const callMy = (dispatch, namespace, params, method = 'GET') => (
+  method === 'GET'
+    ? ask(dispatch, 'my', { namespace, params })
+    : change(dispatch, 'changeMy', { namespace, params, method })
+);
 
 const languagesOf = getState => {
   const { settings } = getState();
@@ -272,7 +270,7 @@ export const loadMy = (namespace, params = {}) => async (dispatch, getState) => 
 
   let cuIds;
   try {
-    const data = await callMy(namespace, query, token);
+    const data = await callMy(dispatch, namespace, query);
     if (!data?.items) {
       dispatch(actions.fetchSuccess({ namespace, items: [] }));
       return;
@@ -307,7 +305,7 @@ export const loadMyOne = (namespace, params) => async (dispatch, getState) => {
   if (!token || !params?.id) return;
 
   try {
-    const item  = await callMy(namespace, params, token);
+    const item  = await callMy(dispatch, namespace, params);
     const cuIds = namespace === MY_NAMESPACE_PLAYLISTS ? (item.items?.map(x => x.content_unit_uid) || []) : [];
     await loadUnits(dispatch, getState, cuIds, { with_files: true });
     dispatch(actions.fetchOneSuccess({ namespace, item }));
@@ -322,7 +320,7 @@ export const addMy = (namespace, params) => async (dispatch, getState) => {
   if (!token) return;
 
   try {
-    const item = await callMy(namespace, params, token, 'POST');
+    const item = await callMy(dispatch, namespace, params, 'POST');
     dispatch(actions.addSuccess({ namespace, item }));
   } catch (err) {
     logger.error(NAMESPACE, err);
@@ -335,7 +333,7 @@ export const editMy = (namespace, params) => async (dispatch, getState) => {
   if (!token) return;
 
   try {
-    const item = await callMy(namespace, params, token, 'PUT');
+    const item = await callMy(dispatch, namespace, params, 'PUT');
     dispatch(actions.editSuccess({ namespace, item, changeItems: params.changeItems }));
   } catch (err) {
     logger.error(NAMESPACE, err);
@@ -348,7 +346,7 @@ export const removeMy = (namespace, { key, ...params }) => async (dispatch, getS
   if (!token) return;
 
   try {
-    const data = await callMy(namespace, params, token, 'DELETE');
+    const data = await callMy(dispatch, namespace, params, 'DELETE');
     if (namespace === MY_NAMESPACE_PLAYLISTS && params.changeItems) {
       dispatch(actions.fetchOneSuccess({ namespace, item: data }));
     } else {
@@ -362,7 +360,7 @@ export const removeMy = (namespace, { key, ...params }) => async (dispatch, getS
 // How many reactions units have: { uids, type }. Needs no token.
 export const loadReactionsCount = params => async dispatch => {
   try {
-    const { data } = await Api.reactionsCount(params);
+    const data = await ask(dispatch, 'reactionsCount', params);
     dispatch(actions.reactionsCountSuccess(data));
   } catch (err) {
     logger.error(NAMESPACE, err);
