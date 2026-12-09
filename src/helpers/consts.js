@@ -835,3 +835,9 @@ export const TEXT_PAGE_ADDITIONS_MODS = {
 
 export const LOCALSTORAGE_KEY_ADDITIONS_MODS = 'additions_mods_localstorage_key';
 export const POPOVER_CONFIRMATION_TIMEOUT    = 2500;
+
+// The lessons page lists daily lessons as collections, or their parts as
+// units (when a filter only units have is set), with these other types.
+const LESSONS_PAGE_OTHER_CTS      = [CT_VIRTUAL_LESSON, CT_WOMEN_LESSON, CT_LECTURE, CT_LESSONS_SERIES];
+export const LESSON_AS_COLLECTION = [CT_DAILY_LESSON, ...LESSONS_PAGE_OTHER_CTS];
+export const LESSON_AS_UNIT       = [CT_LESSON_PART, ...LESSONS_PAGE_OTHER_CTS];

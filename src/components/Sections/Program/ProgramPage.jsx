@@ -1,28 +1,21 @@
-import isEqual from 'lodash/isEqual';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
 
 import { PAGE_NS_PROGRAMS } from '../../../helpers/consts';
-import { usePrevious } from '../../../helpers/utils';
-import { actions } from '../../../redux/modules/lists';
+import { collectionListArgs, useUnitListQuery } from '../../../redux/api/lists';
+import { toWipErr } from '../../../redux/api/errors';
 
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import PageHeader from '../../Pages/Collection/Header';
 import Pagination from '../../Pagination/Pagination';
 import ResultsPageHeader from '../../Pagination/ResultsPageHeader';
-import { getPageFromLocation } from '../../Pagination/withPagination';
 import SectionFiltersWithMobile from '../../shared/SectionFiltersWithMobile';
 import { getWipErr } from '../../shared/WipErr/WipErr';
+import { useListPage } from '../../shared/useListPage';
 import Filters from './Filters';
 import ItemOfList from './ItemOfList';
-import {
-  settingsGetContentLanguagesSelector,
-  mdbGetDenormCollectionSelector,
-  listsGetNamespaceStateSelector,
-  filtersGetNotEmptyFiltersSelector,
-  settingsGetPageSizeSelector
-} from '../../../redux/selectors';
+import { mdbGetDenormCollectionSelector } from '../../../redux/selectors';
 
 const ProgramPage = () => {
   const { id: cid } = useParams();
@@ -30,28 +23,12 @@ const ProgramPage = () => {
 
   const collection = useSelector(state => mdbGetDenormCollectionSelector(state, cid));
 
-  const { items, total, wip, err } = useSelector(state => listsGetNamespaceStateSelector(state, namespace)) || {};
-  const contentLanguages           = useSelector(settingsGetContentLanguagesSelector);
-  const pageSize                   = useSelector(settingsGetPageSizeSelector);
-  const selected                   = useSelector(state => filtersGetNotEmptyFiltersSelector(state, namespace), isEqual);
+  const buildArgs = useMemo(() => collectionListArgs(cid), [cid]);
+  const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(namespace, useUnitListQuery, buildArgs, [buildArgs]);
+  const { ids: items, total = 0 } = data || {};
+  const baseParams                = useMemo(() => ({ collection: [cid] }), [cid]);
 
-  const dispatch   = useDispatch();
-  const location   = useLocation();
-  const prevSel    = usePrevious(selected);
-  const setPage    = useCallback(pageNo => dispatch(actions.setPage(namespace, pageNo)), [namespace, dispatch]);
-  const pageNo     = useMemo(() => getPageFromLocation(location) || 1, [location]);
-  const baseParams = useMemo(() => ({ collection: [cid] }), [cid]);
-
-  useEffect(() => {
-    if (pageNo !== 1 && !!prevSel && prevSel !== selected) {
-      setPage(1);
-    } else {
-      dispatch(actions.fetchList(namespace, pageNo, { collection: cid, pageSize, withViews: true }));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentLanguages, pageNo, selected]);
-
-  const wipErr = getWipErr(wip, err);
+  const wipErr = getWipErr(isFetching, toWipErr(error));
 
   return (<>
     <PageHeader collection={collection} namespace={namespace} title="programs-collection"/>
