@@ -73,5 +73,3 @@ export const request = async ({ url, method = 'GET', headers, data, responseType
 
   return response;
 };
-
-export const get = (url, config = {}) => request({ ...config, url });

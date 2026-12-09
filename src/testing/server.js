@@ -1,8 +1,6 @@
-import axios from 'axios';
-
 /**
- * A fake backend for page tests. One route table answers both RTK Query
- * (global fetch) and the thunks still on axios, so a page renders with its real store.
+ * A fake backend for page tests. It replaces global fetch, which both RTK Query
+ * and the thunks (helpers/http) use, so a page renders with its real store.
  *
  *   const server = mockServer([
  *     [/\/home\?/, homeData],                       // 200 + json
@@ -13,7 +11,7 @@ import axios from 'axios';
  *   server.calls      // every url requested
  *   server.requests   // every request: { url, method, body }
  *   server.unmatched  // urls no route answered (404)
- *   server.close()    // puts the original fetch and axios adapter back
+ *   server.close()    // puts the original fetch back
  *
  * Anything that is not a reply() is a 200 json body, even an object with
  * status and body fields.
@@ -22,8 +20,8 @@ import axios from 'axios';
  * would be emptied between tests, so a server made in beforeAll would stop answering.
  */
 /**
- * A minimal fetch Response, enough for RTK's fetchBaseQuery. An undefined body
- * is empty, as with axios (JSON.stringify(undefined) would give undefined).
+ * A minimal fetch Response, enough for RTK's fetchBaseQuery and helpers/http.
+ * An undefined body is empty (JSON.stringify(undefined) would give undefined).
  */
 export const jsonResponse = (status, body) => ({
   ok     : status < 400,
@@ -59,7 +57,6 @@ export const mockServer = routes => {
     return value && typeof value.then === 'function' ? value.then(toResponse) : toResponse(value);
   };
 
-  const originalAdapter = axios.defaults.adapter;
   const originalFetch   = global.fetch;
 
   // A POST's json body is passed to route functions as request.body.
@@ -74,28 +71,12 @@ export const mockServer = routes => {
     return jsonResponse(status, body);
   };
 
-  axios.defaults.adapter = config => {
-    const url = axios.getUri(config);
-    return Promise.resolve(answer(url)).then(({ status, body }) => {
-      const response = { data: body, status, statusText: `${status}`, headers: {}, config };
-      if (status >= 400) {
-        const err    = new Error(`Request failed with status code ${status}`);
-        err.response = response;
-        err.config   = config;
-        throw err;
-      }
-
-      return response;
-    });
-  };
-
   return {
     calls,
     requests,
     unmatched,
     close() {
       global.fetch = originalFetch;
-      axios.defaults.adapter = originalAdapter;
     }
   };
 };
