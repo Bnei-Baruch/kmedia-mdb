@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Requests, cmsUrl } from '../../../helpers/Api';
+import { cmsUrl, imaginary } from '../../../helpers/urls';
 import Link from '../../Language/MultiLanguageLink';
 import * as shapes from '../../shapes';
 
@@ -9,7 +9,7 @@ export const getRandomLatestLesson = (width = 512, height = 288) => {
   const rand = Math.floor(Math.random() * Math.floor(31)) + 1;
   params.url = cmsUrl(`images/lesson/latest_lesson_${rand}.jpg`);
 
-  return Requests.imaginary('resize', params);
+  return imaginary('resize', params);
 };
 
 const LatestDailyLesson = ({ collection }) => {

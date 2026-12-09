@@ -1,5 +1,5 @@
 import Link from '../../Language/MultiLanguageLink';
-import { cmsUrl, Requests } from '../../../helpers/Api';
+import { cmsUrl, imaginary } from '../../../helpers/urls';
 import { publicFile } from '../../../helpers/utils';
 
 const renderHeader = (header, subHeader) => {
@@ -39,7 +39,7 @@ const Promoted = ({ banner }) => {
     imageFile = publicFile(imageFile);
   }
 
-  const src = Requests.imaginary('resize', {
+  const src = imaginary('resize', {
     url: imageFile,
     width: 512,
     height: 288,

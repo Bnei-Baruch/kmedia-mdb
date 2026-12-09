@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { loadPerson } from '../../../redux/modules/assets';
 import { getWipErr } from '../../shared/WipErr/WipErr';
-import { cmsUrl, Requests } from '../../../helpers/Api';
+import { cmsUrl, imaginary } from '../../../helpers/urls';
 import { publicFile } from '../../../helpers/utils';
 import { settingsGetContentLanguagesSelector, assetsGetPersonSelector } from '../../../redux/selectors';
 import Helmets from '../../shared/Helmets';
@@ -29,7 +29,7 @@ const convertImages = content => {
         imageFile = publicFile(imageFile);
       }
 
-      const src = Requests.imaginary('resize', {
+      const src = imaginary('resize', {
         url      : imageFile,
         width    : 160,
         height   : 200,

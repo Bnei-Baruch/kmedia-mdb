@@ -1,5 +1,5 @@
 import { backendApi } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import { CT_LESSONS_SERIES } from '../../helpers/consts';
 import { actions as mdbActions } from '../modules/mdb';
 import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
@@ -13,7 +13,7 @@ export const lessonsApi = backendApi.injectEndpoints({
 
       queryFn: async ({ uiLanguage, contentLanguages, withUnits = false }, api, _extra, baseQuery) => {
         const guard = mdbWriteGuard(api, contentLanguages);
-        const res = await baseQuery(`collections?${Requests.makeParams({
+        const res = await baseQuery(`collections?${makeParams({
           content_type     : CT_LESSONS_SERIES,
           ui_language      : uiLanguage,
           content_languages: contentLanguages,
