@@ -31,4 +31,31 @@ describe('kmedia redirects', () => {
 
     expect(res.redirect).toHaveBeenCalledWith(301, expect.stringMatching(/search\?q=a%20b$/));
   });
+
+  it('a unit by its kmedia id goes to the unit page', async () => {
+    server = mockServer([[/content_units\?kmedia_id=123$/, { total: 1, content_units: [{ id: 'u1', content_type: 'LESSON_PART' }] }]]);
+
+    const { res, next } = await run(kmediaContainer, { params: { cnID: '123', lang: 'en' } });
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith(301, expect.stringMatching(/en\/lessons\/cu\/u1$/));
+  });
+
+  it('a catalog goes to the collection page', async () => {
+    server = mockServer([[/collections\?kmedia_id=7$/, { total: 1, collections: [{ id: 'c1', content_type: 'DAILY_LESSON' }] }]]);
+
+    const { res, next } = await run(kmediaSearch, { params: { lang: 'en' }, query: { search: { catalog_ids: '7' } } });
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith(301, expect.stringMatching(/en\/lessons\/daily\/c\/c1\?ap=0$/));
+  });
+
+  it('without a language the path has no leading slash', async () => {
+    server = mockServer([[/content_units\?kmedia_id=123$/, { total: 1, content_units: [{ id: 'u1', content_type: 'LESSON_PART' }] }]]);
+
+    const { res, next } = await run(kmediaContainer, { params: { cnID: '123' } });
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith(301, expect.stringMatching(/[^/]lessons\/cu\/u1$/));
+  });
 });
