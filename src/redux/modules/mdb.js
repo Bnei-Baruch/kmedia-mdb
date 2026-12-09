@@ -18,6 +18,7 @@ import { isEmpty } from '../../helpers/utils';
 // Import the endpoint modules themselves: matching on the shared api's
 // endpoints only worked if something else had injected them first.
 import { simpleModeApi } from '../api/simpleMode';
+import { change } from '../api/personalApi';
 import { musicApi } from '../api/music';
 import { backendApi } from '../api/backendApi';
 
@@ -742,7 +743,7 @@ export const addLabel = params => async (dispatch, getState) => {
       throw new Error('token is required');
     }
 
-    await Api.mdbCreateLabel(params, token);
+    await change(dispatch, 'createLabel', params);
     await dispatch(loadLabels({ content_unit: params.content_unit, language: settingsSelectors.getUILang(getState().settings) }));
   } catch (err) {
     logger.error(NAMESPACE, err);
