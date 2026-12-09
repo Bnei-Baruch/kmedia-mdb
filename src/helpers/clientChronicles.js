@@ -6,6 +6,7 @@ import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 
 import { actions, CHRONICLES_AUTOCOMPLETE, CHRONICLES_RECOMMEND, CHRONICLES_SEARCH } from '../redux/modules/chronicles';
+import { actions as searchActions, SEARCH_TYPES } from '../redux/modules/search';
 import { types as authTypes } from '../redux/modules/auth';
 import { ClientChroniclesContext } from './app-contexts';
 import {
@@ -25,26 +26,27 @@ const FLOWS = [
   {
     start   : 'page-enter',
     end     : 'page-leave',
-    subFlows: ['recommend', 'search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download']
   },
   {
     start   : 'unit-page-enter',
     end     : 'unit-page-leave',
-    subFlows: ['player-play', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
+    subFlows: ['player-play', 'recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   {
     start   : 'collection-page-enter',
     end     : 'collection-page-leave',
-    subFlows: ['collection-unit-selected', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
+    subFlows: ['collection-unit-selected', 'recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   { start: 'collection-unit-selected', end: 'collection-unit-unselected', subFlows: ['player-play', 'user-inactive'] },
   { start: 'player-play', end: 'player-stop', subFlows: ['mute-unmute', 'user-inactive'] },
   { start: 'recommend', end: '', subFlows: ['recommend-selected'] },
   { start: 'search', end: '', subFlows: ['search-selected'] },
+  { start: 'reasoning-search', end: '', subFlows: ['reasoning-search-selected'] },
   { start: 'autocomplete', end: '', subFlows: ['autocomplete-selected'] }
 ];
 
-const PREV_HREF_EVENTS = ['page-leave', 'unit-page-leave', 'collection-page-leave', 'recommend-selected', 'search-selected'];
+const PREV_HREF_EVENTS = ['page-leave', 'unit-page-leave', 'collection-page-leave', 'recommend-selected', 'search-selected', 'reasoning-search-selected'];
 
 const FLOWS_BY_END = new Map(FLOWS.filter(flow => flow.end).map(flow => [flow.end, flow]));
 const SUBFLOWS     = new Map(Object.entries(FLOWS.reduce((acc, flow) => {
@@ -59,6 +61,22 @@ const SUBFLOWS     = new Map(Object.entries(FLOWS.reduce((acc, flow) => {
   });
   return acc;
 }, {})));
+
+// Compact reasoning (AI) search result: no highlights, summary or reasons.
+// session_id joins this event with the backend run log and with reasoning-search-selected events.
+export const reduceReasoningSearch = ({ searchResults = {}, query, searchType, requestKind, restored }) => ({
+  state         : 'completed',
+  session_id    : searchResults.session_id || '',
+  query         : query || searchResults.query || '',
+  is_rapid      : searchType === SEARCH_TYPES.AGENTIC_RAPID,
+  request_kind  : requestKind || 'initial',
+  restored      : !!restored,
+  cache_hit     : !!searchResults.cache_hit,
+  no_results    : !!searchResults.no_results,
+  followups_used: searchResults.followups_used || 0,
+  results       : (Array.isArray(searchResults.results) ? searchResults.results : [])
+    .map(({ mdb_uid, result_type, content_type, relevance }) => ({ mdb_uid, result_type, content_type, relevance }))
+});
 
 const MAX_INACTIVITY_MS = 60 * 1000; // Minute in milliseconds.
 const APPENDS_FLUSH_MS  = 60 * 1000; // Minute in milliseconds.
@@ -227,6 +245,19 @@ export default class ClientChronicles {
       this.append('search', appendData);
     }
 
+    if (searchActions.reasoningSearchSuccess.match(action)) {
+      this.append('reasoning-search', reduceReasoningSearch(action.payload));
+    }
+
+    if (searchActions.reasoningCanceled.match(action) && action.payload?.sessionId) {
+      this.append('reasoning-search', { state: 'canceled', session_id: action.payload.sessionId });
+    }
+
+    // Only a failed run (agenticSearch's reportFailure) carries a payload.
+    if (searchActions.reasoningFailure.match(action) && action.payload) {
+      this.append('reasoning-search', { state: 'failed', session_id: action.payload.sessionId || '' });
+    }
+
     if (action.type === CHRONICLES_AUTOCOMPLETE) {
       const { suggestions, request } = action.payload;
       const reducedSuggestions       = partialAssign({}, suggestions, {
@@ -272,6 +303,10 @@ export default class ClientChronicles {
 
   searchSelected(data) {
     this.append('search-selected', data);
+  }
+
+  reasoningSearchSelected(data) {
+    this.append('reasoning-search-selected', data);
   }
 
   autocompleteSelected(title, autocompleteId) {

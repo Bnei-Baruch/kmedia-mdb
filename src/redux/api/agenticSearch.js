@@ -203,7 +203,8 @@ const pollReasoningStatus = async (dispatch, getState, sessionId) => {
 };
 
 // stale: a newer search started (it may not have reached the store yet).
-const fetchReasoningResult = async (dispatch, getState, sessionId, query, searchType, stale = () => false) => {
+// restored: the session came from the url (a reload, a shared link), not from a run in this page.
+const fetchReasoningResult = async (dispatch, getState, sessionId, query, searchType, stale = () => false, restored = false) => {
   if (stale() || reasoningStatus(getState)?.session_id !== sessionId) {
     return;
   }
@@ -221,12 +222,15 @@ const fetchReasoningResult = async (dispatch, getState, sessionId, query, search
     return;
   }
 
-  dispatch(actions.reasoningSearchSuccess({ searchResults: data, query, searchType }));
+  // requestKind and restored are for Chronicles (the reducer reads the kind from the state).
+  const { requestKind } = reasoningState(getState);
+  dispatch(actions.reasoningSearchSuccess({ searchResults: data, query, searchType, requestKind, restored }));
 };
 
 const reportFailure = (dispatch, sessionId, err) => {
   dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(sessionId, err, responseStatus(err))));
-  dispatch(actions.reasoningFailure());
+  // sessionId: Chronicles logs the failed run.
+  dispatch(actions.reasoningFailure({ sessionId }));
 };
 
 // Polls a started session to its result. Runs on its own: a newer search
@@ -313,7 +317,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
         dispatch(actions.reasoningStatusUpdate(status));
         if (reasoningStatusCompleted(status)) {
           try {
-            await fetchReasoningResult(dispatch, getState, restoreSessionId, query, searchType, stale);
+            await fetchReasoningResult(dispatch, getState, restoreSessionId, query, searchType, stale, true);
             return;
           } catch (err) {
             if (!isNotFound(err)) {
@@ -424,7 +428,8 @@ export const cancelAgenticSearch = () => async (dispatch, getState) => {
   }
 
   // Shown at once; the polling sees it and stops.
-  dispatch(actions.reasoningCanceled());
+  // sessionId: Chronicles logs the canceled run.
+  dispatch(actions.reasoningCanceled({ sessionId }));
   try {
     await request(dispatch, 'reasoningCancel', sessionId);
     dispatch(setUrlSession(null));
