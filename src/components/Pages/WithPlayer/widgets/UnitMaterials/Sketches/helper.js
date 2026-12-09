@@ -1,4 +1,4 @@
-import { assetUrl, Requests } from '../../../../../../helpers/Api';
+import { assetUrl, imaginary } from '../../../../../../helpers/urls';
 import { physicalFile } from '../../../../../../helpers/utils';
 
 // converts images from server format (path, size) to ImageGallery format
@@ -15,7 +15,7 @@ export const imageGalleryItem = item => {
     alt = item.name;
   }
 
-  const thumbSrc = Requests.imaginary('thumbnail', { url: src, width: 100, stripmeta: true });
+  const thumbSrc = imaginary('thumbnail', { url: src, width: 100, stripmeta: true });
 
   return {
     original: src,

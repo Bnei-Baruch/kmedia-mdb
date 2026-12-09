@@ -1,5 +1,5 @@
 import { backendApi } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import { byIdsUrl, fetchViews } from './helpers';
 import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
 import { GenerateSearchId } from '../../helpers/search';
@@ -15,7 +15,7 @@ const idsOfType = (hits, types) => hits
 export const searchApi = backendApi.injectEndpoints({
   endpoints: builder => ({
     autocomplete: builder.query({
-      query            : ({ q, uiLanguage, contentLanguages }) => `autocomplete?${Requests.makeParams({
+      query            : ({ q, uiLanguage, contentLanguages }) => `autocomplete?${makeParams({
         q,
         ui_language      : uiLanguage,
         content_languages: contentLanguages
@@ -37,7 +37,7 @@ export const searchApi = backendApi.injectEndpoints({
         const { q, sortBy, uiLanguage, contentLanguages, deb, pageNo, pageSize = 20 } = arg;
         const guard = mdbWriteGuard(api, contentLanguages);
 
-        const res = await baseQuery(`search?${Requests.makeParams({
+        const res = await baseQuery(`search?${makeParams({
           q,
           ui_language      : uiLanguage,
           content_languages: contentLanguages,
@@ -99,10 +99,10 @@ export const searchApi = backendApi.injectEndpoints({
       query: sessionId => ({ url: 'search/reasoning/finish-now', method: 'POST', body: { session_id: sessionId } })
     }),
     reasoningStatus: builder.mutation({
-      query: sessionId => `search/reasoning/status?${Requests.makeParams({ session_id: sessionId, _: Date.now() })}`
+      query: sessionId => `search/reasoning/status?${makeParams({ session_id: sessionId, _: Date.now() })}`
     }),
     reasoningResult: builder.mutation({
-      query: sessionId => `search/reasoning/result?${Requests.makeParams({ session_id: sessionId, _: Date.now() })}`
+      query: sessionId => `search/reasoning/result?${makeParams({ session_id: sessionId, _: Date.now() })}`
     })
   })
 });

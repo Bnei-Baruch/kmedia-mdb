@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { API_BACKEND } from '../../helpers/Api';
+import { API_BACKEND } from '../../helpers/urls';
 
 // For urls outside API_BACKEND (CMS, feed). fetchBaseQuery keeps only
 // protocol urls as they are; a relative one, like the Docker build's

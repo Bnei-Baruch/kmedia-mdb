@@ -1,5 +1,5 @@
 import { backendApi } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import {
   CT_COLLECTIONS,
   CT_DAILY_LESSON,
@@ -21,7 +21,7 @@ import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
 
 const NAMESPACE = 'api_lists';
 
-const listUrl = (path, { params = {}, filterParams = {}, pageNo = 1, pageSize, uiLanguage, contentLanguages }) => `${path}?${Requests.makeParams({
+const listUrl = (path, { params = {}, filterParams = {}, pageNo = 1, pageSize, uiLanguage, contentLanguages }) => `${path}?${makeParams({
   page_no  : pageNo,
   page_size: pageSize,
   ...params,

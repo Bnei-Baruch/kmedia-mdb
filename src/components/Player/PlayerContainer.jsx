@@ -2,7 +2,7 @@ import { lazy, Suspense, useContext, useSyncExternalStore } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
-import { assetUrl } from '../../helpers/Api';
+import { assetUrl } from '../../helpers/urls';
 import { mdbGetDenormContentUnitSelector, playlistGetInfoSelector } from '../../redux/selectors';
 
 const PlayerContainerClient = lazy(() => import('./PlayerContainerClient'));

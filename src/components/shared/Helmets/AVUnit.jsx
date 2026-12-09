@@ -6,7 +6,7 @@ import { CT_DAILY_LESSON, getVideoRes } from '../../../helpers/consts';
 import { isEmpty, physicalFile } from '../../../helpers/utils';
 import { canonicalLink } from '../../../helpers/links';
 import { absoluteUrl, bcp47, isoDuration, seoText, SITE_URL } from '../../../helpers/seo';
-import { assetUrl, Requests } from '../../../helpers/Api';
+import { assetUrl, imaginary } from '../../../helpers/urls';
 import Basic from './Basic';
 import Image from './Image';
 import Video from './Video';
@@ -36,7 +36,7 @@ const buildSchema = ({ unit, description, uiLang, mediaFile, isVideo }) => {
     description : seoText(description || unit.name, 2000),
     url         : absoluteUrl(uiLang, pathname),
     thumbnailUrl: [
-      Requests.imaginary('thumbnail', { url: thumbnail, width: 1200, height: 630, nocrop: true }),
+      imaginary('thumbnail', { url: thumbnail, width: 1200, height: 630, nocrop: true }),
       thumbnail,
     ],
     uploadDate  : unit.film_date ? dayjs.utc(unit.film_date).format() : undefined,

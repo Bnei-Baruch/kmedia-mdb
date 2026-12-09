@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 
-import { assetUrl } from '../../../helpers/Api';
+import { assetUrl } from '../../../helpers/urls';
 import * as shapes from '../../shapes';
 import CollectionLogo from '../../shared/Logo/CollectionLogo';
 import Helmets from '../../shared/Helmets';
