@@ -46,8 +46,9 @@ const LessonDatePicker = () => {
     return null;
   }
 
+  // date is the picked calendar day at local midnight: format it in local time, not UTC
   const fetchNextCO = date => {
-    const filmDate = dayjs.utc(date);
+    const filmDate = dayjs(date);
     dispatch(mdbActions.fetchDatepickerCO({
       start_date: filmDate.format(DATE_FORMAT),
       end_date  : filmDate.format(DATE_FORMAT)

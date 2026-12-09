@@ -12,9 +12,10 @@ const ButtonDayPickerMobile = ({ value = null, label = '', onDayChange = noop, w
   const [selectedDate, setSelectedDate] = useState(null);
 
   const handleNativeDateInputChange = useCallback(event => {
-    const date = event.target.valueAsDate;
     // iOS "Reset" clears the input
-    if (!date) return;
+    if (!event.target.value) return;
+    // valueAsDate is UTC midnight; give callers local midnight like the desktop picker does
+    const date = dayjs(event.target.value).toDate();
     setSelectedDate(date);
     onDayChange(date);
   }, [onDayChange]);
