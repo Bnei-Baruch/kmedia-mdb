@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
 import { clsx } from 'clsx';
 
-import { actions } from '../../../../../redux/modules/my';
+import { editMy, removeMy } from '../../../../../redux/modules/my';
 import { MY_NAMESPACE_FOLDERS } from '../../../../../helpers/consts';
 import { getMyItemKey } from '../../../../../helpers/my';
 import { stopBubbling } from '../../../../../helpers/utils';
@@ -46,13 +46,13 @@ const FolderItem = ({ folder, selectedId, selectFolder }) => {
 
   const handleUpdateFolder = e => {
     if (e) stopBubbling(e);
-    dispatch(actions.edit(MY_NAMESPACE_FOLDERS, { id, name }));
+    dispatch(editMy(MY_NAMESPACE_FOLDERS, { id, name }));
     setEdit(false);
   };
 
   const toggleConfirm = () => setConfirm(!confirm);
 
-  const handleConfirmSuccess = () => dispatch(actions.remove(MY_NAMESPACE_FOLDERS, { id, key }));
+  const handleConfirmSuccess = () => dispatch(removeMy(MY_NAMESPACE_FOLDERS, { id, key }));
 
   return (
     <div className={clsx('group flex flex_nowrap items-center justify-between min-h-[45px] p-[7px]', { 'bg-[rgba(66,131,202,.16)]': isSelect })} key={id}>

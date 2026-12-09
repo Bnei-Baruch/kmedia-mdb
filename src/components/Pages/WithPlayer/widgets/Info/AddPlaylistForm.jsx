@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
-import { actions } from '../../../../../redux/modules/my';
+import { addMy } from '../../../../../redux/modules/my';
 import { MY_NAMESPACE_PLAYLIST_EDIT } from '../../../../../helpers/consts';
 import AlertModal from '../../../../shared/AlertModal';
 import { stopBubbling } from '../../../../../helpers/utils';
@@ -17,7 +17,7 @@ const AddPlaylistForm = ({ close }) => {
 
   const handleSaveNewPlaylist = e => {
     stopBubbling(e);
-    dispatch(actions.add(MY_NAMESPACE_PLAYLIST_EDIT, { name }));
+    dispatch(addMy(MY_NAMESPACE_PLAYLIST_EDIT, { name }));
     setAlertMsg(t('personal.newPlaylistSuccessful', { name }));
   };
 

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from '../../../../helpers/dayjs';
 
-import { actions } from '../../../../redux/modules/my';
+import { actions, loadMy } from '../../../../redux/modules/my';
 import { MY_NAMESPACE_HISTORY } from '../../../../helpers/consts';
 import { getWipErr } from '../../../shared/WipErr/WipErr';
 import AlertModal from '../../../shared/AlertModal';
@@ -51,7 +51,7 @@ const Page = ({ location }) => {
   }, [user, location, pageNo, contentLanguages, setPage]);
 
   useEffect(() => {
-    dispatch(actions.fetch(MY_NAMESPACE_HISTORY, { page_no: pageNo, page_size: PAGE_SIZE }));
+    dispatch(loadMy(MY_NAMESPACE_HISTORY, { page_no: pageNo, page_size: PAGE_SIZE }));
   }, [pageNo, contentLanguages, dispatch]);
 
   const needToLogin = NeedToLogin();
