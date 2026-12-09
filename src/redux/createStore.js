@@ -4,6 +4,7 @@ import logger from 'redux-logger';
 import { createPromiseTracker } from './middleware/trackPromises';
 import { backendApi } from './api/backendApi';
 import { chroniclesApi } from './api/chronicles';
+import { personalApi } from './api/personalApi';
 import assets from './modules/assets';
 import auth from './modules/auth';
 import bookmarkFilter from './modules/bookmarkFilter';
@@ -40,6 +41,7 @@ const setupMiddleware = (history, tracker) => getDefaultMiddleware => {
   }).prepend(tracker.middleware).concat(
     backendApi.middleware,
     chroniclesApi.middleware,
+    personalApi.middleware,
     createListeners(history)
   );
   // Conditionally add another middleware in dev
@@ -53,6 +55,7 @@ const setupMiddleware = (history, tracker) => getDefaultMiddleware => {
 const setupReducers = () => ({
   [backendApi.reducerPath]   : backendApi.reducer,
   [chroniclesApi.reducerPath]: chroniclesApi.reducer,
+  [personalApi.reducerPath]  : personalApi.reducer,
 
   settings,
   lessons,
