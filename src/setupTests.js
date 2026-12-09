@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 
 vi.mock('react-i18next', () => {
   const t    = k => k;
-  const i18n = { language: 'en', languages: ['en'], changeLanguage: () => Promise.resolve(), dir: () => 'ltr' };
+  const i18n = { language: 'en', languages: ['en'], changeLanguage: () => Promise.resolve(), dir: () => 'ltr', exists: () => false };
   return {
     // Components wrapped with the withTranslation HoC receive the t function as a prop.
     // A wrapper, not defaultProps: React 19 ignores defaultProps on function components.
