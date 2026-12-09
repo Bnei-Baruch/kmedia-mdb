@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import LocalDateTime from '../../../../shared/LocalDateTime';
 import PropTypes from 'prop-types';
 import dayjs from '../../../../../helpers/dayjs';
 
@@ -155,7 +156,7 @@ const TwitterFeed = ({ snippetVersion = false, withDivider = true, twitter = nul
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {mts.format('lll')}
+                      <LocalDateTime ts={ts} />
                     </a>
                   </span>
                 )

@@ -1,4 +1,4 @@
-import dayjs from '../../../../../../helpers/dayjs';
+import LocalDateTime from '../../../../../shared/LocalDateTime';
 
 import * as shapes from '../../../../../shapes';
 import Helmets from '../../../../../shared/Helmets/index';
@@ -19,7 +19,6 @@ export const BlogPostPage = ({ post = null, wip = false, err = null }) => {
 
   const language = getBlogLanguage(post.blog);
   const { url, title, content, created_at: ts } = post;
-  const mts = dayjs(ts);
   const pHtml = content.replace(/href="\/publications\/blog\//gi, `href="/${language}/publications/blog/`);
 
   const isRtl = isLanguageRtl(language);
@@ -41,7 +40,7 @@ export const BlogPostPage = ({ post = null, wip = false, err = null }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {mts.format('lll')}
+                  <LocalDateTime ts={ts} />
                 </a>
               </h4>
               <span className="share-publication">
