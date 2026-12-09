@@ -72,7 +72,7 @@ describe('Lessons page', () => {
     expect(callsTo(server, 'collections').filter(u => u.includes('content_type=VIRTUAL_LESSONS&with_units=false'))).toHaveLength(1);
   });
 
-  // The filters saga pushes the new filters with the old page; the page goes
+  // The filters listener pushes the new filters with the old page; the page goes
   // back to 1, and the old page is never asked with the new filters.
   it('a filter change goes back to page 1', async () => {
     server = mockServer(routes());

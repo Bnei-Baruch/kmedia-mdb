@@ -61,5 +61,5 @@ export const fetchWatchingNow = (uids, api) => fetchFeedCounts({
   receive : recommendedActions.receiveWatchingNow
 });
 
-/** fetchViews as a thunk, for components and sagas outside a queryFn. */
+/** fetchViews as a thunk, for components and thunks outside a queryFn. */
 export const loadViews = uids => (dispatch, getState) => fetchViews(uids || [], { dispatch, getState });

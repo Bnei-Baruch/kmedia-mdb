@@ -596,7 +596,7 @@ export const selectors = mdbSlice.getSelectors();
 /*
  * Thunks (what the mdb saga did). Each dispatches the start action (wip
  * flags), then the success or failure one, and resolves when its result is
- * in the store, so SSR loaders and the playlist saga can wait for it.
+ * in the store, so SSR loaders and the playlist thunks can wait for it.
  */
 
 const languagesOf = getState => {

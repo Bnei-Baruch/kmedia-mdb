@@ -41,7 +41,7 @@ const firstAccount = (byLang, contentLanguages) =>
 
 /*
  * publicationsApi list args. The twitter and blog tabs take the page and the
- * filters from the url (the filters saga keeps them there), so the SSR loader
+ * filters from the url (the filters listener keeps them there), so the SSR loader
  * and the tab build the same args and the tab reuses the server's result.
  */
 const tabArgs = location => ({
