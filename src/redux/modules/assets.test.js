@@ -46,7 +46,7 @@ describe('assets thunks', () => {
     await s.dispatch(loadAbout());
 
     expect(server.calls).toEqual(['http://cms.test/about?content_languages=ru&content_languages=en']);
-    expect(assets(s).about).toEqual({ data: { content: 'about' }, wip: false, err: null });
+    expect(assets(s).about).toMatchObject({ data: { content: 'about' }, wip: false, err: null });
   });
 
   // As takeLatest did: the person page's languages changed while loading.
@@ -73,6 +73,43 @@ describe('assets thunks', () => {
     expect(await s.dispatch(loadPerson({ sourceId: 'nobody', contentLanguages: ['en'] }))).toEqual({ status: 404 });
     expect(assets(s).person.err).toMatchObject({ response: { status: 404 } });
     expect(JSON.parse(JSON.stringify(assets(s).person.err))).toEqual(assets(s).person.err);
+  });
+
+  // Two server renders at once: each store keeps its own answers.
+  it('person, about and time codes of one store do not drop another store\'s', async () => {
+    const answers = [];
+    const slow    = body => () => new Promise(r => answers.push(() => r(body)));
+    server        = mockServer([
+      [/persons\/p1\?/, slow({ name: 'one' })],
+      [/persons\/p2\?/, { name: 'two' }],
+      [/about\?content_languages=he/, slow({ content: 'about he' })],
+      [/about\?/, { content: 'about b' }],
+      [/time_code\?uid=u1/, slow([{ index: 0, timeCode: 1 }])],
+      [/time_code\?uid=u2/, [{ index: 0, timeCode: 2 }]]
+    ]);
+    const a = store();
+    const b = store();
+    a.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+
+    const aDone = Promise.all([
+      a.dispatch(loadPerson({ sourceId: 'p1', contentLanguages: ['en'] })),
+      a.dispatch(loadAbout()),
+      a.dispatch(loadTimeCode('u1', 'he'))
+    ]);
+    await Promise.all([
+      b.dispatch(loadPerson({ sourceId: 'p2', contentLanguages: ['en'] })),
+      b.dispatch(loadAbout()),
+      b.dispatch(loadTimeCode('u2', 'he'))
+    ]);
+    answers.forEach(answer => answer());
+    await aDone;
+
+    expect(assets(a).person.data).toEqual({ name: 'one' });
+    expect(assets(b).person.data).toEqual({ name: 'two' });
+    expect(assets(a).about.data).toEqual({ content: 'about he' });
+    expect(assets(b).about.data).toEqual({ content: 'about b' });
+    expect(assets(a).timeCode).toEqual({ 0: 1 });
+    expect(assets(b).timeCode).toEqual({ 0: 2 });
   });
 
   it('loadTimeCode keeps times by text position', async () => {
