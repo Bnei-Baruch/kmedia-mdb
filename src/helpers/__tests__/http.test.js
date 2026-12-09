@@ -19,6 +19,34 @@ describe('request', () => {
     expect(server.requests[1]).toMatchObject({ method: 'GET', body: undefined });
   });
 
+  test('an object is sent as json with the json content type; a given one is kept', async () => {
+    server          = mockServer([[/\/views/, (url, { body }) => ({ got: body })]]);
+    const types     = [];
+    const { fetch } = global;
+    global.fetch    = req => {
+      types.push(req.headers.get('Content-Type'));
+      return fetch(req);
+    };
+
+    const { data } = await request({ url: 'http://api.test/views', method: 'POST', data: { a: 1 } });
+    expect(data).toEqual({ got: { a: 1 } });
+    await request({ url: 'http://api.test/views', method: 'POST', headers: { 'content-type': 'application/vnd.x+json' }, data: { a: 1 } });
+    expect(types).toEqual(['application/json', 'application/vnd.x+json']);
+  });
+
+  test('a header given as undefined is left out', async () => {
+    server          = mockServer([[/\/file/, 'x']]);
+    const accepts   = [];
+    const { fetch } = global;
+    global.fetch    = req => {
+      accepts.push(req.headers.has('Accept'));
+      return fetch(req);
+    };
+
+    await request({ url: 'http://api.test/file', headers: { Accept: undefined } });
+    expect(accepts).toEqual([false]);
+  });
+
   test('a 4xx rejects with the response, as axios did', async () => {
     server = mockServer([[/\/person/, () => reply(404, { error: 'not found' })]]);
     await expect(request({ url: 'http://api.test/person/1' })).rejects.toMatchObject({
