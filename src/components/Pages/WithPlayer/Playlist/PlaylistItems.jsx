@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContentItemContainer from '../../../shared/ContentItem/ContentItemContainer';
 import { useSelector, useDispatch } from 'react-redux';
-import { actions } from '../../../../redux/modules/playlist';
+import { actions, loadMoreItems } from '../../../../redux/modules/playlist';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import { COLLECTION_DAILY_LESSONS } from '../../../../helpers/consts';
 import { getWipErr } from '../../../shared/WipErr/WipErr';
@@ -30,7 +30,7 @@ const PlaylistItems               = () => {
 
   if (!isReady) return getWipErr(!isReady, null);
 
-  const handleLoadMore = dir => dispatch(actions.fetchShowData(dir));
+  const handleLoadMore = dir => dispatch(loadMoreItems(dir));
   const handleScroll   = e => {
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(() => {
