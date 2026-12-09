@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Popover, PopoverPanel } from '@headlessui/react';
-import CopyToClipboard from 'react-copy-to-clipboard';
+import CopyToClipboard from '../../shared/CopyToClipboard';
 import useShareUrl from '../hooks/useShareUrl';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';

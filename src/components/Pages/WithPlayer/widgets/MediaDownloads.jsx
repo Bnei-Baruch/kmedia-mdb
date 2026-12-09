@@ -2,7 +2,7 @@ import { Component } from 'react';
 import PropTypes from 'prop-types';
 import { withTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
-import CopyToClipboard from 'react-copy-to-clipboard';
+import CopyToClipboard from '../../../shared/CopyToClipboard';
 import isEqual from 'react-fast-compare';
 
 import {
