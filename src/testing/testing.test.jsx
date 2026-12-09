@@ -1,12 +1,12 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { Link, useLocation } from 'react-router-dom';
-import axios from 'axios';
 import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 
 // Deliberately no import of any api/* module first: renderPage has to work in a fresh file.
 import { renderPage } from './renderPage';
 import { mockServer, reply } from './server';
 import { respond } from '../redux/api/testing/store';
+import { request } from '../helpers/http';
 
 const Where = () => {
   const { pathname } = useLocation();
@@ -49,48 +49,42 @@ describe('mockServer created in beforeAll', () => {
   afterAll(() => server.close());
 
   // A vi.fn fetch would be emptied before this test if mockReset were on.
-  test('still answers fetch and axios inside a test', async () => {
+  test('still answers fetch and the http helper inside a test', async () => {
     const res = await fetch('http://api.test/home');
     expect(res.status).toBe(200);
     expect(JSON.parse(await res.text())).toEqual({ ok: 1 });
 
-    const { data } = await axios.get('http://api.test/home');
+    const { data } = await request({ url: 'http://api.test/home' });
     expect(data).toEqual({ ok: 1 });
 
-    await expect(axios.get('http://api.test/nope')).rejects.toMatchObject({ response: { status: 404 } });
+    await expect(request({ url: 'http://api.test/nope' })).rejects.toMatchObject({ response: { status: 404 } });
     expect(server.calls).toEqual(['http://api.test/home', 'http://api.test/home', 'http://api.test/nope']);
     expect(server.unmatched).toEqual(['http://api.test/nope']);
   });
 
   test('close() of a nested server puts the outer server back', () => {
-    const outerFetch   = global.fetch;
-    const outerAdapter = axios.defaults.adapter;
+    const outerFetch = global.fetch;
     expect(outerFetch).not.toBe(originalFetch);
 
     const other = mockServer([]);
     expect(global.fetch).not.toBe(outerFetch);
-    expect(axios.defaults.adapter).not.toBe(outerAdapter);
 
     other.close();
     expect(global.fetch).toBe(outerFetch);
-    expect(axios.defaults.adapter).toBe(outerAdapter);
   });
 });
 
-test('close() restores the fetch and axios adapter that were there before', () => {
-  const beforeFetch   = global.fetch;
-  const beforeAdapter = axios.defaults.adapter;
+test('close() restores the fetch that was there before', () => {
+  const beforeFetch = global.fetch;
 
   const server = mockServer([]);
   expect(global.fetch).not.toBe(beforeFetch);
-  expect(axios.defaults.adapter).not.toBe(beforeAdapter);
 
   server.close();
   expect(global.fetch).toBe(beforeFetch);
-  expect(axios.defaults.adapter).toBe(beforeAdapter);
 });
 
-test('a route that answers undefined is an empty 200 for RTK Query and axios', async () => {
+test('a route that answers undefined is an empty 200 for RTK Query and the http helper', async () => {
   const server = mockServer([[/\/ping/, () => undefined]]);
   const api    = { signal: new AbortController().signal, dispatch: () => {}, getState: () => ({}) };
 
@@ -98,9 +92,9 @@ test('a route that answers undefined is an empty 200 for RTK Query and axios', a
   expect(result.error).toBeUndefined();
   expect(result.data).toBeNull();
 
-  const res = await axios.get('http://api.test/ping');
+  const res = await request({ url: 'http://api.test/ping' });
   expect(res.status).toBe(200);
-  expect(res.data).toBeUndefined();
+  expect(res.data).toBe('');
 
   server.close();
 });

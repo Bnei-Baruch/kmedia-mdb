@@ -67,6 +67,18 @@ describe('request', () => {
     }
   });
 
+  test('a blob keeps the bytes as they came', async () => {
+    const bytes     = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0xff, 0xd8, 0x80, 0x00]);
+    const { fetch } = global;
+    global.fetch    = () => Promise.resolve(new Response(bytes, { status: 200 }));
+    try {
+      const { data } = await request({ url: 'http://api.test/file.pdf', responseType: 'blob' });
+      expect(new Uint8Array(await data.arrayBuffer())).toEqual(bytes);
+    } finally {
+      global.fetch = fetch;
+    }
+  });
+
   test('an empty body is an empty string', async () => {
     server = mockServer([[/\/ping/, undefined]]);
     await expect(request({ url: 'http://api.test/ping' })).resolves.toMatchObject({ data: '', status: 200 });
