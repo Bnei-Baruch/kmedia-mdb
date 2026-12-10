@@ -81,7 +81,9 @@ export const securityHeaders = helmet({
         'cdn-cookieyes.com', // CookieYes banner assets
       ],
       'media-src': ["'self'", 'data:', 'blob:', '*.kabbalahmedia.info', '*.kab.info', '*.kab.sh'],
-      'worker-src': ['blob:', '*.kabbalahmedia.info'],
+      // 'self' is required: the pdf.js worker is a local Vite asset (/static/pdf.worker-*.mjs),
+      // and '*.kabbalahmedia.info' does not match the apex host kabbalahmedia.info.
+      'worker-src': ["'self'", 'blob:', '*.kabbalahmedia.info'],
       'frame-ancestors': ['*'],
       'object-src': ['*.youtube.com'],
     },
