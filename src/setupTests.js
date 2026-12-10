@@ -2,8 +2,14 @@ import { createElement } from 'react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 
+/*
+ * react-i18next for every test: t gives the key, followed by its options when
+ * there are any (t('x', { count: 2 }) -> 'x {"count":2}'), so a test can check
+ * interpolated values. A test that needs real translations opts out with
+ * vi.unmock('react-i18next') and initializes i18n itself.
+ */
 vi.mock('react-i18next', () => {
-  const t    = k => k;
+  const t    = (k, opts) => (opts && typeof opts === 'object' && Object.keys(opts).length ? `${k} ${JSON.stringify(opts)}` : k);
   const i18n = { language: 'en', languages: ['en'], changeLanguage: () => Promise.resolve(), dir: () => 'ltr', exists: () => false };
   return {
     // Components wrapped with the withTranslation HoC receive the t function as a prop.
