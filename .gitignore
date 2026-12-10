@@ -53,3 +53,6 @@ e2e/snapshots/
 /tmp/
 
 *.log
+
+# the project uses yarn (yarn.lock); npm lockfiles are not used
+package-lock.json
