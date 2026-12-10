@@ -26,12 +26,10 @@ Dockerfile
 cc-test-reporter
 .circleci
 circle.yml
-semantic.json
 .env
 
 # App
 assets
 help
 node_modules
-semantic
 testcafe
