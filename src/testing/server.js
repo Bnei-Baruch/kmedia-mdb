@@ -6,9 +6,12 @@ import axios from 'axios';
  *
  *   const server = mockServer([
  *     [/\/home\?/, homeData],                       // 200 + json
- *     [/banners-list/, () => ({ status: 500, body: {} })],
+ *     [/banners-list/, reply(500, {})],              // another status
  *   ]);
- *   [/slow/, () => promise]  // a route may answer later (resolve to body or { status, body })
+ *   [/slow/, () => promise]  // a route may answer later (resolve to a body or a reply)
+ *
+ * Anything that is not a reply() is a 200 json body, even an object with
+ * status and body fields.
  *   server.calls      // every url requested
  *   server.unmatched  // urls no route answered (404)
  *   server.close()    // puts the original fetch and axios adapter back
@@ -30,6 +33,11 @@ export const jsonResponse = (status, body) => ({
   text: () => Promise.resolve(body === undefined ? '' : JSON.stringify(body))
 });
 
+const REPLY = Symbol('reply');
+
+// A route's answer with a status other than 200: [/re/, reply(500, {})].
+export const reply = (status, body) => ({ [REPLY]: true, status, body });
+
 export const mockServer = routes => {
   const calls     = [];
   const unmatched = [];
@@ -39,10 +47,10 @@ export const mockServer = routes => {
     const route = routes.find(([pattern]) => pattern.test(url));
     if (!route) {
       unmatched.push(url);
-      return { status: 404, body: { error: `no mock for ${url}` } };
+      return reply(404, { error: `no mock for ${url}` });
     }
 
-    const toResponse = value => (value && value.status && 'body' in value ? value : { status: 200, body: value });
+    const toResponse = value => (value?.[REPLY] ? value : { status: 200, body: value });
     const value      = typeof route[1] === 'function' ? route[1](url) : route[1];
     return value && typeof value.then === 'function' ? value.then(toResponse) : toResponse(value);
   };

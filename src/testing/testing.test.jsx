@@ -6,7 +6,7 @@ import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 
 // Deliberately no import of any api/* module first: renderPage has to work in a fresh file.
 import { renderPage } from './renderPage';
-import { mockServer } from './server';
+import { mockServer, reply } from './server';
 import { respond } from '../redux/api/testing/store';
 
 const Where = () => {
@@ -112,4 +112,27 @@ test('respond() without a body is an empty 200 for RTK Query', async () => {
   const result = await fetchBaseQuery({ fetchFn: () => respond(200) })('http://api.test/x', api, {});
   expect(result.error).toBeUndefined();
   expect(result.data).toBeNull();
+});
+
+describe('mockServer answers', () => {
+  test('reply() sets the status; any other value is a 200 body, even with status and body fields', async () => {
+    const payload = { status: 'published', body: 'text' };
+    const server  = mockServer([
+      [/\/post/, payload],
+      [/\/later/, () => Promise.resolve(payload)],
+      [/\/down/, reply(503, { error: 'down' })],
+      [/\/gone/, () => reply(410, {})]
+    ]);
+
+    const get = async url => {
+      const res = await fetch(`http://api.test${url}`);
+      return [res.status, JSON.parse(await res.text())];
+    };
+
+    expect(await get('/post')).toEqual([200, payload]);
+    expect(await get('/later')).toEqual([200, payload]);
+    expect(await get('/down')).toEqual([503, { error: 'down' }]);
+    expect(await get('/gone')).toEqual([410, {}]);
+    server.close();
+  });
 });
