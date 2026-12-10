@@ -61,6 +61,15 @@ export default defineConfig(({ mode }) => {
           main: "index.html",
           anon: "index-anon.html",
         },
+        output: {
+          // nginx's mime.types has no entry for .mjs, so it serves those files as
+          // application/octet-stream, and browsers refuse to load them as module
+          // workers (pdf.js worker). Emit .mjs assets with a .js extension instead.
+          assetFileNames: (assetInfo) => {
+            const name = assetInfo.names?.[0] ?? assetInfo.name ?? "";
+            return name.endsWith(".mjs") ? "static/[name]-[hash].js" : "static/[name]-[hash][extname]";
+          },
+        },
       },
     },
     esbuild: {

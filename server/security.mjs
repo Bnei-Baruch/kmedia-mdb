@@ -81,7 +81,9 @@ export const securityHeaders = helmet({
         'cdn-cookieyes.com', // CookieYes banner assets
       ],
       'media-src': ["'self'", 'data:', 'blob:', '*.kabbalahmedia.info', '*.kab.info', '*.kab.sh'],
-      'worker-src': ['blob:', '*.kabbalahmedia.info'],
+      // 'self' is required: the *. wildcard does not match the apex domain, and the
+      // pdf.js worker is bundled and served from our own origin (/static/).
+      'worker-src': ["'self'", 'blob:', '*.kabbalahmedia.info'],
       'frame-ancestors': ['*'],
       'object-src': ['*.youtube.com'],
     },
