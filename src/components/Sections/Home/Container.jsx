@@ -1,8 +1,6 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { useInterval } from '../../../helpers/timer';
-import logger from '../../../logger/logger.js';
 import {
   LANG_ENGLISH,
   LANG_HEBREW,
@@ -11,17 +9,13 @@ import {
   LANG_UKRAINIAN,
   DEFAULT_CONTENT_LANGUAGE
 } from '../../../helpers/consts';
-import { actions } from '../../../redux/modules/home';
+import { HOME_REFRESH_MS, useHomeQuery } from '../../../redux/api/home';
+import { toWipErr } from '../../../redux/api/errors';
+import { useRefetchIfMdbWiped } from '../../../redux/api/mdbCache';
 import { actions as publicationsActions } from '../../../redux/modules/publications';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import HomePage from './HomePage';
 import {
-  homeErrSelector,
-  homeFetchTimestampSelector,
-  homeLatestCoIDsSelector,
-  homeLatestLessonIDSelector,
-  homeLatestUnitIDsSelector,
-  homeWipSelector,
   mdbLatestCosSelector,
   mdbLatestLessonSelector,
   mdbLatestUnitsSelector,
@@ -30,10 +24,6 @@ import {
   settingsGetContentLanguagesSelector,
   settingsGetUILangSelector
 } from '../../../redux/selectors';
-
-const NAMESPACE = 'HomePage';
-
-const FETCH_TIMEOUT = 10 * 60 * 1000; // every 10 min
 
 const TWITTER_BY_LANG = new Map([
   [LANG_HEBREW, { username: 'laitman_co_il' }],
@@ -61,19 +51,26 @@ export const fetchSocialMedia = (type, fetchFn, contentLanguages) => {
   });
 };
 
+const NO_IDS = [];
+
 const HomePageContainer = () => {
-  const dispatch  = useDispatch();
-  const fetchData = useCallback(flag => dispatch(actions.fetchData(flag)), [dispatch]);
+  const dispatch = useDispatch();
 
-  const fetchTimestamp = useSelector(homeFetchTimestampSelector);
+  const uiLang           = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
 
-  const latestLessonID = useSelector(homeLatestLessonIDSelector);
-  const latestLesson   = useSelector(state => mdbLatestLessonSelector(state, latestLessonID));
+  // Polling replaces the saga-era fetch timestamp + useInterval. A language
+  // change is a new cache key, so it fetches on its own.
+  const homeQuery = useHomeQuery(
+    { uiLanguage: uiLang, contentLanguages },
+    { pollingInterval: HOME_REFRESH_MS }
+  );
+  const { data, isLoading, isFetching, error } = homeQuery;
+  useRefetchIfMdbWiped(homeQuery);
 
-  const latestUnitIDs = useSelector(homeLatestUnitIDsSelector);
-  const latestUnits   = useSelector(state => mdbLatestUnitsSelector(state, latestUnitIDs));
-  const latestCoIDs   = useSelector(homeLatestCoIDsSelector) || [];
-  const latestCos     = useSelector(state => mdbLatestCosSelector(state, latestCoIDs));
+  const latestLesson = useSelector(state => mdbLatestLessonSelector(state, data?.latestLessonID));
+  const latestUnits  = useSelector(state => mdbLatestUnitsSelector(state, data?.latestUnitIDs));
+  const latestCos    = useSelector(state => mdbLatestCosSelector(state, data?.latestCoIDs || NO_IDS));
 
   const fetchBlogList   = useCallback((type, id, options) => dispatch(publicationsActions.fetchBlogList(type, id, options)), [dispatch]);
   const latestBlogPosts = useSelector(publicationsLatestBlogPostsSelector);
@@ -81,27 +78,20 @@ const HomePageContainer = () => {
   const fetchTweetsList = useCallback((type, id, options) => dispatch(publicationsActions.fetchTweets(type, id, options)), [dispatch]);
   const latestTweets    = useSelector(publicationsLatestTweetsSelector);
 
-  const fetchBanners     = useCallback(contentLanguages => dispatch(actions.fetchBanners(contentLanguages)), [dispatch]);
-  const uiLang           = useSelector(settingsGetUILangSelector);
-  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
-  const wip              = useSelector(homeWipSelector);
-  const err              = useSelector(homeErrSelector);
-
+  // Blog and tweets are still sagas (publications module). They refresh with
+  // the home feed: after /home was fetched here, not when it came from the
+  // cache or the server render (those already brought them).
+  const homeWasFetching = useRef(false);
   useEffect(() => {
-    const now = Date.now();
-    logger.log(NAMESPACE, 're-fetch', fetchTimestamp, now, FETCH_TIMEOUT);
-    if (!fetchTimestamp || now - fetchTimestamp > FETCH_TIMEOUT) {
-      logger.log(NAMESPACE, 'Fetching!');
-      fetchData(true);
+    if (homeWasFetching.current && !isFetching) {
       fetchSocialMedia('blog', fetchBlogList, contentLanguages);
       fetchSocialMedia('tweet', fetchTweetsList, contentLanguages);
-      fetchBanners(contentLanguages);
     }
-  }, [fetchTimestamp, contentLanguages, fetchBanners, fetchBlogList, fetchData, fetchTweetsList]);
 
-  useInterval(() => fetchData(false), FETCH_TIMEOUT);
+    homeWasFetching.current = isFetching;
+  }, [isFetching, contentLanguages, fetchBlogList, fetchTweetsList]);
 
-  const wipErr = getWipErr(wip, err);
+  const wipErr = getWipErr(isLoading, toWipErr(error));
   if (wipErr) {
     return null;
   }

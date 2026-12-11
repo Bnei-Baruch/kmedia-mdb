@@ -2,7 +2,6 @@ import { createSelector } from '@reduxjs/toolkit';
 
 import { selectors as authSel } from './modules/auth';
 import { selectors as settingsSel } from './modules/settings';
-import { selectors as homeSel } from './modules/home';
 import { selectors as mdbSel } from './modules/mdb';
 import { selectors as publicationsSel } from './modules/publications';
 import { selectors as filtersSel } from './modules/filters';
@@ -30,7 +29,6 @@ export const getMDB     = state => state.mdb;
 const getAuth           = state => state.auth;
 const getFilters        = state => state.filters;
 const getFiltersAside   = state => state.filtersAside;
-const getHome           = state => state.home;
 const getPublications   = state => state.publications;
 const getSettings       = state => state.settings;
 const getTags           = state => state.tags;
@@ -68,15 +66,6 @@ export const settingsGetShowAllContentSelector   = createSelector([getSettings],
 export const settingsGetPageSizeSelector         = createSelector([getSettings], s => settingsSel.getPageSize(s));
 export const settingsGetLeftRightByDirSelector   = createSelector([getSettings], s => settingsSel.getUIDir(s) === 'rtl' ? 'left' : 'right');
 export const settingsGetRightLeftByDirSelector   = createSelector([getSettings], s => settingsSel.getUIDir(s) !== 'rtl' ? 'left' : 'right');
-
-// home
-export const homeLatestCoIDsSelector    = createSelector([getHome], home => homeSel.getLatestCos(home));
-export const homeLatestUnitIDsSelector  = createSelector([getHome], home => homeSel.getLatestUnits(home));
-export const homeLatestLessonIDSelector = createSelector([getHome], home => homeSel.getLatestLesson(home));
-export const homeFetchTimestampSelector = createSelector([getHome], home => homeSel.getFetchTimestamp(home));
-export const homeGetBannerSelector      = createSelector([getHome], home => homeSel.getBanner(home));
-export const homeWipSelector            = createSelector([getHome], home => homeSel.getWip(home));
-export const homeErrSelector            = createSelector([getHome], home => homeSel.getError(home));
 
 // mdb
 export const mdbLatestLessonSelector                 = createSelector(getMDB, _2, (m, latestLessonID) => latestLessonID ? mdbSel.getCollectionById(m, latestLessonID) : null);

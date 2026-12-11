@@ -12,7 +12,6 @@ import { sagas as tags } from './tags';
 import { sagas as settings } from './settings';
 import { sagas as search } from './search';
 import { sagas as assets } from './assets';
-import { sagas as home } from './home';
 import { sagas as stats } from './stats';
 import { sagas as recommended } from './recommended';
 import { sagas as my } from './my';
@@ -36,7 +35,6 @@ const allSagas = [
   ...settings,
   ...search,
   ...assets,
-  ...home,
   ...stats,
   ...recommended,
   ...my,
