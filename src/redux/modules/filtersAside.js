@@ -1,6 +1,17 @@
 import { createSlice } from '@reduxjs/toolkit';
+import uniq from 'lodash/uniq';
 
+import Api from '../../helpers/Api';
+import logger from '../../logger/logger.js';
+import { isEmpty } from '../../helpers/utils';
+import { filtersTransformer } from '../../filters';
+import { selectors as filterSelectors } from './filters';
+import { selectors as settingsSelectors } from './settings';
+import { actions as mdbActions } from './mdb';
 import {
+  CT_LESSONS,
+  FN_SHOW_LESSON_AS_UNITS,
+  PAGE_NS_LESSONS,
   FN_COLLECTION_MULTI,
   FN_CONTENT_TYPE,
   FN_DATE_FILTER,
@@ -13,6 +24,8 @@ import {
   FN_TOPICS_MULTI,
   FN_PART_OF_DAY
 } from '../../helpers/consts';
+
+const NAMESPACE = 'filtersAside';
 
 const fieldNameByFilter = {
   [FN_SOURCES_MULTI]     : 'sources',
@@ -170,10 +183,6 @@ const filtersAsideSlice = createSlice({
   initialState: {},
 
   reducers: {
-    fetchElasticStats       : {
-      prepare: (namespace, query = '', filterParams = '') => ({ payload: { namespace, query, filterParams } }),
-      reducer: () => void ({})
-    },
     fetchElasticStatsSuccess: onFetchElasticStatsSuccess,
     fetchElasticStatsFailure: {
       prepare: (namespace, err) => ({ payload: { namespace, err } }),
@@ -230,8 +239,203 @@ export default filtersAsideSlice.reducer;
 
 export const { actions } = filtersAsideSlice;
 
-export const types = Object.fromEntries(new Map(
-  Object.values(filtersAsideSlice.actions).map(a => [a.type, a.type])
-));
-
 export const selectors = filtersAsideSlice.getSelectors();
+
+/*
+ * Thunks (what the filtersAside saga did): the counts shown next to each
+ * filter value, for the namespace's current filters.
+ */
+
+const RESULT_NAME_BY_PARAM = {
+  'tag': 'tags', 'source': 'sources', 'author': 'sources', 'content_type': 'content_types'
+};
+const defaultStatParams    = {
+  with_sources           : true,
+  with_tags              : true,
+  with_collections       : false,
+  with_languages         : true,
+  with_content_types     : true,
+  with_persons           : false,
+  with_original_languages: false,
+  with_media             : false,
+  with_locations         : false,
+  with_day_part          : false,
+};
+
+const setAllStatParamsFalse = params => {
+  params.with_sources            = false;
+  params.with_tags               = false;
+  params.with_collections        = false;
+  params.with_persons            = false;
+  params.with_media              = false;
+  params.with_original_languages = false;
+  params.with_locations          = false;
+  params.with_languages          = false;
+  params.with_content_types      = false;
+  params.with_day_part           = false;
+  params.media_language && delete params.media_language;
+  return params;
+};
+
+const checkIsLessonAsCollection = filters => !filters?.some(f => FN_SHOW_LESSON_AS_UNITS.includes(f.name) && !isEmpty(f.values));
+
+const filtersOf = (getState, namespace) => filterSelectors.getFilters(getState().filters, namespace);
+
+const languagesOf = getState => {
+  const { settings } = getState();
+  return {
+    ui_language      : settingsSelectors.getUILang(settings),
+    content_languages: settingsSelectors.getContentLanguages(settings)
+  };
+};
+
+/*
+ * Languages stats of units are slow, so they come after the rest.
+ * dataL: the labels languages, when labels were counted.
+ */
+const loadLanguageStats = async (dispatch, params, namespace, dataL = {}, isPrepare, countCU, countC) => {
+  setAllStatParamsFalse(params);
+  params.with_languages = true;
+  try {
+    const [resCU, resC] = await Promise.all([
+      countCU ? Api.unitsStats(params) : null,
+      countC ? Api.collectionsStats({ ...params, id: params.collection }) : null
+    ]);
+
+    const dataCU = countCU ? resCU.data.languages : undefined;
+    const dataC  = countC ? resC.data.languages : undefined;
+
+    dispatch(actions.receiveSingleTypeStats({ dataCU, dataC, dataL, namespace, isPrepare, fn: FN_LANGUAGES }));
+  } catch (err) {
+    dispatch(actions.fetchStatsFailure(namespace, err));
+  }
+};
+
+/**
+ * Counts of units (and collections, labels with countC, countL) by filter
+ * value. params: the page's base params (a topic, a content type...).
+ * isPrepare: counts without the current filters, to build the filter lists.
+ */
+export const loadStats = (namespace, params, options = {}) => async (dispatch, getState) => {
+  dispatch(actions.fetchStats(namespace, params, options));
+  const { isPrepare }                   = options;
+  let { countC = false, countL = false } = options;
+
+  let filterParams       = {};
+  let lessonAsCollection = false;
+
+  const filters = filtersOf(getState, namespace);
+  if (!isPrepare) {
+    filterParams = filtersTransformer.toApiParams(filters) || {};
+  }
+
+  if (namespace === PAGE_NS_LESSONS) {
+    lessonAsCollection        = checkIsLessonAsCollection(filters);
+    filterParams.content_type = [...params.content_type, ...CT_LESSONS];
+  }
+
+  // Filtered by a base param too (a topic filter on the topic page).
+  let isFilteredByBase = false;
+  Object.keys(params).forEach(p => {
+    if (filterParams[p]) {
+      filterParams[p]  = filterParams[p].filter(x => params[p] !== x);
+      isFilteredByBase = filterParams[p].length > 0;
+    } else {
+      filterParams[p] = params[p];
+    }
+  });
+
+  try {
+    filterParams.for_filter = true;
+
+    filterParams  = { ...defaultStatParams, ...filterParams };
+    const countCU = !filterParams.location;
+    countC        = countC && !filterParams.person;
+    countL        = countL && !filterParams.person;
+
+    const requests = [];
+    countCU && requests.push(Api.unitsStats({ ...filterParams, with_languages: false }));
+    countC && requests.push(Api.collectionsStats({ id: filterParams.collection, ...filterParams, with_languages: false }));
+    countL && requests.push(Api.labelsStats(filterParams));
+
+    if (isFilteredByBase) {
+      const paramsPart = { ...filterParams, ...params, with_languages: false };
+      countCU && requests.push(Api.unitsStats(paramsPart));
+      countC && requests.push(Api.collectionsStats(paramsPart));
+      countL && requests.push(Api.labelsStats(paramsPart));
+    }
+
+    const responses = await Promise.all(requests);
+
+    const dataCU                            = countCU ? responses.shift()?.data : {};
+    const { data: { locations, ...dataC } } = countC ? responses.shift() : { data: {} };
+    const dataL                             = countL ? responses.shift()?.data : {};
+
+    if (isFilteredByBase) {
+      const dataCUPart                            = countCU ? responses.shift()?.data : {};
+      // eslint-disable-next-line no-unused-vars
+      const { data: { locations: _locations, ...dataCPart } } = countC ? responses.shift() : { data: {} };
+      const dataLPart                             = countL ? responses.shift()?.data : {};
+
+      uniq(Object.keys(params).map(x => RESULT_NAME_BY_PARAM[x])).forEach(n => {
+        dataCU[n] = dataCUPart[n];
+        dataC[n]  = dataCPart[n];
+        dataL[n]  = dataLPart[n];
+      });
+    }
+
+    if (lessonAsCollection) {
+      dataCU['day_part'] = {};
+    } else if (namespace === PAGE_NS_LESSONS) {
+      dataC['day_part'] = {};
+    }
+
+    dispatch(actions.receiveLocationsStats({ locations, namespace, isPrepare }));
+    dispatch(actions.fetchStatsSuccess({ dataCU, dataC, dataL, namespace, isPrepare }));
+
+    if (filterParams.with_languages) {
+      await loadLanguageStats(dispatch, { ...filterParams }, namespace, dataL.languages, isPrepare, countCU, countC);
+    }
+  } catch (err) {
+    dispatch(actions.fetchStatsFailure(namespace, err));
+  }
+};
+
+// The latest search stats request wins: an earlier answer that comes later is dropped.
+let lastElastic = 0;
+
+/** Search stats for a query and the url's filter params (as the hits). */
+export const loadElasticStats = (namespace, query = '', filterParams = '') => async (dispatch, getState) => {
+  const mine = ++lastElastic;
+  const q    = query.trim() ? `${query.trim()}${filterParams}` : filterParams;
+
+  try {
+    const { data } = await Api.elasticStats({ q, ...languagesOf(getState) });
+    mine === lastElastic && dispatch(actions.fetchElasticStatsSuccess({ data, namespace: 'search' }));
+  } catch (err) {
+    mine === lastElastic && dispatch(actions.fetchElasticStatsFailure('search', err));
+  }
+};
+
+/** The collections of a content type, and their unit counts for the current filters. */
+export const loadCollectionsByCt = ({ namespace, content_type }) => async (dispatch, getState) => {
+  dispatch(actions.collectionsByCt({ namespace, content_type }));
+  try {
+    const { data: { collections } } = await Api.collections({
+      namespace,
+      content_type,
+      ...languagesOf(getState),
+      page_size: 1000
+    });
+    dispatch(mdbActions.receiveCollections(collections));
+    dispatch(mdbActions.receiveCollectionsByCt({ collections, content_type }));
+
+    const params            = setAllStatParamsFalse(filtersTransformer.toApiParams(filtersOf(getState, namespace)) || {});
+    params.with_collections = true;
+    params.collection       = collections.map(x => x.id);
+    const { data }          = await Api.unitsStats(params);
+    dispatch(actions.receiveSingleTypeStats({ dataCU: data.collections, namespace, isPrepare: true, fn: FN_COLLECTION_MULTI }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};
