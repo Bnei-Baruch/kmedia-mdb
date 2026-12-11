@@ -6,22 +6,25 @@ import Api from '../../helpers/Api';
 import * as searchModule from '../../redux/modules/search';
 import { actions, SEARCH_TYPES } from '../../redux/modules/search';
 import {
+  searchGetReasoningRequestKindSelector,
   searchGetReasoningResultSelector,
   searchGetReasoningStatusSelector,
   searchGetSearchTypeSelector
 } from '../../redux/selectors';
-import { finishReasoningSearchNow, hydrateUrl, recoverFollowupRequest } from '../search';
+import { fetchReasoningResult, finishReasoningSearchNow, hydrateUrl, recoverFollowupRequest } from '../search';
 
 vi.mock('../../helpers/Api', () => ({
   __esModule: true,
   default: {
     reasoningSearchCache    : vi.fn(),
-    reasoningSearchFinishNow: vi.fn()
+    reasoningSearchFinishNow: vi.fn(),
+    reasoningSearchResult   : vi.fn()
   }
 }));
 vi.mock('../../redux/modules/mdb', () => ({ actions: {} }));
 vi.mock('../../redux/selectors', () => ({
   searchGetQuerySelector          : vi.fn(),
+  searchGetReasoningRequestKindSelector: vi.fn(),
   searchGetReasoningResultSelector: vi.fn(),
   searchGetReasoningStatusSelector: vi.fn(),
   searchGetSearchTypeSelector     : vi.fn()
@@ -115,5 +118,40 @@ describe('reasoning search sagas', () => {
     const fetchResultEffect = generator.next({ query: 'previous query' }).value;
     expect(fetchResultEffect.payload.fn.name).toBe('fetchReasoningResult');
     expect(fetchResultEffect.payload.args).toEqual(['session', 'active follow-up', SEARCH_TYPES.AGENTIC]);
+  });
+
+  test.each([
+    [false, 'followup'],
+    [true, 'initial']
+  ])('delivers the request kind with the final result (restored=%s)', (restored, requestKind) => {
+    const generator = fetchReasoningResult('session', 'query', SEARCH_TYPES.AGENTIC_RAPID, restored);
+    const searchResults = { session_id: 'session', results: [] };
+
+    generator.next();
+    expect(generator.next({ session_id: 'session' }).value).toEqual(call(Api.reasoningSearchResult, 'session'));
+    generator.next({ data: searchResults, status: 200 });
+    expect(generator.next({ session_id: 'session' }).value).toEqual(select(searchGetReasoningRequestKindSelector));
+    expect(generator.next(requestKind).value).toEqual(put(actions.reasoningSearchSuccess({
+      searchResults,
+      query     : 'query',
+      searchType: SEARCH_TYPES.AGENTIC_RAPID,
+      requestKind,
+      restored
+    })));
+    expect(generator.next().done).toBe(true);
+  });
+
+  test('includes the session ID when finishing early fails', () => {
+    const generator = finishReasoningSearchNow();
+
+    generator.next();
+    generator.next(SEARCH_TYPES.AGENTIC);
+    generator.next({ session_id: 'session', query: 'q' });
+    generator.next({ data: { result_ready: false }, status: 409 });
+    const failure = generator.next().value;
+    expect(failure.payload.action).toMatchObject({
+      type   : actions.searchFailure.type,
+      payload: { searchType: SEARCH_TYPES.AGENTIC, sessionId: 'session' }
+    });
   });
 });

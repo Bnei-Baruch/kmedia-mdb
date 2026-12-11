@@ -23,6 +23,7 @@ import {
   searchGetQuerySelector,
   searchGetQueryResultSelector,
   searchGetReasoningPreviousSearchesSelector,
+  searchGetReasoningRequestKindSelector,
   searchGetReasoningResultSelector,
   searchGetReasoningStatusSelector,
   searchGetSearchTypeSelector,
@@ -212,7 +213,8 @@ function* pollReasoningStatus(sessionId, searchType) {
   return finalStatus;
 }
 
-function* fetchReasoningResult(sessionId, query, searchType) {
+// `restored` marks results re-fetched for a session restored from the URL (e.g. page reload or back navigation).
+export function* fetchReasoningResult(sessionId, query, searchType, restored = false) {
   const currentStatus = yield select(sharedReasoningStatus);
   if (!isAgenticSearchType(searchType) || currentStatus?.session_id !== sessionId) {
     return;
@@ -231,10 +233,13 @@ function* fetchReasoningResult(sessionId, query, searchType) {
     return;
   }
 
+  const requestKind = yield select(searchGetReasoningRequestKindSelector);
   yield put(actions.reasoningSearchSuccess({
     searchResults: resultResponse.data,
     query,
-    searchType
+    searchType,
+    requestKind,
+    restored
   }));
 }
 
@@ -264,7 +269,7 @@ function* runReasoningSession(sessionId, query, searchType) {
     const currentStatus = yield select(sharedReasoningStatus);
     if (isAgenticSearchType(searchType) && currentStatus?.session_id === sessionId) {
       yield put(actions.reasoningStatusUpdate({ ...failedReasoningStatus(sessionId, err, responseStatus(err)), searchType }));
-      yield put(actions.searchFailure({ error: err, searchType }));
+      yield put(actions.searchFailure({ error: err, searchType, sessionId }));
     }
   }
 }
@@ -289,7 +294,7 @@ function* cancelReasoningSearch() {
     yield* urlUpdateQuery(query => Object.assign(query, { session_id: null }));
   } catch (err) {
     yield put(actions.reasoningStatusUpdate({ ...failedReasoningStatus(sessionId, err, responseStatus(err)), searchType }));
-    yield put(actions.searchFailure({ error: err, searchType }));
+    yield put(actions.searchFailure({ error: err, searchType, sessionId }));
   }
 }
 
@@ -318,7 +323,7 @@ export function* finishReasoningSearchNow() {
     yield call(fetchReasoningResult, sessionId, query, searchType);
   } catch (err) {
     yield put(actions.reasoningStatusUpdate({ ...failedReasoningStatus(sessionId, err, responseStatus(err)), searchType }));
-    yield put(actions.searchFailure({ error: err, searchType }));
+    yield put(actions.searchFailure({ error: err, searchType, sessionId }));
   }
 }
 
@@ -435,7 +440,7 @@ export function* search(action) {
           yield put(actions.reasoningStatusUpdate({ ...status, searchType }));
           if (reasoningStatusCompleted(status)) {
             try {
-              yield call(fetchReasoningResult, restoreSessionId, query, searchType);
+              yield call(fetchReasoningResult, restoreSessionId, query, searchType, true);
               return;
             } catch (err) {
               if (!isNotFound(err)) {
@@ -683,16 +688,18 @@ export function* search(action) {
     yield put(actions.searchSuccess({ searchResults: data, searchRequest: request, filterParams, query, pageNo }));
   } catch (err) {
     const failedSearchType = yield select(searchGetSearchTypeSelector);
+    let failedSessionId;
     if (isAgenticSearchType(failedSearchType)) {
       const currentStatus = yield select(searchGetReasoningStatusSelector);
+      failedSessionId     = currentStatus?.session_id;
       yield put(actions.reasoningStatusUpdate({
-        ...failedReasoningStatus(currentStatus?.session_id, err, responseStatus(err)),
+        ...failedReasoningStatus(failedSessionId, err, responseStatus(err)),
         searchType: failedSearchType
       }));
     }
 
     yield put(actions.searchFailure(
-      isAgenticSearchType(failedSearchType) ? { error: err, searchType: failedSearchType } : err
+      isAgenticSearchType(failedSearchType) ? { error: err, searchType: failedSearchType, sessionId: failedSessionId } : err
     ));
   }
 }

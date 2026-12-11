@@ -26,6 +26,9 @@ const chronicles = createSlice({
 
       .addCase(search.autocompleteSuccess, onAction)
       .addCase(search.searchSuccess, onAction)
+      .addCase(search.reasoningSearchSuccess, onAction)
+      .addCase(search.reasoningCancel, onAction)
+      .addCase(search.searchFailure, onAction)
 
       .addCase(player.playerPlay, state => void (state.event = 'player-play'))
       .addCase(player.playerPause, state => void (state.event = 'player-stop'))
