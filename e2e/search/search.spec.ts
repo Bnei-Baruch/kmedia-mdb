@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SearchPage } from '../pages/SearchPage';
 
 // Results content changes constantly — functional assertions only, no snapshots.

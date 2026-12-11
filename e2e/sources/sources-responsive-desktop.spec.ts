@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SourcesPage } from '../pages/SourcesPage';
 
 // Runs only on desktop-en and desktop-he (testIgnore: '**/*-desktop.spec.ts' on mobile projects)

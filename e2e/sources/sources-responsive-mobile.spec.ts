@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SourcesPage } from '../pages/SourcesPage';
 
 test.describe('Sources homepage — mobile layout', () => {

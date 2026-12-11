@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SectionListPage } from '../pages/SectionListPage';
 
 // "Selected excerpts for Lag BaOmer" — likut in production data
