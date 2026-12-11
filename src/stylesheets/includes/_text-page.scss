@@ -422,6 +422,18 @@
       padding: 0 8px;
     }
 
+    // On narrow phones (360px) max-content + paddings/margins made the bar
+    // wider than the screen, giving the whole RTL page a horizontal scroll.
+    .is-mobile & {
+      flex-basis: auto;
+      min-width: 0;
+      padding: 0 4px;
+
+      .button {
+        margin: 0;
+      }
+    }
+
     .divider {
       border-inline-start: 1px solid colors-helpers.$stroke-gray;
       align-self: center;
