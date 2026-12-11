@@ -1,6 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import { actions as ssrActions } from './ssr';
+// Regular search is searchApi (RTK Query) driven by the url. This slice keeps
+// what the url can't: the agentic (reasoning) conversation, run by the thunks
+// in redux/api/agenticSearch.js, and the last search type picked on the
+// results page, so the header search box keeps it on other pages.
 
 export const SEARCH_TYPES = {
   REGULAR: 'regular',
@@ -31,55 +34,15 @@ export const availableSearchType = searchType => {
   return enabled ? searchType : DEFAULT_AGENTIC_SEARCH_TYPE;
 };
 
-const createReasoningSearchState = () => ({
-  result: null,
-  previousSearches: [],
-  status: null,
-  requestKind: null,
-  wip: false
-});
-
-const REASONING_STATE_KEY = SEARCH_TYPES.AGENTIC;
-
-const getReasoningSearchState = state => (
-  state.reasoningByType?.[REASONING_STATE_KEY] || createReasoningSearchState()
-);
-
-const getReasoningSearchStateForUpdate = state => {
-  if (!state.reasoningByType) {
-    state.reasoningByType = {};
-  }
-
-  if (!state.reasoningByType[REASONING_STATE_KEY]) {
-    state.reasoningByType[REASONING_STATE_KEY] = createReasoningSearchState();
-  }
-
-  return state.reasoningByType[REASONING_STATE_KEY];
-};
-
-const getSearchFailurePayload = payload => (
-  payload && Object.prototype.hasOwnProperty.call(payload, 'error')
-    ? payload
-    : { error: payload }
-);
-
 const initialState = {
-  suggestions: {},
-  q: '',
-  prevQuery: '',
-  prevFilterParams: '',
-  queryResult: {},
-  searchRequest: null,
-  reasoningByType: {
-    [SEARCH_TYPES.AGENTIC]: createReasoningSearchState()
-  },
   searchType: SEARCH_TYPES.REGULAR,
-  pageNo: 1,
-  sortBy: 'relevance',
-  deb: false,
-  wip: false,
-  autocompleteWip: false,
-  error: null
+  reasoning : {
+    result          : null,
+    previousSearches: [],
+    status          : null,
+    requestKind     : null,
+    wip             : false
+  }
 };
 
 const searchSlice = createSlice({
@@ -87,29 +50,17 @@ const searchSlice = createSlice({
   initialState,
 
   reducers: {
-    autocompleteSuccess: (state, { payload: { suggestions } }) => {
-      state.suggestions     = suggestions;
-      state.autocompleteWip = false;
-    },
-    autocompleteFailure: state => {
-      state.suggestions     = null;
-      state.autocompleteWip = false;
-    },
-    setWip: state => {
-      state.wip = true;
-    },
-    search: () => void ({}),
+    setSearchType       : (state, { payload }) => void (state.searchType = availableSearchType(payload)),
     reasoningSearchStart: (state, { payload } = {}) => {
-      const reasoningState = getReasoningSearchStateForUpdate(state);
-      reasoningState.wip   = true;
-      state.error          = null;
+      const r = state.reasoning;
+      r.wip   = true;
       if (!payload?.keepResult) {
-        reasoningState.result           = null;
-        reasoningState.previousSearches = [];
+        r.result           = null;
+        r.previousSearches = [];
       }
 
-      reasoningState.requestKind = payload?.requestKind || 'initial';
-      reasoningState.status = {
+      r.requestKind = payload?.requestKind || 'initial';
+      r.status      = {
         session_id: payload?.sessionId,
         state     : 'pending',
         phase     : 'pending',
@@ -117,142 +68,56 @@ const searchSlice = createSlice({
         query     : payload?.query
       };
     },
-    reasoningFollowup: () => void ({}),
-    reasoningCancel: state => {
-      const reasoningState = getReasoningSearchStateForUpdate(state);
-      reasoningState.wip         = false;
-      state.error                = null;
-      reasoningState.status = {
-        ...reasoningState.status,
-        session_id: reasoningState.status?.session_id,
-        state     : 'canceled',
-        phase     : 'canceled',
-        done      : true
-      };
-    },
-    reasoningFinishNow: () => void ({}),
-    searchSuccess: (state, { payload }) => {
-      state.wip              = false;
-      state.error            = null;
-      state.queryResult      = payload.searchResults;
-      state.searchRequest    = payload.searchRequest || null;
-      state.prevFilterParams = payload.filterParams;
-      state.prevQuery        = payload.query;
-      state.pageNo           = payload.pageNo;
+    reasoningCanceled: state => {
+      const r  = state.reasoning;
+      r.wip    = false;
+      r.status = { ...r.status, state: 'canceled', phase: 'canceled', done: true };
     },
     reasoningSearchSuccess: (state, { payload }) => {
-      const reasoningState = getReasoningSearchStateForUpdate(state);
-      if (reasoningState.requestKind === 'followup' && reasoningState.result) {
-        reasoningState.previousSearches.push(reasoningState.result);
-      } else if (reasoningState.requestKind !== 'followup') {
-        reasoningState.previousSearches = [];
+      const r = state.reasoning;
+      if (r.requestKind === 'followup' && r.result) {
+        r.previousSearches.push(r.result);
+      } else if (r.requestKind !== 'followup') {
+        r.previousSearches = [];
       }
 
-      reasoningState.wip         = false;
-      state.error                = null;
-      reasoningState.result      = {
+      r.wip    = false;
+      r.result = {
         ...payload.searchResults,
         display_query: payload.query || payload.searchResults.query,
-        is_rapid: payload.searchType === SEARCH_TYPES.AGENTIC_RAPID
+        is_rapid     : payload.searchType === SEARCH_TYPES.AGENTIC_RAPID
       };
-      reasoningState.requestKind = null;
-      reasoningState.status = {
-        session_id: payload.searchResults.session_id || reasoningState.status?.session_id,
+      r.requestKind = null;
+      r.status      = {
+        session_id: payload.searchResults.session_id || r.status?.session_id,
         state     : 'completed',
         phase     : 'done',
         done      : true,
-        query     : payload.query || reasoningState.status?.query
+        query     : payload.query || r.status?.query
       };
-      state.prevQuery       = payload.query;
-      state.pageNo          = 1;
     },
     reasoningStatusUpdate: (state, { payload }) => {
-      const status = { ...payload };
-      delete status.searchType;
-      const reasoningState = getReasoningSearchStateForUpdate(state);
-      reasoningState.status = {
-        ...status,
-        query: status.query || reasoningState.status?.query
-      };
-      if (status?.state === 'canceled' || status?.phase === 'canceled') {
-        reasoningState.wip = false;
+      const r  = state.reasoning;
+      r.status = { ...payload, query: payload.query || r.status?.query };
+      if (payload?.state === 'canceled' || payload?.phase === 'canceled') {
+        r.wip = false;
       }
     },
-    searchFailure: (state, { payload }) => {
-      const failure = getSearchFailurePayload(payload);
-      if (isAgenticSearchType(failure.searchType)) {
-        const reasoningState = getReasoningSearchStateForUpdate(state);
-        reasoningState.wip = false;
-        if (state.searchType === failure.searchType) {
-          state.error = null;
-        }
-
-        return;
-      }
-
-      state.wip   = false;
-      state.error = failure.error;
-    },
-    hydrateUrl: () => ({}),
-    hydrateUrlSuccess: (state, { payload }) => {
-      if (Object.prototype.hasOwnProperty.call(payload, 'query')) {
-        state.q = payload.query;
-      }
-
-      if (Object.prototype.hasOwnProperty.call(payload, 'sortBy')) {
-        state.sortBy = payload.sortBy;
-      }
-
-      state.pageNo     = payload.pageNo;
-      state.deb        = payload.deb;
-      state.searchType = availableSearchType(payload.searchType);
-    },
-    setPage: (state, { payload }) => void (state.pageNo = payload),
-    setSortBy: (state, { payload }) => void (state.sortBy = payload),
-    setSearchType: (state, { payload }) => {
-      state.searchType = availableSearchType(payload);
-      state.pageNo     = 1;
-    },
-    updateQuery: (state, { payload }) => {
-      state.autocompleteWip = payload.autocomplete;
-      state.q               = payload.query ?? '';
-    },
-    setDeb: (state, { payload }) => void (state.deb = payload)
-  },
-  extraReducers: builder => {
-    builder.addCase(ssrActions.prepare, state => {
-      if (state.error) {
-        state.error = state.error.toString();
-      }
-    });
+    reasoningFailure: state => void (state.reasoning.wip = false)
   },
 
   selectors: {
-    getAutocompleteWip : state => state.autocompleteWip,
-    getDeb             : state => state.deb,
-    getError           : state => state.error,
-    getPageNo          : state => state.pageNo,
-    getPrevFilterParams: state => state.prevFilterParams,
-    getQuery           : state => state.q,
-    getPrevQuery       : state => state.prevQuery,
-    getQueryResult     : state => state.queryResult,
-    getReasoningPreviousSearches: state => getReasoningSearchState(state).previousSearches,
-    getReasoningRequestKind: state => getReasoningSearchState(state).requestKind,
-    getReasoningResult : state => getReasoningSearchState(state).result,
-    getReasoningStatus : state => getReasoningSearchState(state).status,
-    getSearchType      : state => availableSearchType(state.searchType),
-    getSortBy          : state => state.sortBy,
-    getSuggestions     : state => state.suggestions,
-    getWip             : state => isAgenticSearchType(availableSearchType(state.searchType)) ? getReasoningSearchState(state).wip : state.wip
+    getSearchType               : state => availableSearchType(state.searchType),
+    getReasoningPreviousSearches: state => state.reasoning.previousSearches,
+    getReasoningRequestKind     : state => state.reasoning.requestKind,
+    getReasoningResult          : state => state.reasoning.result,
+    getReasoningStatus          : state => state.reasoning.status,
+    getReasoningWip             : state => state.reasoning.wip
   }
 });
 
 export default searchSlice.reducer;
 
 export const { actions } = searchSlice;
-
-export const types = Object.fromEntries(new Map(
-  Object.values(searchSlice.actions).map(a => [a.type, a.type])
-));
 
 export const selectors = searchSlice.getSelectors();

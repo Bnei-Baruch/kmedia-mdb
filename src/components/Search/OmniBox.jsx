@@ -1,30 +1,32 @@
 import { faArrowRight, faSearch, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import dayjs from '../../helpers/dayjs';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ClientChroniclesContext, DeviceInfoContext } from '../../helpers/app-contexts';
 import { isLanguageRtl } from '../../helpers/i18n-utils';
 import { SuggestionsHelper } from '../../helpers/search';
+import { getQuery, stringify } from '../../helpers/url';
+import { useLazyAutocompleteQuery } from '../../redux/api/search';
+import { actions as filtersActions } from '../../redux/modules/filters';
+import { SEARCH_NAMESPACE } from './searchArgs';
 import ButtonDayPicker from '../shared/DayPicker/ButtonDayPicker';
 
 import { clsx } from 'clsx';
 import {
-  actions,
+  availableSearchType,
   DEFAULT_AGENTIC_SEARCH_TYPE,
   isAgenticSearchType,
   REASONING_QUERY_TOO_LONG_ERROR
 } from '../../redux/modules/search';
 import {
-  searchGetAutocompleteWipSelector,
-  searchGetQuerySelector,
   searchGetReasoningRequestKindSelector,
   searchGetReasoningStatusSelector,
   searchGetSearchTypeSelector,
-  searchGetSuggestionsSelector,
+  settingsGetContentLanguagesSelector,
   settingsGetUILangSelector,
 } from '../../redux/selectors';
 import Icon from '../Icon';
@@ -34,28 +36,74 @@ const makeResult = (uiLang, result) => ({
   className: isLanguageRtl(uiLang) ? 'search-result-rtl' : '',
 });
 
+const AUTOCOMPLETE_DEBOUNCE = 100;
+
+const isSearchPage = pathname => /(^|\/)search\/?$/.test(pathname || '');
+
+// The url is the search state: submitting navigates to /:lang/search?q=...
+// and the results page searches from there.
 const OmniBox = ({ isHomePage = false }) => {
   const { t } = useTranslation();
-  const query = useSelector(searchGetQuerySelector);
-  const suggestions = useSelector(searchGetSuggestionsSelector);
-  const wip = useSelector(searchGetAutocompleteWipSelector);
   const reasoningRequestKind = useSelector(searchGetReasoningRequestKindSelector);
   const reasoningStatus = useSelector(searchGetReasoningStatusSelector);
-  const searchType = useSelector(searchGetSearchTypeSelector);
+  const lastSearchType = useSelector(searchGetSearchTypeSelector);
   const uiLang = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
 
   const { isMobile } = useContext(DeviceInfoContext);
   const chronicles = useContext(ClientChroniclesContext);
 
-  const [autocompleteResults, setAutocompleteResults] = useState([]);
-  const [autocompleteId, setAutocompleteId] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const onSearchPage = isSearchPage(location.pathname);
+  const urlQuery = onSearchPage ? getQuery(location) : {};
+  const urlQ = urlQuery.q || '';
+  // The results page's type; elsewhere the last one picked there.
+  const searchType = onSearchPage ? availableSearchType(urlQuery.search_type) : lastSearchType;
+
+  const [query, setQuery] = useState(urlQ);
+  const [typing, setTyping] = useState(false);
   const [inputFocused, setInputFocused] = useState(!isMobile);
   const [userInteracted, setUserInteracted] = useState(false);
 
+  const [fetchSuggestions, { data: suggestions, isFetching: wip }] = useLazyAutocompleteQuery();
+
   const queryInputRef = useRef(null);
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+  // Follow the url (back/forward, links, a follow-up that starts over with
+  // a combined query) unless the user is typing.
+  useEffect(() => {
+    if (!typing) {
+      setQuery(urlQ);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQ]);
+
+  useEffect(() => {
+    if (!typing || !query.trim()) {
+      return undefined;
+    }
+
+    const timer = setTimeout(
+      () => fetchSuggestions({ q: query, uiLanguage: uiLang, contentLanguages }, false),
+      AUTOCOMPLETE_DEBOUNCE
+    );
+    return () => clearTimeout(timer);
+  }, [typing, query, uiLang, contentLanguages, fetchSuggestions]);
+
+  const { autocompleteId, autocompleteResults } = useMemo(() => {
+    if (!typing || !query.trim() || !suggestions) {
+      return { autocompleteId: '', autocompleteResults: [] };
+    }
+
+    const helper = new SuggestionsHelper(suggestions);
+    return {
+      autocompleteId     : helper.autocompleteId,
+      autocompleteResults: helper.getSuggestions().map(s => makeResult(uiLang, { key: s, title: s }))
+    };
+  }, [typing, query, suggestions, uiLang]);
   const agenticQuery = (query || '').trim();
   const agenticResult = agenticQuery && isAgenticSearchType(DEFAULT_AGENTIC_SEARCH_TYPE) ? makeResult(uiLang, {
     key: `agentic_${agenticQuery}`,
@@ -79,29 +127,34 @@ const OmniBox = ({ isHomePage = false }) => {
     }
   }, [isQueryTooLong]);
 
-  useEffect(() => {
-    if (suggestions) {
-      const helper = new SuggestionsHelper(suggestions);
-      setAutocompleteId(helper.autocompleteId);
-      setAutocompleteResults(helper.getSuggestions().map(s => makeResult(uiLang, { key: s, title: s })));
-    } else {
-      setAutocompleteResults([]);
-      setAutocompleteId('');
-    }
-  }, [suggestions, uiLang]);
-
-  useEffect(() => {
-    dispatch(actions.hydrateUrl({ searchAfterHydrate: true }));
-  }, [dispatch]);
-
-  const doSearch = () => {
+  const doSearch = (text = query, nextSearchType = searchType) => {
     setUserInteracted(true);
     setInputFocused(false);
-    dispatch(actions.search());
+    setTyping(false);
+
+    const q = text.trim();
+    const search_type = isAgenticSearchType(nextSearchType) ? nextSearchType : null;
+    if (onSearchPage && q === urlQ && search_type === (urlQuery.search_type || null)) {
+      // The same search again: keep page, sort, filters and session. A new
+      // location all the same, so the results page logs a new search.
+      navigate({ search: stringify(urlQuery) }, { replace: true });
+      return;
+    }
+
+    // A new search starts from page 1 with no filters; sort and debug mode stay.
+    const { sort_by, deb } = urlQuery;
+    navigate(`/${uiLang}/search?${stringify({ q, sort_by, deb, search_type })}`);
+    if (onSearchPage) {
+      dispatch(filtersActions.setHydratedFilterValues(SEARCH_NAMESPACE, {}));
+    }
   };
 
   const keyDown = e => {
-    if (e.keyCode === 13) {
+    // Enter on a highlighted suggestion of the open list is the combobox's:
+    // it picks it. Searching here too would run a second search.
+    const input = e.currentTarget;
+    const picksSuggestion = input.getAttribute('aria-expanded') === 'true' && !!input.getAttribute('aria-activedescendant');
+    if (e.keyCode === 13 && !picksSuggestion) {
       doSearch();
     }
   };
@@ -109,7 +162,8 @@ const OmniBox = ({ isHomePage = false }) => {
   const inputChange = e => {
     setUserInteracted(true);
     setInputFocused(true);
-    dispatch(actions.updateQuery({ query: e.target.value, autocomplete: true }));
+    setTyping(true);
+    setQuery(e.target.value);
   };
 
   const onFocus = () => {
@@ -126,16 +180,8 @@ const OmniBox = ({ isHomePage = false }) => {
     const isAgenticResult = !!agenticResult && title === agenticResult.title;
     const selectedQuery = isAgenticResult ? agenticResult.agenticQuery : title;
     chronicles.autocompleteSelected(selectedQuery, autocompleteId);
-    dispatch(actions.updateQuery({ query: selectedQuery, autocomplete: false }));
-    if (isAgenticResult) {
-      setUserInteracted(true);
-      setInputFocused(false);
-      dispatch(actions.setSearchType(DEFAULT_AGENTIC_SEARCH_TYPE));
-      dispatch(actions.search());
-      return;
-    }
-
-    doSearch();
+    setQuery(selectedQuery);
+    doSearch(selectedQuery, isAgenticResult ? DEFAULT_AGENTIC_SEARCH_TYPE : searchType);
   };
 
   const renderAutocompleteResult = result => {
@@ -184,7 +230,7 @@ const OmniBox = ({ isHomePage = false }) => {
             <>
               <button
                 type="button"
-                onClick={doSearch}
+                onClick={() => doSearch()}
                 className={clsx('flex items-center gap-1.5 ps-[15px] py-[11px] font-bold bg-[#e0e1e2] hover:bg-[#cacbcd] rounded-e text-[14px] leading-none text-black/60 whitespace-nowrap cursor-pointer', isMobile ? 'pe-[12px] me-[5px]' : 'pe-[21px] me-[45px]')}
               >
                 {wip ? (
@@ -200,7 +246,7 @@ const OmniBox = ({ isHomePage = false }) => {
               />
             </>
           ) : (
-            <button type="button" onClick={doSearch} className="omnibox-inline-search" aria-label={t('buttons.search')}>
+            <button type="button" onClick={() => doSearch()} className="omnibox-inline-search" aria-label={t('buttons.search')}>
               {wip ? <Icon icon={faSpinner} className="animate-spin" /> : <Icon icon={faSearch} />}
             </button>
           )}

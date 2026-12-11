@@ -5,9 +5,8 @@ import { chroniclesBackendEnabled } from './Api';
 import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 
-import { actions } from '../redux/modules/chronicles';
+import { actions, CHRONICLES_AUTOCOMPLETE, CHRONICLES_SEARCH } from '../redux/modules/chronicles';
 import { types as recommendedTypes } from '../redux/modules/recommended';
-import { types as searchTypes } from '../redux/modules/search';
 import { types as authTypes } from '../redux/modules/auth';
 import { ClientChroniclesContext } from './app-contexts';
 import {
@@ -195,7 +194,7 @@ export default class ClientChronicles {
       }
     }
 
-    if (action.type === searchTypes['search/searchSuccess']) {
+    if (action.type === CHRONICLES_SEARCH) {
       const { searchResults, searchRequest } = action.payload;
       const reducedResults                   = partialAssign({}, searchResults, {
         language     : true,
@@ -225,7 +224,7 @@ export default class ClientChronicles {
       this.append('search', appendData);
     }
 
-    if (action.type === searchTypes['search/autocompleteSuccess']) {
+    if (action.type === CHRONICLES_AUTOCOMPLETE) {
       const { suggestions, request } = action.payload;
       const reducedSuggestions       = partialAssign({}, suggestions, {
         suggest  : {
