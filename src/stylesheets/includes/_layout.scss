@@ -58,7 +58,10 @@ body {
     position: fixed;
     top: 0;
     transform: translate(-100%, 0);
-    transition: transform .3s;
+    // visibility keeps the off-canvas menu from being painted/revealed when the
+    // browser zooms out or pans past the viewport edge
+    visibility: hidden;
+    transition: transform .3s, visibility .3s;
     width: $sidebar-width;
     z-index: 900;
 
@@ -71,6 +74,7 @@ body {
     }
     &.is-active {
       transform: none;
+      visibility: visible;
     }
 
     .layout__sidebar-header {
@@ -129,6 +133,7 @@ body {
     .layout__sidebar {
       top: $main-menu-height;
       transform: none;
+      visibility: visible;
 
       .layout__sidebar-header {
         display: none;
