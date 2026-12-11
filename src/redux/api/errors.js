@@ -1,6 +1,6 @@
 /**
  * RTK Query errors are { status, data } (or { status: 'FETCH_ERROR', error }).
- * WipErr and formatError expect an axios-like error; adapt until they learn RTK's.
+ * WipErr and formatError expect helpers/http's error (with `response`); adapt until they learn RTK's.
  */
 export const toWipErr = error => error && {
   message : `${error.error || error.status}`,
