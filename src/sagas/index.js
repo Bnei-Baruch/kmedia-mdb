@@ -3,7 +3,6 @@ import { all } from 'redux-saga/effects';
 import { sagas as mdb } from './mdb';
 import { sagas as filters } from './filters';
 import { sagas as filtersAside } from './filtersAside';
-import { sagas as settings } from './settings';
 import { sagas as assets } from './assets';
 import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
@@ -14,7 +13,6 @@ const allSagas = [
   ...mdb,
   ...filters,
   ...filtersAside,
-  ...settings,
   ...assets,
   ...my,
   ...myNotes,
