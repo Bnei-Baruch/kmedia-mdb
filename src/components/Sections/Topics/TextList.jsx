@@ -1,13 +1,12 @@
-import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import TextListTemplate from '../../shared/ContentItem/TextListTemplate';
-import { tagsGetItemsSelector } from '../../../redux/selectors';
+import { useTopicDashboard } from './useTopicDashboard';
 
 const TextList = () => {
   const { t } = useTranslation();
 
-  const { items: ids, textTotal } = useSelector(tagsGetItemsSelector);
+  const { items: ids, textTotal } = useTopicDashboard().dashboard;
 
   const items = ids?.filter(x => !!x.isText) || [];
 
