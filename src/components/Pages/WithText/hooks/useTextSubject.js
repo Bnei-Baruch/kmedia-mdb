@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { actions } from '../../../../redux/modules/textPage';
+import { fetchSubject } from '../../../../redux/api/textPage';
 import { useParams } from 'react-router-dom';
 import { firstLeafId, checkRabashGroupArticles } from '../helper';
 import {
@@ -25,7 +25,7 @@ export const useTextSubject = propId => {
   const needFetch = subjectId !== fixedId && !wip && !err;
 
   useEffect(() => {
-    needFetch && dispatch(actions.fetchSubject(id));
+    needFetch && dispatch(fetchSubject(id));
   }, [id, needFetch, dispatch]);
 
   return subjectId !== fixedId || wip;
