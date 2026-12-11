@@ -12,11 +12,9 @@ import { sagas as tags } from './tags';
 import { sagas as settings } from './settings';
 import { sagas as search } from './search';
 import { sagas as assets } from './assets';
-import { sagas as stats } from './stats';
 import { sagas as recommended } from './recommended';
 import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
-import { sagas as likutim } from './likutim';
 import { sagas as playlist } from './playlist';
 import { sagas as fetchImage } from './fetchImage';
 import { sagas as textPage } from './textPage';
@@ -34,11 +32,9 @@ const allSagas = [
   ...settings,
   ...search,
   ...assets,
-  ...stats,
   ...recommended,
   ...my,
   ...myNotes,
-  ...likutim,
   ...playlist,
   ...fetchImage,
   ...textPage

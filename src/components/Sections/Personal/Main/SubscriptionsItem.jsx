@@ -1,10 +1,10 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from '../../../../helpers/dayjs';
 import { Dialog } from '@headlessui/react';
 
 import { actions } from '../../../../redux/modules/my';
-import { actions as statsActions } from '../../../../redux/modules/stats';
+import { useUnitsStatsQuery } from '../../../../redux/api/stats';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import { MY_NAMESPACE_SUBSCRIPTIONS, SECTIONS_LINK_BY_CU_CONTENT_TYPE } from '../../../../helpers/consts';
 import { canonicalLink } from '../../../../helpers/links';
@@ -12,10 +12,30 @@ import Link from '../../../Language/MultiLanguageLink';
 import UnitLogo from '../../../shared/Logo/UnitLogo';
 import { getMyItemKey } from '../../../../helpers/my';
 import {
-  statsGetCUSelector,
   mdbGetDenormCollectionSelector,
   settingsGetUIDirSelector
 } from '../../../../redux/selectors';
+
+/**
+ * Params for "how many new units since the subscription was last updated".
+ * Updated today: the window starts tomorrow, so nothing counts as new yet.
+ */
+export const subscriptionStatsParams = (item, now = Date.now()) => {
+  let start = dayjs(item.updated_at || item.created_at);
+  const end = dayjs(now).add(1, 'd');
+  if (start.isSame(dayjs(now), 'day')) {
+    start = end;
+  }
+
+  const params = {
+    start_date: start.format('YYYY-MM-DD'),
+    end_date  : end.format('YYYY-MM-DD'),
+    count_only: true
+  };
+  if (item.collection_uid) params.collection = [item.collection_uid];
+  if (item.content_type) params.content_type = [item.content_type];
+  return params;
+};
 
 export const SubscriptionsItem = ({ item, t }) => {
   const [confirm, setConfirm] = useState();
@@ -25,7 +45,8 @@ export const SubscriptionsItem = ({ item, t }) => {
   const { key } = getMyItemKey(MY_NAMESPACE_SUBSCRIPTIONS, item);
 
   const collection = useSelector(state => mdbGetDenormCollectionSelector(state, item.collection_uid));
-  const cuStats    = useSelector(state => statsGetCUSelector(state, key));
+  const statsParams       = useMemo(() => subscriptionStatsParams(item), [item]);
+  const { data: cuStats }  = useUnitsStatsQuery(statsParams);
 
   const uiDir = useSelector(settingsGetUIDirSelector);
 
@@ -35,27 +56,6 @@ export const SubscriptionsItem = ({ item, t }) => {
   const handleConfirmCancel = () => setConfirm(false);
 
   const handleConfirmSuccess = () => dispatch(actions.remove(MY_NAMESPACE_SUBSCRIPTIONS, { id: item.id, key }));
-
-  useEffect(() => {
-    if (item) {
-      let start = dayjs(item.updated_at || item.created_at);
-      const now = dayjs(Date.now());
-      const end = dayjs(Date.now()).add(1, 'd');
-      if (start.isSame(now, 'day')) {
-        start = end;
-      }
-
-      const params = {
-        start_date: start.format('YYYY-MM-DD'),
-        end_date  : end.format('YYYY-MM-DD'),
-        count_only: true
-      };
-      if (item.collection_uid) params.collection = [item.collection_uid];
-      if (item.content_type) params.content_type = [item.content_type];
-
-      dispatch(statsActions.fetchCUStats(key, params));
-    }
-  }, [item, dispatch, key]);
 
   let logo, title, to;
   if (item.collection_uid) {
@@ -68,7 +68,7 @@ export const SubscriptionsItem = ({ item, t }) => {
     to    = { pathname: `/${SECTIONS_LINK_BY_CU_CONTENT_TYPE[item.content_type]}` };
   }
 
-  const borderColor = cuStats?.data?.total ? 'border-red-500' : 'border-green-500';
+  const borderColor = cuStats?.total ? 'border-red-500' : 'border-green-500';
 
   return (
     <div className={`rounded-lg shadow-md overflow-hidden border-t-4 ${borderColor}`}>
@@ -79,7 +79,7 @@ export const SubscriptionsItem = ({ item, t }) => {
             {title}
           </Link>
         </h4>
-        <p className="small text-gray-500">{`${t('personal.subsNewUnits')} - ${cuStats?.data?.total || 0}`}</p>
+        <p className="small text-gray-500">{`${t('personal.subsNewUnits')} - ${cuStats?.total || 0}`}</p>
       </div>
       <div className="border-t p-4 text-center">
         <Dialog open={!!confirm} onClose={handleConfirmCancel} className="relative">
