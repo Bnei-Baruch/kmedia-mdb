@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { BasePage } from '../pages/BasePage';
 
 // Known kabbalist slug (see src/components/Sections/Sources/Kabbalist.jsx mapLinks)

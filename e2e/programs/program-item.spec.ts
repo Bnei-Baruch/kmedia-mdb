@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SectionListPage } from '../pages/SectionListPage';
 
 // "Building a Spiritual Society" — a program collection in production data

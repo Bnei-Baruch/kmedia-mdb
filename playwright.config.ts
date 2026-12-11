@@ -1,16 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env.CI;
+// Run the mobile specs in Chrome on a connected Android device (see e2e/fixtures.ts).
+const isAndroid = !!process.env.ANDROID_E2E;
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 const baseEN = `${BASE}/en/`;
 const baseHE = `${BASE}/he/`;
 
-export default defineConfig({
+export default defineConfig<{}, { androidDevice: boolean }>({
   testDir: './e2e',
   fullyParallel: true,
   retries: isCI ? 2 : 0,
-  workers: isCI ? 1 : undefined,
+  workers: isCI || isAndroid ? 1 : undefined,
   reporter: [['html', { open: 'never' }], ['list']],
 
   expect: { timeout: 15_000 },
@@ -44,6 +46,25 @@ export default defineConfig({
       use: { ...devices['iPhone 14'], baseURL: baseHE },
       testIgnore: '**/*-desktop.spec.ts',
     },
+
+    // Real Android device — only with ANDROID_E2E=1 (one device → one worker).
+    // Snapshot baselines are prod screenshots in iPhone 14 size, so screenshots aren't compared here.
+    ...(isAndroid ? [
+      {
+        name: 'android-en',
+        use: { baseURL: baseEN, androidDevice: true },
+        timeout: 90_000, // a real phone is slower than desktop emulation
+        testIgnore: '**/*-desktop.spec.ts',
+        ignoreSnapshots: true,
+      },
+      {
+        name: 'android-he',
+        use: { baseURL: baseHE, androidDevice: true },
+        timeout: 90_000,
+        testIgnore: '**/*-desktop.spec.ts',
+        ignoreSnapshots: true,
+      },
+    ] : []),
   ],
 
   snapshotPathTemplate: 'e2e/snapshots/{projectName}/{testFilePath}/{arg}{ext}',
