@@ -58,7 +58,6 @@ import { actions as sources } from './../redux/modules/sources';
 import { actions as tagsActions } from './../redux/modules/tags';
 import * as playlistSagas from './../sagas/playlist';
 import { actions as playlistActions } from '../redux/modules/playlist';
-import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import logger from '../logger/logger.js';
 import { homeApi } from '../redux/api/home';
@@ -320,18 +319,17 @@ export const lessonsCollectionPage = (store, match) => {
 // Same args as SearchResults derives from the url, so the client reuses this
 // result. Agentic search needs a signed-in user: the client runs it.
 export const searchPage = (store, match) => {
-  const state    = store.getState();
-  const urlQuery = getQuery(match.parsedURL);
-  const args     = !isAgenticSearchType(availableSearchType(urlQuery.search_type)) && searchArgsFromUrl(urlQuery, {
+  const state = store.getState();
+  const query = getQuery(match.parsedURL);
+  const args  = !isAgenticSearchType(availableSearchType(query.search_type)) && searchArgsFromUrl(query, {
     uiLanguage      : settingsGetUILangSelector(state),
     contentLanguages: settingsGetContentLanguagesSelector(state),
     pageSize        : settingsGetPageSizeSelector(state)
   });
 
-  return Promise.all([
-    store.sagaMiddleWare.run(filtersSagas.hydrateFilters, filtersActions.hydrateFilters(SEARCH_NAMESPACE)).toPromise(),
-    args && store.dispatch(searchApi.endpoints.search.initiate(args))
-  ]);
+  store.dispatch(filtersActions.setHydratedFilterValues(SEARCH_NAMESPACE, filtersTransformer.fromQueryParams(query)));
+
+  return args ? store.dispatch(searchApi.endpoints.search.initiate(args)) : Promise.resolve(null);
 };
 
 function firstLeafId(sourceId, state) {
