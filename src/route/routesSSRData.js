@@ -20,7 +20,7 @@ import {
   CT_MEAL,
   CT_RESEARCH_MATERIAL,
   CT_VIRTUAL_LESSON,
-  CT_VIRTUAL_LESSONS,
+  CT_HOLIDAY,
   CT_WOMEN_LESSON,
   PAGE_NS_EVENTS,
   PAGE_NS_LESSONS,
@@ -52,7 +52,6 @@ import {
 import MediaHelper from './../helpers/media';
 import { actions as filtersActions } from './../redux/modules/filters';
 import { actions as mdbActions } from './../redux/modules/mdb';
-import { actions as prepareActions } from './../redux/modules/preparePage';
 import { actions as publicationsActions } from './../redux/modules/publications';
 import { selectors as settings } from './../redux/modules/settings';
 import { actions as sources } from './../redux/modules/sources';
@@ -70,8 +69,10 @@ import { tagsApi } from '../redux/api/tags';
 import { lessonsListArgs, listsApi, programsListArgs } from '../redux/api/lists';
 import { unitListPageArgs } from '../components/Pages/UnitList/useUnitList';
 import { eventsListArgs } from '../components/Sections/Events/MainPage';
+import { LESSONS_COLLECTIONS } from '../components/Sections/Lessons/MainPage';
 import { sketchesListArgs } from '../components/Sections/Sketches/MainPage';
 import { publicationsApi } from '../redux/api/publications';
+import { collectionsByTypeArgs, mdbApi } from '../redux/api/mdb';
 import {
   BLOG_NAMESPACE,
   blogTabArgs,
@@ -272,17 +273,23 @@ export const musicPage = (store, match) => {
   return Promise.resolve(null);
 };
 
-export const eventsPage = listPage(PAGE_NS_EVENTS, listsApi.endpoints.sectionList, eventsListArgs);
-
-export const lessonsPage = (store, match) => {
-  store.dispatch(prepareActions.fetchCollections(PAGE_NS_LESSONS, { content_type: [CT_VIRTUAL_LESSONS] }));
-  return listPage(PAGE_NS_LESSONS, listsApi.endpoints.sectionList, lessonsListArgs)(store, match);
+// A section page with the collections its filters list (useSectionCollections).
+const sectionPage = (contentType, list) => (store, match) => {
+  const state = store.getState();
+  return Promise.all([
+    store.dispatch(mdbApi.endpoints.collectionsByType.initiate(collectionsByTypeArgs(contentType, {
+      uiLanguage      : settingsGetUILangSelector(state),
+      contentLanguages: settingsGetContentLanguagesSelector(state)
+    }))),
+    list(store, match)
+  ]);
 };
 
-export const programsPage = (store, match) => {
-  store.dispatch(prepareActions.fetchCollections(PAGE_NS_PROGRAMS, { content_type: COLLECTION_PROGRAMS_TYPE }));
-  return listPage(PAGE_NS_PROGRAMS, listsApi.endpoints.unitList, programsListArgs)(store, match);
-};
+export const eventsPage = sectionPage(CT_HOLIDAY, listPage(PAGE_NS_EVENTS, listsApi.endpoints.sectionList, eventsListArgs));
+
+export const lessonsPage = sectionPage(LESSONS_COLLECTIONS, listPage(PAGE_NS_LESSONS, listsApi.endpoints.sectionList, lessonsListArgs));
+
+export const programsPage = sectionPage(COLLECTION_PROGRAMS_TYPE, listPage(PAGE_NS_PROGRAMS, listsApi.endpoints.unitList, programsListArgs));
 
 export const sketchesPage = listPage(PAGE_NS_SKETCHES, listsApi.endpoints.sectionList, sketchesListArgs);
 
