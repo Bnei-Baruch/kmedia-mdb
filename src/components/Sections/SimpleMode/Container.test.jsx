@@ -7,15 +7,15 @@ import { DeviceInfoContext, ClientChroniclesContext } from '../../../helpers/app
 import { initialState as settingsInitialState } from '../../../redux/modules/settings';
 import SimpleModeContainer from './Container';
 
-vi.mock('./Page', () => ({ selectedDate, filesLanguages, onDayClick, onLanguageChange }) => (
+vi.mock('./Page', () => ({ default: ({ selectedDate, filesLanguages, onDayClick, onLanguageChange }) => (
   <div data-testid="simple-mode-page">
-    <span data-testid="selected-date">{selectedDate?.toISOString?.()}</span>
+    <span data-testid="selected-date">{selectedDate?.toLocaleDateString?.('sv')}</span>
     <span data-testid="files-languages">{filesLanguages?.join(',')}</span>
     <button data-testid="day-click" onClick={() => onDayClick(new Date('2024-03-10'))} />
     <button data-testid="disabled-click" onClick={() => onDayClick(new Date('2024-03-10'), { disabled: true })} />
     <button data-testid="language-change" onClick={() => onLanguageChange(['ru', 'he'])} />
   </div>
-));
+)}));
 
 const makeStore = (contentLanguages = ['en']) =>
   configureStore({
