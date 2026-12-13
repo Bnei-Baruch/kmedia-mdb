@@ -69,6 +69,16 @@ describe('textPage fetchSubject', () => {
     expect(s.getState().textPage.file.id).toBe('fhe');
   });
 
+  it('picks the file in the user\'s languages under "Show all content"', async () => {
+    server  = mockServer(routes());
+    const s = store();
+    s.dispatch(settingsActions.setShowAllContent(true));
+
+    await s.dispatch(fetchSubject('t1'));
+
+    expect(s.getState().textPage.file.id).toBe('fen');
+  });
+
   it('does not refetch a unit mdb has in full (the saga always did)', async () => {
     server  = mockServer(routes());
     const s = store();

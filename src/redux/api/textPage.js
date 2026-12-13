@@ -61,7 +61,10 @@ const fetchSubjectThunk = createAsyncThunk(FETCH_SUBJECT, async ({ id: rawId, so
 
   prefereLanguage = prefereLanguage || (isSource && cu.original_language);
 
-  const language = selectSuitableLanguage([...langs.contentLanguages, prefereLanguage], subject.languages, prefereLanguage);
+  // The file language comes from the user's own languages: without "Show
+  // all content" (all languages) or the url language, as the saga picked it.
+  const ownLanguages = settingsGetContentLanguagesSelector(state, true);
+  const language     = selectSuitableLanguage([...ownLanguages, prefereLanguage], subject.languages, prefereLanguage);
   const file     = selectTextFile(subject.files, id, language, isSource, fileFilter);
   if (!file) {
     logger.warn(NAMESPACE, 'Did not find matching file', subject.files, id, language);
