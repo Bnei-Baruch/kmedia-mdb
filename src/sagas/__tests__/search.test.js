@@ -12,8 +12,9 @@ import {
 } from '../../redux/selectors';
 import { finishReasoningSearchNow, hydrateUrl, recoverFollowupRequest } from '../search';
 
-vi.mock('../../helpers/Api', () => ({
-  __esModule: true,
+// Keep the module's other exports (API_BACKEND...): the saga imports RTK Query endpoints that read them.
+vi.mock('../../helpers/Api', async () => ({
+  ...(await vi.importActual('../../helpers/Api')),
   default: {
     reasoningSearchCache    : vi.fn(),
     reasoningSearchFinishNow: vi.fn()
