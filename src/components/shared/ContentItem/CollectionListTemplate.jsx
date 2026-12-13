@@ -18,11 +18,12 @@ const CollectionListTemplate = ({ cID, size = 'big' }) => {
   const c = useSelector(state => mdbGetDenormCollectionSelector(state, cID));
 
   const dispatch = useDispatch();
+  // The music list gives collections without their units; the full one has them (for the thumbnail).
   useEffect(() => {
-    if (!c) {
+    if (!c?.cuIDs) {
       dispatch(mdbActions.fetchCollection(cID));
     }
-  }, [cID, c, dispatch]);
+  }, [cID, c?.cuIDs, dispatch]);
 
   const { isMobile } = useContext(DeviceInfoContext);
 
@@ -30,7 +31,7 @@ const CollectionListTemplate = ({ cID, size = 'big' }) => {
 
   const width       = isMobile ? 165 : imageWidthBySize[size];
   const description = [fromToLocalized(c.start_date, c.end_date)];
-  const cuId        = c.cuIDs[0];
+  const cuId        = c.cuIDs?.[0];
 
   const Tag = size === 'big' || isMobile ? 'h5' : 'h3';
 
@@ -42,7 +43,8 @@ const CollectionListTemplate = ({ cID, size = 'big' }) => {
     >
       <div>
         <div className="cu_item_img" style={{ width }}>
-          <UnitLogo collectionId={cID} width={width} fallbackImg={cuId && assetUrl(`api/thumbnail/${cuId}`)} />
+          {/* The image is chosen once per logo: wait for the units, so it can fall back to the first unit's thumbnail. */}
+          {c.cuIDs && <UnitLogo collectionId={cID} width={width} fallbackImg={cuId && assetUrl(`api/thumbnail/${cuId}`)} />}
         </div>
       </div>
       <div className="cu_item_info">
