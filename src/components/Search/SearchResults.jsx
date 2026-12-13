@@ -31,7 +31,7 @@ import { isEmpty } from '../../helpers/utils';
 import logger from '../../logger/logger.js';
 import { login } from '../../pkg/ksAdapter/adapter';
 
-import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, sameSearchQuery } from '../../redux/api/agenticSearch';
+import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, reasoningStatusEnded, sameSearchQuery } from '../../redux/api/agenticSearch';
 import { toWipErr } from '../../redux/api/errors';
 import { useSearchQuery } from '../../redux/api/search';
 import { actions as chroniclesActions } from '../../redux/modules/chronicles';
@@ -246,6 +246,26 @@ const SearchResults = () => {
 
   const searchQuery = useSearchQuery(!isAgenticSearch && args ? args : skipToken);
   const { data, currentData, isFetching, error } = searchQuery;
+
+  // The same search submitted again (the search box): retry a regular search
+  // that failed (a mounted query in error is not refetched by itself), or
+  // start a new agentic session when the last one was canceled or failed.
+  const resubmit = location.state?.resubmit;
+  useEffect(() => {
+    if (!resubmit) {
+      return;
+    }
+
+    if (!isAgenticSearch) {
+      searchQuery.isError && searchQuery.refetch();
+      return;
+    }
+
+    if (canUseAgenticSearch && query && reasoningStatusEnded(store.getState().search.reasoning?.status)) {
+      dispatch(agenticSearch({ query, searchType, deb }));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resubmit]);
 
   const queryResult = data || false;
   const searchResults = queryResult.search_result;
@@ -516,8 +536,12 @@ const SearchResults = () => {
 
     setBlockedAgenticSearchType(null);
 
-    const next = nextSearchType !== searchType ? setSearchType(nextSearchType) : searchType;
-    if (startSearch) {
+    // A new search type in the url starts the search from the effect above,
+    // unless the query is a conversation already (the effect skips it).
+    const changed = nextSearchType !== searchType;
+    const startsFromUrl = changed && !isQueryConversation(store.getState().search.reasoning, query);
+    const next = changed ? setSearchType(nextSearchType) : searchType;
+    if (startSearch && !startsFromUrl) {
       dispatch(agenticSearch({ query, searchType: next, deb }));
     }
   };

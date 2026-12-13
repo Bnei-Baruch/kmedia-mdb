@@ -136,8 +136,9 @@ const OmniBox = ({ isHomePage = false }) => {
     const search_type = isAgenticSearchType(nextSearchType) ? nextSearchType : null;
     if (onSearchPage && q === urlQ && search_type === (urlQuery.search_type || null)) {
       // The same search again: keep page, sort, filters and session. A new
-      // location all the same, so the results page logs a new search.
-      navigate({ search: stringify(urlQuery) }, { replace: true });
+      // location all the same, so the results page logs a new search; its
+      // state tells the page to retry a search that failed or was canceled.
+      navigate({ search: stringify(urlQuery) }, { replace: true, state: { resubmit: Date.now() } });
       return;
     }
 

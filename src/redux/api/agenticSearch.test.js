@@ -248,6 +248,44 @@ describe('agentic search', () => {
     expect(server.calls.filter(u => u.includes('result'))).toHaveLength(1);
   });
 
+  it('an older cached result landing after a newer search started is dropped', async () => {
+    let releaseOldResult, releaseNewCache;
+    server = mockServer([
+      [/reasoning\/cache/, (url, { body }) => (body.q === 'old'
+        ? { cache_hit: true, session_id: 'old-cached' }
+        : new Promise(r => {
+          releaseNewCache = () => r({ cache_hit: true, session_id: 'new-cached' });
+        }))],
+      [/reasoning\/result/, url => (url.includes('old-cached')
+        ? new Promise(r => {
+          releaseOldResult = () => r(resultFor('old-cached', 'old'));
+        })
+        : resultFor('new-cached', 'new'))]
+    ]);
+    const { store } = makeStore();
+
+    const older = store.dispatch(agenticSearch({ query: 'old', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+    const until = async check => {
+      for (let i = 0; i < 100 && !check(); i++) {
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise(r => setTimeout(r, 0));
+      }
+    };
+    await until(() => releaseOldResult);
+    // The newer search is waiting for its cache answer: the store still holds the old session.
+    const newer = store.dispatch(agenticSearch({ query: 'new', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+    await until(() => releaseNewCache);
+    releaseOldResult();
+    await older;
+
+    expect(reasoning(store).result).toBeFalsy();
+    expect(reasoning(store).wip).toBe(true);
+
+    releaseNewCache();
+    await newer;
+    expect(reasoning(store).result.session_id).toBe('new-cached');
+  });
+
   it('finishing now fetches the draft for the running follow-up\'s question', async () => {
     server = mockServer([
       [/reasoning\/finish-now/, { result_ready: true }],

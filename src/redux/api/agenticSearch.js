@@ -26,6 +26,8 @@ const isDebEnabled = deb => deb === true || deb === 'true';
 const reasoningStatusCompleted = status => !!status && (status.done || status.state === 'completed');
 const reasoningStatusFailed    = status => !!status && (status.state === 'failed' || status.phase === 'error');
 const reasoningStatusCanceled  = status => !!status && (status.state === 'canceled' || status.phase === 'canceled');
+/** The session ended without a result: canceled, or failed. */
+export const reasoningStatusEnded = status => reasoningStatusFailed(status) || reasoningStatusCanceled(status);
 const reasoningStatusTerminal  = status => reasoningStatusCompleted(status) || reasoningStatusFailed(status) || reasoningStatusCanceled(status);
 const reasoningSearchIsRapid   = searchType => searchType === SEARCH_TYPES.AGENTIC_RAPID;
 
@@ -201,12 +203,17 @@ const pollReasoningStatus = async (dispatch, getState, sessionId) => {
   }
 };
 
-const fetchReasoningResult = async (dispatch, getState, sessionId, query, searchType) => {
-  if (reasoningStatus(getState)?.session_id !== sessionId) {
+// stale: a newer search started (it may not have reached the store yet).
+const fetchReasoningResult = async (dispatch, getState, sessionId, query, searchType, stale = () => false) => {
+  if (stale() || reasoningStatus(getState)?.session_id !== sessionId) {
     return;
   }
 
   const data = await request(dispatch, 'reasoningResult', sessionId);
+  if (stale()) {
+    return;
+  }
+
   if (!data) {
     throw buildReasoningError('Failed to fetch reasoning search result');
   }
@@ -307,7 +314,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
         dispatch(actions.reasoningStatusUpdate(status));
         if (reasoningStatusCompleted(status)) {
           try {
-            await fetchReasoningResult(dispatch, getState, restoreSessionId, query, searchType);
+            await fetchReasoningResult(dispatch, getState, restoreSessionId, query, searchType, stale);
             return;
           } catch (err) {
             if (!isNotFound(err)) {
@@ -346,7 +353,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
 
         dispatch(actions.reasoningSearchStart({ sessionId: cacheSessionId, query: resultQuery }));
         dispatch(setUrlSession(cacheSessionId));
-        await fetchReasoningResult(dispatch, getState, cacheSessionId, query, searchType);
+        await fetchReasoningResult(dispatch, getState, cacheSessionId, query, searchType, stale);
         return;
       }
     }

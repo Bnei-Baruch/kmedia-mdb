@@ -406,6 +406,31 @@ describe('OmniBox', () => {
 
     expect(location()).toBe('/en/search?q=love&page=4');
   });
+  it('the same query again retries a failed search', async () => {
+    let fail = true;
+    server = mockServer([[/api\.test\/search\?/, () => (fail ? reply(500, { error: 'elastic down' }) : searchResponse([hit('u1', 'units')]))], ...routes([hit('u1', 'units')])]);
+    const { container } = renderSearch('/en/search?q=love', <><OmniBox/><SearchResults/></>);
+    await waitFor(() => expect(container.textContent).toContain('messages.server-error'));
+
+    fail = false;
+    enter();
+
+    expect(await screen.findByText(/A unit about love/)).toBeTruthy();
+    expect(searchCalls(server)).toHaveLength(2);
+  });
+
+  it('retyping a query asks for its suggestions again (a new id and chronicles event each time)', async () => {
+    server = mockServer(routes([]));
+    renderSearch('/en/', <OmniBox/>);
+
+    type('love');
+    expect(await screen.findByText('love and unity')).toBeTruthy();
+    type('lov');
+    await waitFor(() => expect(server.calls.filter(u => u.includes('/autocomplete?'))).toHaveLength(2));
+    type('love');
+
+    await waitFor(() => expect(server.calls.filter(u => u.includes('/autocomplete?q=love&'))).toHaveLength(2));
+  });
 });
 
 describe('Search SSR', () => {

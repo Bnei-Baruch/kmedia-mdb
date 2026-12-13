@@ -228,6 +228,29 @@ describe('Agentic search page', () => {
 
     await waitFor(() => expect(turnQueries()).toEqual(['love']));
     expect(reasoningCalls('start')).toHaveLength(1);
+    expect(reasoningCalls('cache')).toHaveLength(1);
     expect(urlQuery()).toMatchObject({ q: 'love', search_type: 'agentic_rapid', session_id: 's1' });
+  });
+
+  it('the same query again after cancel starts a new session', async () => {
+    timing.statusPollIntervalMs = 10;
+    let started = 0;
+    server = mockServer([
+      [/reasoning\/start/, () => ({ session_id: `s${++started}` })],
+      [/reasoning\/status/, url => (url.includes('s2') ? completed('s2') : { session_id: 's1', state: 'running', phase: 'thinking', done: false })],
+      [/reasoning\/result/, answer('s2', 'love')],
+      [/reasoning\/cancel/, { canceled: true }],
+      ...commonRoutes
+    ]);
+    renderSearch('/en/search?q=love&search_type=agentic');
+    await waitFor(() => expect(urlQuery().session_id).toBe('s1'));
+    fireEvent.click(await screen.findByRole('button', { name: 'buttons.cancel' }));
+    await waitFor(() => expect(urlQuery().session_id).toBeUndefined());
+
+    fireEvent.click(document.querySelector('.omnibox-inline-search'));
+
+    await waitFor(() => expect(reasoningCalls('start')).toHaveLength(2));
+    await waitFor(() => expect(urlQuery().session_id).toBe('s2'));
+    await waitFor(() => expect(turnQueries()).toEqual(['love']));
   });
 });
