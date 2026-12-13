@@ -19,7 +19,6 @@ import filters from './modules/filters';
 import filtersAside from './modules/filtersAside';
 import home from './modules/home';
 import lessons from './modules/lessons';
-import likutim from './modules/likutim';
 import lists from './modules/lists';
 import mdb from './modules/mdb';
 import my from './modules/my';
@@ -32,7 +31,6 @@ import recommended from './modules/recommended';
 import search from './modules/search';
 import settings from './modules/settings';
 import sources from './modules/sources';
-import stats from './modules/stats';
 import tags from './modules/tags';
 import textPage from './modules/textPage';
 import trim from './modules/trim';
@@ -78,13 +76,11 @@ const setupReducers = history => ({
   search,
   assets,
   home,
-  stats,
   recommended,
   chronicles,
   auth,
   my,
   myNotes,
-  likutim,
   bookmarkFilter,
   trim,
   player,

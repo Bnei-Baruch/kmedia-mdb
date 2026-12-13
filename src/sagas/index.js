@@ -13,12 +13,9 @@ import { sagas as settings } from './settings';
 import { sagas as search } from './search';
 import { sagas as assets } from './assets';
 import { sagas as home } from './home';
-import { sagas as stats } from './stats';
 import { sagas as recommended } from './recommended';
 import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
-import { sagas as likutim } from './likutim';
-import { sagas as trim } from './trim';
 import { sagas as playlist } from './playlist';
 import { sagas as fetchImage } from './fetchImage';
 import { sagas as textPage } from './textPage';
@@ -37,12 +34,9 @@ const allSagas = [
   ...search,
   ...assets,
   ...home,
-  ...stats,
   ...recommended,
   ...my,
   ...myNotes,
-  ...likutim,
-  ...trim,
   ...playlist,
   ...fetchImage,
   ...textPage
