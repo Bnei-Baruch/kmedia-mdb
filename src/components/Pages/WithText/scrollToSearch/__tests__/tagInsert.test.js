@@ -23,12 +23,13 @@ describe('Scroll to search, prepareScrollToSearch:', () => {
     const end   = 'reality from the perspective of provision';
 
     const nowStart = Date.now();
-    // ~0.65ms/iteration on CircleCI with coverage instrumentation
-    for (let i = 0; i < 10 * 1000; i++) {
+    // ~1.5ms/iteration on CircleCI under Vitest coverage (~0.2ms locally): the
+    // budget leaves about 3x headroom there and still catches a real slowdown.
+    for (let i = 0; i < 2 * 1000; i++) {
       prepareScrollToSearch(data_speedTest, { srchstart: start, srchend: end }, true);
     }
 
     const nowEnd = Date.now();
-    expect(nowEnd - nowStart).toBeLessThan(15000);
-  });
+    expect(nowEnd - nowStart).toBeLessThan(10000);
+  }, 15000);
 });
