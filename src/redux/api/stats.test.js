@@ -15,7 +15,7 @@ describe('statsApi.unitsStats', () => {
     global.fetch = vi.fn(() => respond(200, { total: 3 }));
     const store  = makeStore();
 
-    const result = await store.dispatch(statsApi.endpoints.unitsStats.initiate({ ...params, contentTypes: ['LESSON_PART'] }));
+    const result = await store.dispatch(statsApi.endpoints.unitsStats.initiate({ ...params, content_type: ['LESSON_PART'] }));
 
     expect(result.data).toEqual({ total: 3 });
     const url = fetchedUrl(global.fetch);

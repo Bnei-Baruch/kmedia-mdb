@@ -6,8 +6,7 @@ export const statsApi = backendApi.injectEndpoints({
     // Content unit counts. The cache is keyed by params, which replaces the
     // saga's per-namespace "fetch once" bookkeeping.
     unitsStats: builder.query({
-      query: ({ contentTypes, ...rest }) =>
-        `stats/cu_class?${Requests.makeParams({ content_type: contentTypes, ...rest })}`
+      query: params => `stats/cu_class?${Requests.makeParams(params)}`
     })
   })
 });

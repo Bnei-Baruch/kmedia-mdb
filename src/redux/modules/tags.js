@@ -40,14 +40,7 @@ const tagsSlice = createSlice({
         state.wip   = false;
         state.error = err;
       }
-    },
-
-    fetchStats: {
-      prepare: (namespace, contentTypes) => ({ payload: { namespace, contentTypes } }),
-      reducer: () => void ({})
-    },
-    fetchStatsSuccess: () => void ({}),
-    fetchStatsFailure: () => void ({})
+    }
   },
   extraReducers: builder => {
     builder
