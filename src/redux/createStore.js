@@ -17,7 +17,6 @@ import events from './modules/events';
 import fetchImage from './modules/fetchImage';
 import filters from './modules/filters';
 import filtersAside from './modules/filtersAside';
-import home from './modules/home';
 import lessons from './modules/lessons';
 import lists from './modules/lists';
 import mdb from './modules/mdb';
@@ -75,7 +74,6 @@ const setupReducers = history => ({
   mdb,
   search,
   assets,
-  home,
   recommended,
   chronicles,
   auth,

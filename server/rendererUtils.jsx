@@ -15,9 +15,6 @@ import i18next from 'i18next';
 import i18nextBackend from 'i18next-fs-backend';
 import { options, registerDateFormats } from '../src/helpers/i18nnext';
 import {
-  COOKIE_CONTENT_LANGS,
-  COOKIE_SHOW_ALL_CONTENT,
-  COOKIE_UI_LANG,
   KC_BOT_USER_NAME,
   LANG_UI_LANGUAGES,
 } from '../src/helpers/consts';
@@ -27,14 +24,10 @@ import { getUILangFromPath } from '../src/helpers/url';
 import { absoluteUrl, canonicalPath } from '../src/helpers/seo';
 import { isNotFoundError } from '../src/helpers/errors';
 import { backendApi } from '../src/redux/api/backendApi';
-import { wholeMusic } from '../src/redux/api/music';
-import { wholeSimpleMode } from '../src/redux/api/simpleMode';
+import { changeContentLanguages } from '../src/redux/api/contentLanguages';
 import { createStore } from '../src/redux/createStore';
-import {
-  onSetUrlLanguage,
-  actions as settings,
-  initialState as settingsInitialState,
-} from '../src/redux/modules/settings';
+import { actions as settings } from '../src/redux/modules/settings';
+import { ssrSettings } from './ssrSettings';
 import { actions as ssr } from '../src/redux/modules/ssr';
 import { fetchSQData } from '../src/sagas/mdb';
 import buildRoutes from '../src/route/routes';
@@ -179,27 +172,14 @@ export async function renderSSR(req, extraInitialState = {}) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const cookieUILang = cookies[COOKIE_UI_LANG] || uiLang;
-  let cookieContentLanguages = cookies[COOKIE_CONTENT_LANGS] || [uiLang];
-  if (typeof cookieContentLanguages === 'string' || cookieContentLanguages instanceof String) {
-    cookieContentLanguages = cookieContentLanguages.split(',');
-  }
-
-  const initialState = {
-    settings: {
-      ...settingsInitialState,
-      urlLanguage: [uiLang],
-      showAllContent: cookies[COOKIE_SHOW_ALL_CONTENT] === 'true' || false,
-    },
-    ...extraInitialState,
-  };
+  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  const initialState = { settings: initialSettings, ...extraInitialState };
 
   const store = createStore(initialState, history);
 
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
   store.dispatch(settings.setUILanguage({ uiLang: cookieUILang }));
-  store.dispatch(settings.setContentLanguages({ contentLanguages: cookieContentLanguages }));
-  store.dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+  store.dispatch(changeContentLanguages(cookieContentLanguages));
   t.mark('store + lang dispatch');
 
   const routes = buildRoutes(_Empty).map(r => ({ ...r, path: `${uiLang}/${r.path}` }));
@@ -318,28 +298,13 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const cookieUILang = cookies[COOKIE_UI_LANG] || uiLang;
-  let cookieContentLanguages = cookies[COOKIE_CONTENT_LANGS] || [uiLang];
-  if (typeof cookieContentLanguages === 'string' || cookieContentLanguages instanceof String) {
-    cookieContentLanguages = cookieContentLanguages.split(',');
-  }
-
-  const initialState = {
-    settings: {
-      ...settingsInitialState,
-      showAllContent: cookies[COOKIE_SHOW_ALL_CONTENT] === 'true' || false,
-    },
-    ...extraInitialState,
-  };
-  if (uiLang !== cookieUILang) {
-    onSetUrlLanguage(initialState.settings, uiLang);
-  }
+  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  const initialState = { settings: initialSettings, ...extraInitialState };
 
   const store = createStore(initialState, history);
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
   store.dispatch(settings.setUILanguage({ uiLang: cookieUILang }));
-  store.dispatch(settings.setContentLanguages({ contentLanguages: cookieContentLanguages }));
-  store.dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+  store.dispatch(changeContentLanguages(cookieContentLanguages));
   t.mark('store + lang dispatch');
 
   const routes = buildRoutes(_Empty).map(r => ({ ...r, path: `${uiLang}/${r.path}` }));
