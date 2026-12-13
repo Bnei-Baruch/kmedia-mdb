@@ -1,9 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { LANGUAGES } from '../../helpers/consts';
-import { backendApi } from '../../redux/api/backendApi';
-import { wholeMusic } from '../../redux/api/music';
-import { wholeSimpleMode } from '../../redux/api/simpleMode';
-import { actions } from '../../redux/modules/settings';
+import { changeContentLanguages } from '../../redux/api/contentLanguages';
 import { settingsGetContentLanguagesSelector, settingsGetUrlLangSelector } from '../../redux/selectors';
 
 const LanguageItem = ({ idx, language, disabled }) => {
@@ -14,8 +11,7 @@ const LanguageItem = ({ idx, language, disabled }) => {
   const removeLanguage = idx => {
     const newLanguages = contentLanguages.slice();
     newLanguages.splice(idx, 1);
-    dispatch(actions.setContentLanguages({ contentLanguages: newLanguages }));
-    dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+    dispatch(changeContentLanguages(newLanguages));
   };
 
   return (

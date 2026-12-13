@@ -1,26 +1,10 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 
-import HandleLanguages, { withLanguageAdded } from './HandleLanguages';
+import HandleLanguages from './HandleLanguages';
 import { LANG_ENGLISH, LANG_HEBREW, LANGUAGES } from '../../helpers/consts';
 import { actions as settings } from '../../redux/modules/settings';
 import { actions as mdbActions } from '../../redux/modules/mdb';
 import { renderPage } from '../../testing/renderPage';
-
-describe('withLanguageAdded', () => {
-  it('appends a new language', () => {
-    expect(withLanguageAdded(['en'], 'he')).toEqual(['en', 'he']);
-  });
-
-  it('moves a selected language to the end', () => {
-    expect(withLanguageAdded(['he', 'en'], 'he')).toEqual(['en', 'he']);
-  });
-
-  // Dispatching the same list would wipe mdb while no query args change.
-  it('is null when the list would not change', () => {
-    expect(withLanguageAdded(['en'], 'en')).toBeNull();
-    expect(withLanguageAdded(['he', 'en'], 'en')).toBeNull();
-  });
-});
 
 // Open the popover, then "Add languages" (its list follows the button; the UI language list lists the same names).
 const pickContentLanguage = lang => {
@@ -54,5 +38,28 @@ describe('HandleLanguages', () => {
     pickContentLanguage(LANG_HEBREW);
 
     expect(store.getState().settings.contentLanguages).toEqual(['en', 'he']);
+  });
+
+  it('picking a language already in the list moves it to the end', () => {
+    const { store } = renderPage(<HandleLanguages/>);
+    act(() => {
+      store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    });
+
+    pickContentLanguage(LANG_HEBREW);
+
+    expect(store.getState().settings.contentLanguages).toEqual(['en', 'he']);
+  });
+
+  it('removing a language goes through the same check and refresh', () => {
+    const { store, container } = renderPage(<HandleLanguages/>);
+    act(() => {
+      store.dispatch(settings.setContentLanguages({ contentLanguages: ['en', 'he'] }));
+    });
+
+    fireEvent.click(screen.getByText('languages.language'));
+    fireEvent.click(within(container.ownerDocument.body).getAllByText('close')[0]);
+
+    expect(store.getState().settings.contentLanguages).toEqual(['he']);
   });
 });

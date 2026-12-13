@@ -24,8 +24,7 @@ import { getUILangFromPath } from '../src/helpers/url';
 import { absoluteUrl, canonicalPath } from '../src/helpers/seo';
 import { isNotFoundError } from '../src/helpers/errors';
 import { backendApi } from '../src/redux/api/backendApi';
-import { wholeMusic } from '../src/redux/api/music';
-import { wholeSimpleMode } from '../src/redux/api/simpleMode';
+import { changeContentLanguages } from '../src/redux/api/contentLanguages';
 import { createStore } from '../src/redux/createStore';
 import { actions as settings } from '../src/redux/modules/settings';
 import { ssrSettings } from './ssrSettings';
@@ -180,8 +179,7 @@ export async function renderSSR(req, extraInitialState = {}) {
 
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
   store.dispatch(settings.setUILanguage({ uiLang: cookieUILang }));
-  store.dispatch(settings.setContentLanguages({ contentLanguages: cookieContentLanguages }));
-  store.dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+  store.dispatch(changeContentLanguages(cookieContentLanguages));
   t.mark('store + lang dispatch');
 
   const routes = buildRoutes(_Empty).map(r => ({ ...r, path: `${uiLang}/${r.path}` }));
@@ -306,8 +304,7 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   const store = createStore(initialState, history);
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
   store.dispatch(settings.setUILanguage({ uiLang: cookieUILang }));
-  store.dispatch(settings.setContentLanguages({ contentLanguages: cookieContentLanguages }));
-  store.dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+  store.dispatch(changeContentLanguages(cookieContentLanguages));
   t.mark('store + lang dispatch');
 
   const routes = buildRoutes(_Empty).map(r => ({ ...r, path: `${uiLang}/${r.path}` }));
