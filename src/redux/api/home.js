@@ -1,7 +1,7 @@
-import { anyUrlQuery, backendApi } from './backendApi';
+import { anyUrlQuery, backendApi, MDB_TAG } from './backendApi';
 import { cmsUrl, Requests } from '../../helpers/Api';
 import { actions as mdbActions } from '../modules/mdb';
-import { mdbWriteGuard, refetchIfMdbWiped, STALE_RESPONSE } from './mdbCache';
+import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
 
 // The home page refreshes every 10 minutes; its data stays cached as long, so
 // coming back to the page within that time shows it at once (as the old
@@ -12,7 +12,7 @@ export const homeApi = backendApi.injectEndpoints({
   endpoints: builder => ({
     home: builder.query({
       keepUnusedDataFor: HOME_REFRESH_MS / 1000,
-      forceRefetch     : refetchIfMdbWiped,
+      providesTags     : [MDB_TAG],
 
       // queryFn, not query: the entities go to the mdb slice (the page's
       // denormalizing selectors read them there) before the query resolves,
@@ -20,6 +20,10 @@ export const homeApi = backendApi.injectEndpoints({
       // only the ids, as the old home slice did.
       queryFn: async ({ uiLanguage, contentLanguages }, api, _extra, baseQuery) => {
         const guard = mdbWriteGuard(api, contentLanguages);
+        if (guard.stale()) {
+          return STALE_RESPONSE;
+        }
+
         const res = await baseQuery(`home?${Requests.makeParams({
           ui_language      : uiLanguage,
           content_languages: contentLanguages

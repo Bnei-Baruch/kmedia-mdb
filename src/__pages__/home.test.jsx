@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 
 import HomePage from '../components/Sections/Home/Container';
+import { changeContentLanguages } from '../redux/api/contentLanguages';
 import { actions as settings } from '../redux/modules/settings';
 import { mockServer, reply } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
@@ -50,7 +51,7 @@ describe('Home page', () => {
     await screen.findByText('Latest collection title');
 
     act(() => {
-      store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+      store.dispatch(changeContentLanguages(['he', 'en']));
     });
 
     await waitFor(() => expect(callsTo(server, /\/home\?/)).toContain('http://api.test/home?ui_language=en&content_languages=he&content_languages=en'));
@@ -71,7 +72,7 @@ describe('Home page', () => {
     const homeCalls = callsTo(server, /\/home\?/).length;
 
     act(() => {
-      store.dispatch(settings.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+      store.dispatch(changeContentLanguages(['he', 'en']));
     });
 
     await waitFor(() => expect(callsTo(server, /\/home\?/).length).toBe(homeCalls + 1));

@@ -11,7 +11,6 @@ import { isEmpty } from '../../helpers/utils';
 // endpoints only worked if something else had injected them first.
 import { simpleModeApi } from '../api/simpleMode';
 import { musicApi } from '../api/music';
-import { backendApi } from '../api/backendApi';
 
 const freshStore = () => ({
   cById       : {},
@@ -23,10 +22,6 @@ const freshStore = () => ({
   labelsByCU  : {},
   personById  : {},
   datepickerCO: null,
-  // RTK requests (requestId) that finished since mdb was last wiped; see api/mdbCache.js.
-  loadedSinceWipe: {},
-  // Counts wipes, so a query can tell one happened while it was loading.
-  wipes          : 0,
   wip         : {
     units       : {},
     collections : {},
@@ -497,7 +492,7 @@ const mdbSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(ssrActions.prepare, onSSRPrepare)
-      .addCase(settingsActions.setContentLanguages, state => ({ ...freshStore(), wipes: (state.wipes || 0) + 1 }))
+      .addCase(settingsActions.setContentLanguages, () => freshStore())
       .addMatcher(
         simpleModeApi.endpoints.simpleMode.matchFulfilled,
         (state, { payload }) => {
@@ -505,10 +500,6 @@ const mdbSlice = createSlice({
           onReceiveCollections(state, lessons);
           onReceiveContentUnits(state, others);
         }
-      )
-      .addMatcher(
-        action => action.type === `${backendApi.reducerPath}/executeQuery/fulfilled`,
-        (state, { meta }) => void (state.loadedSinceWipe[meta.requestId] = true)
       )
       .addMatcher(
         musicApi.endpoints.music.matchFulfilled,

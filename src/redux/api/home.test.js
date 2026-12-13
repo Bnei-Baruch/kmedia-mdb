@@ -1,3 +1,4 @@
+import { changeContentLanguages } from './contentLanguages';
 import { homeApi } from './home';
 import { deferredFetch, fetchedUrl, makeStore, respond } from './testing/store';
 import { actions as settingsActions } from '../modules/settings';
@@ -69,16 +70,16 @@ describe('homeApi', () => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
-    // Content languages en -> he,en -> en within keepUnusedDataFor: the en entry
-    // is still cached, but both language changes wiped mdb.
+    // Content languages en -> he,en -> en within keepUnusedDataFor: both
+    // language changes emptied mdb, and the mdb tag dropped the unused en entry.
     it('refetches after a language round trip', async () => {
       global.fetch = vi.fn(() => respond(200, homeData(1)));
       const store  = makeStore();
 
       await visit(store, ['en']);
-      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+      store.dispatch(changeContentLanguages(['he', 'en']));
       await visit(store, ['he', 'en']);
-      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+      store.dispatch(changeContentLanguages(['en']));
       await visit(store, ['en']);
 
       expect(global.fetch).toHaveBeenCalledTimes(3);
@@ -105,13 +106,41 @@ describe('homeApi', () => {
       Date.now = realNow;
     }
 
-    store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he', 'en'] }));
+    store.dispatch(changeContentLanguages(['he', 'en']));
     await visit(['he', 'en']);
-    store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
+    store.dispatch(changeContentLanguages(['en']));
     await visit(['en']);
 
     expect(global.fetch).toHaveBeenCalledTimes(3);
     expect(store.getState().mdb.cById.lesson1).toBeDefined();
+  });
+
+  // The language menu changes the list while the page is mounted with the old
+  // languages; the tag's refetch of that subscription is not sent.
+  it('does not refetch a subscription with the old languages', async () => {
+    global.fetch = vi.fn(() => respond(200, homeData(1)));
+    const store  = makeStore();
+    store.dispatch(changeContentLanguages(['en']));
+    const sub = store.dispatch(homeApi.endpoints.home.initiate({ uiLanguage: 'en', contentLanguages: ['en'] }));
+    await sub;
+
+    store.dispatch(changeContentLanguages(['he']));
+    await new Promise(r => setTimeout(r, 0));
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    sub.unsubscribe();
+  });
+
+  // Selectors over mdb recompute only when mdb changes; a finished query that
+  // puts nothing there must leave it as it was.
+  it('a finished query that writes nothing leaves mdb as it was', async () => {
+    global.fetch = vi.fn(() => respond(200, [{ id: 'b1' }]));
+    const store  = makeStore();
+    const mdb    = store.getState().mdb;
+
+    await store.dispatch(homeApi.endpoints.banners.initiate({ contentLanguages: ['en'] }));
+
+    expect(store.getState().mdb).toBe(mdb);
   });
 
   describe('a response that lands after a content language change', () => {
