@@ -251,6 +251,7 @@
     "loading": "Загрузка...",
     "loading-subtext": "Ждите...",
     "server-error": "Ошибка сервера",
+    "failed-to-load-pdf-file": "Не удалось загрузить PDF-файл",
     "not-found": "Ой!",
     "not-found-subtext": "Мы не можем найти то, что вы ищете",
     "no-files": "Нет файлов",

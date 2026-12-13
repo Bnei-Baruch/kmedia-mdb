@@ -249,6 +249,7 @@
     "loading": "Cargando",
     "loading-subtext": "Enseguida llega",
     "server-error": "Error del servidor",
+    "failed-to-load-pdf-file": "No se pudo cargar el archivo PDF",
     "not-found": "¡Oops!",
     "not-found-subtext": "No podemos encontrar lo que esta buscando",
     "no-files": "No se encontraron archivos",

@@ -250,6 +250,7 @@
     "loading": "Yükleme",
     "loading-subtext": "Sıkı durun",
     "server-error": "Server Hatası",
+    "failed-to-load-pdf-file": "PDF dosyası yüklenemedi",
     "not-found": "Pardon!",
     "not-found-subtext": "Aradığınız şeyi bulamıyoruz",
     "no-files": "Dosya Yok",
