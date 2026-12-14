@@ -18,7 +18,7 @@ const MDB_REST_API_URL          = process.env.REACT_APP_MDB_REST_API_URL || `${A
 
 const backendUrl                      = path => `${API_BACKEND}${path}`;
 const imaginaryUrl                    = path => `${IMAGINARY_URL}${path}`;
-const feedUrl                         = path => `${API_FEED}${path}`;
+export const feedUrl                  = path => `${API_FEED}${path}`;
 export const assetUrl                 = path => `${ASSETS_BACKEND}${path}`;
 export const cmsUrl                   = path => `${CMS_BACKEND}${path}`;
 export const cLogoUrl                 = path => `${cmsUrl(`images/logos/${path}`)}`;
@@ -193,79 +193,6 @@ class Api {
   static labels = params => Requests.get(`labels?${Requests.makeParams(params)}`);
 
   static tagDashboard = params => Requests.get(`tags/dashboard?${Requests.makeParams(params)}`);
-
-  static autocomplete = ({ q, ui_language, content_languages }) => Requests.get(`autocomplete?${Requests.makeParams({
-    q,
-    ui_language,
-    content_languages
-  })}`);
-
-  static search = (
-    {
-      q,
-      ui_language,
-      content_languages,
-      pageNo  : page_no,
-      pageSize: page_size,
-      sortBy  : sort_by,
-      deb,
-    }
-  ) => (
-    Requests.get(`search?${Requests.makeParams({
-      q,
-      ui_language,
-      content_languages,
-      page_no,
-      page_size,
-      sort_by,
-      deb,
-    })}`)
-  );
-
-  static reasoningSearchStart = request => axios({
-    method : 'post',
-    url    : backendUrl('search/reasoning/start'),
-    headers: { 'Content-Type': 'application/json' },
-    data   : JSON.stringify(request)
-  });
-
-  static reasoningSearchCache = request => axios({
-    method : 'post',
-    url    : backendUrl('search/reasoning/cache'),
-    headers: { 'Content-Type': 'application/json' },
-    data   : JSON.stringify(request)
-  });
-
-  static reasoningSearch = request => axios({
-    method : 'post',
-    url    : backendUrl('search/reasoning'),
-    headers: { 'Content-Type': 'application/json' },
-    data   : JSON.stringify(request)
-  });
-
-  static reasoningSearchStatus = sessionId => Requests.get(`search/reasoning/status?${Requests.makeParams({
-    session_id: sessionId,
-    _: Date.now()
-  })}`);
-
-  static reasoningSearchResult = sessionId => Requests.get(`search/reasoning/result?${Requests.makeParams({
-    session_id: sessionId,
-    _: Date.now()
-  })}`);
-
-  static reasoningSearchCancel = sessionId => axios({
-    method : 'post',
-    url    : backendUrl('search/reasoning/cancel'),
-    headers: { 'Content-Type': 'application/json' },
-    data   : JSON.stringify({ session_id: sessionId })
-  });
-
-  static reasoningSearchFinishNow = sessionId => axios({
-    method : 'post',
-    url    : backendUrl('search/reasoning/finish-now'),
-    headers: { 'Content-Type': 'application/json' },
-    data   : JSON.stringify({ session_id: sessionId })
-  });
 
   static getAsset = path => Requests.getAsset(path);
 
