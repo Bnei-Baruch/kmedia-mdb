@@ -77,6 +77,23 @@ describe('ClientChronicles', () => {
     });
     expect(sent).toContainEqual(['page-enter', 'page-leave', 'user-inactive']);
   });
+
+  test('a page back from the bfcache enters again, in a new session', () => {
+    const { chronicles, types } = setup('/en/sources');
+    window.dispatchEvent(new Event('pagehide'));
+    const sessionId = chronicles.sessionId;
+
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+
+    expect(types().at(-1)).toBe('page-enter');
+    expect(chronicles.sessionId).not.toBe(sessionId);
+  });
+
+  test('a regular page load does not enter twice', () => {
+    const { types } = setup('/en/sources');
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }));
+    expect(types()).toEqual(['page-enter']);
+  });
 });
 
 // The constructor needs a chronicles backend; onAction only depends on append.

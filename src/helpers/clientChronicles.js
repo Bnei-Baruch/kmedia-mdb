@@ -149,6 +149,15 @@ export default class ClientChronicles {
       store.dispatch(actions.userInactive());
     }, true);
 
+    // Back from the bfcache: the page didn't reload, so this instance lives on after pagehide
+    // closed the session and left the page. Start over as a user back from inactivity does.
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && this.currentPathname) {
+        this.initSession(/* reinit */ true);
+        this.appendPage('enter');
+      }
+    }, true);
+
     // Handle events to update activity.
     ACTIVITY_EVENTS.forEach(eventName => {
       document.addEventListener(eventName, () => {
