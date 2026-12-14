@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FN_SOURCES_MULTI, FN_TOPICS_MULTI } from '../../../helpers/consts';
 
-import { actions } from '../../../redux/modules/filtersAside';
+import { loadStats } from '../../../redux/modules/filtersAside';
 import FiltersHydrator from '../../FiltersAside/FiltersHydrator';
 import FiltersAsideTitle from '../../FiltersAside/FiltersAsideTitle';
 import DateFilter from '../../FiltersAside/DateFilter';
@@ -28,7 +28,7 @@ const Filters = ({ namespace, baseParams }) => {
   const _isReady = !isReady && !wip && !err;
   useEffect(() => {
     if (_isReady) {
-      dispatch(actions.fetchStats(namespace,
+      dispatch(loadStats(namespace,
         { ...baseParams, with_original_languages: true },
         { isPrepare: true }
       ));
@@ -38,7 +38,7 @@ const Filters = ({ namespace, baseParams }) => {
   const selLen = selected.reduce((acc, x) => acc + x.values.length, 0);
   useEffect(() => {
     if (isHydrated && isReady && prevSelRef.current !== selLen) {
-      dispatch(actions.fetchStats(namespace,
+      dispatch(loadStats(namespace,
         { ...baseParams, with_original_languages: true },
         { isPrepare: false }
       ));
