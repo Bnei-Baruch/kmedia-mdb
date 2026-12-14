@@ -7,7 +7,6 @@ import { useSwipeable } from 'react-swipeable';
 import { ClientChroniclesContext, DeviceInfoContext } from '../../helpers/app-contexts';
 import { canonicalCollection } from '../../helpers/utils';
 import { unitListArgs, useUnitListQuery } from '../../redux/api/lists';
-import { toWipErr } from '../../redux/api/errors';
 import { useTweetsQuery } from '../../redux/api/publications';
 import TwitterFeed from '../Sections/Publications/tabs/Twitter/Feed';
 
@@ -375,7 +374,7 @@ export const SearchResultIntent = ({ id, type, index, clickData }) => {
   }));
   const { ids: items, total } = data || {};
   const wip                   = isFetching;
-  const err                   = toWipErr(error);
+  const err                   = error;
   // MAP items to SearchResultOneItem
   const cuItems                    = useSelector(state => (items || []).map(x => mdbGetDenormContentUnitSelector(state, x)));
 
@@ -561,7 +560,7 @@ export const SearchResultTweets = ({ source }) => {
     uiLanguage: uiLang,
     contentLanguages
   });
-  const wipError = getWipErr(isFetching, toWipErr(error));
+  const wipError = getWipErr(isFetching, error);
   const items    = pageHits.map(hit => ({
     twitter  : data?.tweets.find(x => x.twitter_id === hit._source.mdb_uid),
     highlight: hit.highlight?.content

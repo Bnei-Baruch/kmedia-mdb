@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
 import { useTweetsQuery } from '../../../../../redux/api/publications';
-import { toWipErr } from '../../../../../redux/api/errors';
 import { useFiltersFollowUrl } from '../../../../FiltersAside/useFiltersFollowUrl';
 import { usePageInUrl } from '../../../../Pagination/usePageInUrl';
 import SectionFiltersWithMobile from '../../../../shared/SectionFiltersWithMobile';
@@ -39,7 +38,7 @@ const TwitterContainer = ({ namespace }) => {
         namespace={namespace}
         items={data?.tweets}
         wip={isFetching}
-        err={toWipErr(error)}
+        err={error}
         pageNo={pageNo}
         total={data?.total || 0}
         pageSize={pageSize}
