@@ -267,7 +267,7 @@ describe('Search chronicles events', () => {
     expect(events[1].searchId).not.toBe(events[0].searchId);
   });
 
-  // Stats come from the filters saga (takeLatest) for the url's query. A
+  // Stats come from loadElasticStats (latest wins) for the url's query. A
   // fetched result remounts the filters (the page shows its loader); a cached
   // one does not, so the stats must follow the query by themselves.
   // Requests.get turns HTTP errors into responses: only a network failure
@@ -446,7 +446,6 @@ describe('Search SSR', () => {
     expect(searchCalls(server)).toHaveLength(1);
 
     const state = JSON.parse(JSON.stringify(ssrStore.getState()));
-    delete state.router;
     renderPage(<SearchResults/>, { path, preloadedState: state });
 
     expect(await screen.findByText(/A unit about love/)).toBeTruthy();

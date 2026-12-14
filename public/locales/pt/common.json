@@ -251,6 +251,7 @@
     "loading": "Carregando",
     "loading-subtext": "Segure firme",
     "server-error": "Server Error",
+    "failed-to-load-pdf-file": "Não foi possível carregar o arquivo PDF",
     "not-found": "Oops!",
     "not-found-subtext": "Não conseguimos encontrar o que você está procurando",
     "no-files": "Sem Arquivos",

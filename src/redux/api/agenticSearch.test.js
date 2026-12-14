@@ -1,5 +1,4 @@
 import { createMemoryHistory } from 'history';
-import { onLocationChanged } from '@lagunovsky/redux-react-router';
 
 import { createStore } from '../createStore';
 import { mockServer, reply } from '../../testing/server';
@@ -13,8 +12,6 @@ const urlQuery  = history => getQuery(history.location);
 const makeStore = (path = '/en/search?q=love&search_type=agentic_rapid') => {
   const history = createMemoryHistory({ initialEntries: [path] });
   const store   = createStore(undefined, history);
-  // As ReduxRouter does in the app: state.router follows the history.
-  history.listen(({ location, action }) => store.dispatch(onLocationChanged(location, action)));
   return { store, history };
 };
 
@@ -97,6 +94,22 @@ describe('agentic search', () => {
     expect(urlQuery(history).session_id).toBe('cached');
     expect(requestsTo('cache')[0].body).toEqual({ q: 'love', ui_language: 'en', is_rapid: true });
     expect(requestsTo('start')).toHaveLength(0);
+  });
+
+  it('keeps the entry\'s state and hash when it puts the session in the url', async () => {
+    server        = mockServer([
+      [/reasoning\/cache/, { cache_hit: true, session_id: 'cached' }],
+      [/reasoning\/result/, resultFor('cached', 'love')]
+    ]);
+    const history = createMemoryHistory({
+      initialEntries: [{ pathname: '/en/search', search: '?q=love&search_type=agentic_rapid', hash: '#r', state: { from: 'home' } }]
+    });
+    const store   = createStore(undefined, history);
+
+    await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+
+    expect(urlQuery(history).session_id).toBe('cached');
+    expect(history.location).toMatchObject({ hash: '#r', state: { from: 'home' } });
   });
 
   it('restores the url session instead of starting one', async () => {

@@ -17,7 +17,6 @@ import { canonicalLink, landingPageSectionLink } from '../../../../../../helpers
 import { getSourcesCollections, isEmpty } from '../../../../../../helpers/utils';
 import { selectors as recommendedSelectors } from '../../../../../../redux/modules/recommended';
 import { useRecommendedQuery } from '../../../../../../redux/api/recommended';
-import { toWipErr } from '../../../../../../redux/api/errors';
 import {
   mdbGetDenormContentUnitSelector,
   settingsGetContentLanguagesSelector,
@@ -265,7 +264,7 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
     });
   }
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
   if (wipErr) {
     return wipErr;
   }

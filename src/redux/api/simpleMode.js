@@ -1,6 +1,6 @@
 import { backendApi } from './backendApi';
 import dayjs from '../../helpers/dayjs';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 
 export const wholeSimpleMode = 'SimpleMode';
 
@@ -13,7 +13,7 @@ export const simpleModeApi = backendApi.enhanceEndpoints({ addTagTypes: [wholeSi
       query: ({ date, uiLanguage, contentLanguages }) => {
         const formattedDate = dayjs(date).format('YYYY-MM-DD');
 
-        return `simple?${Requests.makeParams({
+        return `simple?${makeParams({
           start_date       : formattedDate,
           end_date         : formattedDate,
           ui_language      : uiLanguage,

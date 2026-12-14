@@ -31,7 +31,6 @@ import logger from '../../logger/logger.js';
 import { login } from '../../pkg/ksAdapter/adapter';
 
 import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, reasoningStatusEnded, sameSearchQuery } from '../../redux/api/agenticSearch';
-import { toWipErr } from '../../redux/api/errors';
 import { useSearchQuery } from '../../redux/api/search';
 import { useTweetsQuery } from '../../redux/api/publications';
 import { useFiltersFollowUrl } from '../FiltersAside/useFiltersFollowUrl';
@@ -225,7 +224,7 @@ const SearchResults = () => {
   const pageSize = useSelector(settingsGetPageSizeSelector);
 
   // The url is the search: q, page, sort_by, deb, the filters (the filters
-  // saga keeps them there), search_type and the agentic session_id.
+  // listener keeps them there), search_type and the agentic session_id.
   const urlQuery = getQuery(location);
   const query = urlQuery.q || '';
   const deb = isDebMode(location);
@@ -272,7 +271,7 @@ const SearchResults = () => {
   const postMap = useSelector(state => postMapFromState(state, searchResults));
 
   const wip = isAgenticSearch ? reasoningWip : isFetching;
-  const err = isAgenticSearch ? null : toWipErr(error);
+  const err = isAgenticSearch ? null : error;
   const storedAgenticResults = useMemo(() => (
     Array.isArray(reasoningResult?.results) ? reasoningResult.results : []
   ), [reasoningResult]);

@@ -1,4 +1,4 @@
-import { feedUrl, Requests } from '../../helpers/Api';
+import { feedUrl, makeParams } from '../../helpers/urls';
 import { actions as recommendedActions, selectors as recommendedSelectors } from '../modules/recommended';
 import logger from '../../logger/logger.js';
 import { anyUrlQuery } from './backendApi';
@@ -12,7 +12,7 @@ export const langParams = ({ uiLanguage, contentLanguages }) => ({
   content_languages: contentLanguages
 });
 
-export const byIdsUrl = (path, ids, { uiLanguage, contentLanguages }, extra = {}) => `${path}?${Requests.makeParams({
+export const byIdsUrl = (path, ids, { uiLanguage, contentLanguages }, extra = {}) => `${path}?${makeParams({
   page_size        : ids.length,
   id               : ids,
   ui_language      : uiLanguage,
@@ -61,5 +61,5 @@ export const fetchWatchingNow = (uids, api) => fetchFeedCounts({
   receive : recommendedActions.receiveWatchingNow
 });
 
-/** fetchViews as a thunk, for components and sagas outside a queryFn. */
+/** fetchViews as a thunk, for components and thunks outside a queryFn. */
 export const loadViews = uids => (dispatch, getState) => fetchViews(uids || [], { dispatch, getState });

@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useSearchParams } from 'react-router-dom';
 
-import { actions } from '../../../redux/modules/playlist';
-import { actions as mdbActions } from '../../../redux/modules/mdb';
+import { actions, buildPlaylist, buildSingleMediaPlaylist } from '../../../redux/modules/playlist';
+import { loadUnit } from '../../../redux/modules/mdb';
 import Helmets from '../../shared/Helmets';
 import {
   mdbGetErrorsSelector,
@@ -33,7 +33,7 @@ const BuildPlaylistByUnit = ({ cts }) => {
 
   useEffect(() => {
     if (!wipCU && !errCU && !fetched) {
-      dispatch(mdbActions.fetchUnit(id));
+      dispatch(loadUnit(id));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [errCU, wipCU, fetched, id]);
@@ -41,9 +41,9 @@ const BuildPlaylistByUnit = ({ cts }) => {
   useEffect(() => {
     if (wip || !fetched) return;
     if (!cId) {
-      dispatch(actions.singleMediaBuild(id));
+      dispatch(buildSingleMediaPlaylist(id));
     } else if (cId !== prevCId) {
-      dispatch(actions.build(cId, id));
+      dispatch(buildPlaylist(cId, id));
     } else if (id && prevCuId !== id) {
       dispatch(actions.select({ id, cuId: id }));
     }

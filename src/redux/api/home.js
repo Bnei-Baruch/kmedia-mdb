@@ -1,5 +1,5 @@
 import { anyUrlQuery, backendApi, MDB_TAG } from './backendApi';
-import { cmsUrl, Requests } from '../../helpers/Api';
+import { cmsUrl, makeParams } from '../../helpers/urls';
 import { actions as mdbActions } from '../modules/mdb';
 import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
 
@@ -24,7 +24,7 @@ export const homeApi = backendApi.injectEndpoints({
           return STALE_RESPONSE;
         }
 
-        const res = await baseQuery(`home?${Requests.makeParams({
+        const res = await baseQuery(`home?${makeParams({
           ui_language      : uiLanguage,
           content_languages: contentLanguages
         })}`);
@@ -55,7 +55,7 @@ export const homeApi = backendApi.injectEndpoints({
 
       // cmsUrl is not under API_BACKEND, and in the Docker build it is relative.
       queryFn: ({ contentLanguages }, api, extraOptions) => anyUrlQuery(
-        `${cmsUrl('banners-list')}?${Requests.makeParams({ content_languages: contentLanguages })}`,
+        `${cmsUrl('banners-list')}?${makeParams({ content_languages: contentLanguages })}`,
         api,
         extraOptions
       )

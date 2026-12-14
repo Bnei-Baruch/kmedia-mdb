@@ -1,15 +1,15 @@
 import PropTypes from 'prop-types';
 
-import { Requests, cLogoUrl, assetUrl } from '../../../helpers/Api';
+import { assetUrl, cLogoUrl, imaginary } from '../../../helpers/urls';
 import FallbackImage from '../FallbackImage';
 
 const CollectionLogo = props => {
   const { collectionId = null, ...rest } = props;
 
   const srcParams = { url: cLogoUrl(`${collectionId}.jpg`), width: 250, stripmeta: true };
-  const src       = Requests.imaginary('thumbnail', srcParams);
+  const src       = imaginary('thumbnail', srcParams);
   srcParams.url   = assetUrl(`logos/collections/${collectionId}.jpg`);
-  const fallbacks = [Requests.imaginary('thumbnail', srcParams), 'default'];
+  const fallbacks = [imaginary('thumbnail', srcParams), 'default'];
 
   return (
     <FallbackImage

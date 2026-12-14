@@ -1,6 +1,6 @@
 import dayjs from './dayjs';
 
-import { assetUrl } from './Api';
+import { assetUrl } from './urls';
 import {
   CT_FULL_LESSON,
   CT_LESSON_PART,

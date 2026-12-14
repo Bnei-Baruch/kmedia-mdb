@@ -1,7 +1,6 @@
 
 import { CT_BLOG_POST } from '../../../../../helpers/consts';
 import { unitListArgs, useUnitListQuery } from '../../../../../redux/api/lists';
-import { toWipErr } from '../../../../../redux/api/errors';
 import FilterLabels from '../../../../FiltersAside/FilterLabels';
 import Pagination from '../../../../Pagination/Pagination';
 import ResultsPageHeader from '../../../../Pagination/ResultsPageHeader';
@@ -19,7 +18,7 @@ const AudioBlogMainPage = () => {
   const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(NAMESPACE, useUnitListQuery, buildArgs);
   const { ids: items, total = 0 } = data || {};
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
 
   return (
     <SectionFiltersWithMobile

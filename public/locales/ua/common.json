@@ -248,6 +248,7 @@
     "loading": "Завантаження...",
     "loading-subtext": "Чекайте...",
     "server-error": "Помилка серверу",
+    "failed-to-load-pdf-file": "Не вдалося завантажити PDF-файл",
     "not-found": "Ой!",
     "not-found-subtext": "Ми не можемо знайти те, що ви шукаєте",
     "no-files": "Немає файлів",

@@ -69,18 +69,26 @@ export const randomizeArray = items => {
   });
 };
 
+// An RTK Query error: { status, data } or { status: 'FETCH_ERROR' | 'PARSING_ERROR' | ..., error }.
+export const isRtkError = error => error?.status !== undefined && !error.response && !(error instanceof Error);
+
 /**
  * Format the given error into a user friendly string
- * Intended to format axios errors but may be extended to handle other errors as well
- *
- * @see https://github.com/mzabriskie/axios#handling-errors
+ * Reads RTK Query errors ({ status, data } or { status: 'FETCH_ERROR', error }),
+ * the errors of helpers/http (`response` for a 4xx/5xx, `request` when
+ * nothing answered) and plain Errors.
  *
  * @param error
  * @returns {String}
  */
 export const formatError = error => {
-  if (error.code === 'ERR_CONNECTION_REFUSED' || error.message?.includes('ERR_CONNECTION_REFUSED')) {
+  if (error.code === 'ERR_CONNECTION_REFUSED' || [error.message, error.error].some(m => typeof m === 'string' && m.includes('ERR_CONNECTION_REFUSED'))) {
     return 'Connection refused. No response from server';
+  }
+
+  if (isRtkError(error)) {
+    // e.g. "500: boom" when the backend says why, else "500" or the fetch error.
+    return error.data?.error ? `${error.status}: ${error.data.error}` : `${error.error || error.status}`;
   }
 
   if (error.response) {
@@ -98,8 +106,7 @@ export const formatError = error => {
 
   if (error.request) {
     // The request was made but no response was received
-    // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-    // http.ClientRequest in node.js
+    // (helpers/http sets `error.request` to { url, method })
     return 'No response from server';
   }
 

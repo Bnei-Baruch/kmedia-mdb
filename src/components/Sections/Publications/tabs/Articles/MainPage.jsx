@@ -1,7 +1,6 @@
 
 import { CT_ARTICLE } from '../../../../../helpers/consts';
 import { useUnitListQuery } from '../../../../../redux/api/lists';
-import { toWipErr } from '../../../../../redux/api/errors';
 import { unitListPageArgs } from '../../../../Pages/UnitList/useUnitList';
 import FilterLabels from '../../../../FiltersAside/FilterLabels';
 import Pagination from '../../../../Pagination/Pagination';
@@ -21,7 +20,7 @@ const ArticlesList = () => {
   const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(NAMESPACE, useUnitListQuery, buildArgs);
   const { ids: items, total = 0 } = data || {};
 
-  const wipErr = getWipErr(isFetching, toWipErr(error));
+  const wipErr = getWipErr(isFetching, error);
 
   return (
     <SectionFiltersWithMobile

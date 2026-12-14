@@ -87,3 +87,19 @@ export const sources = () => ([
     ]
   }
 ]);
+
+// sqdata as the backend sends it: the sources reducer needs Rabash's
+// articles and letters, where its "group articles" come from.
+export const sqdata = (persons = [], groupIds = []) => ({
+  sources   : [{
+    id      : 'rb',
+    name    : 'Rabash',
+    children: [
+      { id: 'rQ6sIUZK', name: 'Articles', children: groupIds.map(id => ({ id, name: id })) },
+      { id: 'b8SHlrfH', name: 'Letters', children: [] }
+    ]
+  }],
+  tags      : [],
+  publishers: [],
+  persons
+});

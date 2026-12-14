@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { getQuery } from '../../helpers/url';
@@ -14,8 +14,8 @@ import {
 } from '../../redux/selectors';
 
 /**
- * A list page whose page and filters are in the url (the filters saga keeps
- * the filters there). buildArgs({ filters, pageNo, pageSize, uiLanguage,
+ * A list page whose page and filters are in the url (the filters listener
+ * keeps the filters there). buildArgs({ filters, pageNo, pageSize, uiLanguage,
  * contentLanguages }) makes the query's args, as the page's SSR loader does.
  *
  * A filter the user changes (a PUSH of new filters) goes back to page 1,
@@ -26,7 +26,7 @@ import {
  */
 export const useListPage = (namespace, useListQuery, buildArgs, deps = []) => {
   const location         = useLocation();
-  const action           = useSelector(state => state.router.action);
+  const action           = useNavigationType();
   const pageSize         = useSelector(settingsGetPageSizeSelector);
   const uiLanguage       = useSelector(settingsGetUILangSelector);
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
