@@ -221,18 +221,6 @@ export async function renderSSR(req, extraInitialState = {}) {
   if (!await store.settled()) logger.error(NAMESPACE, 'data fetches still pending after %d ms, rendering anyway', SETTLE_TIMEOUT_MS);
   t.mark('await data fetches');
 
-  try {
-    // END lets the root saga finish once its running tasks do.
-    store.stopSagas();
-    await store.rootSagaPromise;
-    logger.info(NAMESPACE, 'root saga prepared');
-  } catch (error) {
-    logger.error(NAMESPACE, 'Root saga error', error);
-    throw error;
-  }
-
-  t.mark('root saga');
-
   const deviceInfo = prepareDeviceInfo(req);
   const helmetContext = {};
 
@@ -350,18 +338,6 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   // Thunks the loaders did not wait for (and what those started).
   if (!await store.settled()) logger.error(NAMESPACE, 'data fetches still pending after %d ms, rendering anyway', SETTLE_TIMEOUT_MS);
   t.mark('await data fetches');
-
-  try {
-    // END lets the root saga finish once its running tasks do.
-    store.stopSagas();
-    await store.rootSagaPromise;
-    logger.info(NAMESPACE, 'root saga prepared');
-  } catch (error) {
-    logger.error(NAMESPACE, 'Root saga error', error);
-    throw error;
-  }
-
-  t.mark('root saga');
 
   // Phase 3: serialize store + i18n for client hydration
   const i18nData = serialize({
