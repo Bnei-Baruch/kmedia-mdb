@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, nanoid } from '@reduxjs/toolkit';
 import i18n from 'i18next';
 
 import { actions as settingsActions, selectors as settingsSelectors } from './settings';
@@ -40,7 +40,7 @@ const onBuildSuccess = (state, payload) => {
   let language = state.info.language || payload.language || DEFAULT_CONTENT_LANGUAGE;
 
   //use curId - fix for my playlists
-  state.itemById = items.reduce((acc, x, ap) => ({ ...acc, [x.id]: x, ap }), {});
+  state.itemById = Object.fromEntries(items.map(x => [x.id, x]));
   const curItem  = state.itemById?.[id];
   if (curItem && !curItem.isHLS && (curItem.languages && !curItem.languages.includes(language))) {
     language = curItem.languages[0];
@@ -104,6 +104,13 @@ const onFetchShowDataSuccess = (state, { items, fetched }) => {
   });
 };
 
+// A new build: only its answers land (an older build still running is dropped).
+// requestId sits outside info, which a content languages change resets mid-build.
+const onBuild = (state, { payload }) => {
+  state.info      = { isReady: false, wip: true };
+  state.requestId = payload.requestId;
+};
+
 const playlistSlice = createSlice(
   {
     name        : 'playlist',
@@ -111,19 +118,23 @@ const playlistSlice = createSlice(
       playlist: [],
       itemById: {},
       info    : {},
-      fetched : {}
+      fetched : {},
+      requestId: null
     },
 
     reducers     : {
       build           : {
-        prepare: (cId, cuId) => ({ payload: { cId, cuId } }),
-        reducer: state => void (state.info = { isReady: false, wip: true })
+        prepare: (cId, cuId) => ({ payload: { cId, cuId, requestId: nanoid() } }),
+        reducer: onBuild
       },
       buildSuccess    : (state, { payload }) => onBuildSuccess(state, payload),
-      singleMediaBuild: state => void (state.info = { isReady: false, wip: true }),
+      singleMediaBuild: {
+        prepare: cuId => ({ payload: { cuId, requestId: nanoid() } }),
+        reducer: onBuild
+      },
       myPlaylistBuild : {
-        prepare: pId => ({ payload: { pId } }),
-        reducer: state => void (state.info = { isReady: false, wip: true })
+        prepare: pId => ({ payload: { pId, requestId: nanoid() } }),
+        reducer: onBuild
       },
 
       select: (state, { payload }) => void (state.info = { ...state.info, ...payload }),
@@ -177,6 +188,12 @@ const locationOf         = getState => getState().router.location;
 const contentLanguagesOf = getState => settingsSelectors.getContentLanguages(getState().settings);
 const denormUnit         = (getState, id) => mdbSelectors.getDenormContentUnit(getState().mdb, id);
 
+// Starts a build; the returned check tells whether it is still the latest one.
+const startBuild = (dispatch, getState, action) => {
+  const { payload: { requestId } } = dispatch(action);
+  return () => getState().playlist.requestId === requestId;
+};
+
 // The unit with its files, loaded if needed.
 const fullUnit = async (dispatch, getState, cuId) => {
   const cu = denormUnit(getState, cuId);
@@ -187,10 +204,12 @@ const fullUnit = async (dispatch, getState, cuId) => {
 };
 
 // Units of a part of the playlist, with their views and history.
-const loadItems = async (dispatch, getState, uids, fetched) => {
+const loadItems = async (dispatch, getState, uids, fetched, latest) => {
   if (uids.length > 0) {
     await dispatch(loadUnitsByIDs({ id: uids, with_files: true }));
   }
+
+  if (!latest()) return;
 
   const denormCU = mdbSelectors.nestedGetDenormContentUnit(getState().mdb);
   const items    = uids.map(uid => playableItem(denormCU(uid)));
@@ -201,7 +220,7 @@ const loadItems = async (dispatch, getState, uids, fetched) => {
 
 // A collection's playlist, starting at cuId or at the part in the url.
 export const buildPlaylist = (cId, cuId) => async (dispatch, getState) => {
-  dispatch(actions.build(cId, cuId));
+  const latest   = startBuild(dispatch, getState, actions.build(cId, cuId));
   const location = locationOf(getState);
 
   // TODO: big collections (e.g. CLIPS 6XxpgzJ7 has ~12.6k units) are fetched in full here:
@@ -227,16 +246,18 @@ export const buildPlaylist = (cId, cuId) => async (dispatch, getState) => {
     from: Math.max(0, idx - (ONE_FETCH_SIZE / 2)),
     to  : Math.min(data.items.length, idx + (ONE_FETCH_SIZE / 2))
   };
+  if (!latest()) return;
   dispatch(actions.buildSuccess({ ...data, language, mediaType: getMediaTypeFromQuery(location), cuId, cId, fetched }));
 
   const uids = data.items.slice(fetched.from, fetched.to).map(x => x.id);
-  await loadItems(dispatch, getState, uids, fetched);
+  await loadItems(dispatch, getState, uids, fetched, latest);
   await dispatch(loadLabels({ content_unit: cuId, language }));
 };
 
 // The next (dir 1) or previous (dir -1) page of the playlist's units.
 export const loadMoreItems = dir => async (dispatch, getState) => {
-  const fetched = { ...selectors.getFetched(getState().playlist) };
+  const { requestId } = getState().playlist;
+  const fetched       = { ...selectors.getFetched(getState().playlist) };
   if (dir === -1)
     fetched.from = Math.max(0, fetched.from - ONE_FETCH_SIZE);
   else
@@ -247,12 +268,12 @@ export const loadMoreItems = dir => async (dispatch, getState) => {
     .filter(x => !x.fetched)
     .map(x => x.id);
 
-  await loadItems(dispatch, getState, uids, fetched);
+  await loadItems(dispatch, getState, uids, fetched, () => getState().playlist.requestId === requestId);
 };
 
 // A unit played alone, with its canonical collection's logo.
 export const buildSingleMediaPlaylist = cuId => async (dispatch, getState) => {
-  dispatch(actions.singleMediaBuild(cuId));
+  const latest   = startBuild(dispatch, getState, actions.singleMediaBuild(cuId));
   const location = locationOf(getState);
 
   const cu = await fullUnit(dispatch, getState, cuId);
@@ -264,6 +285,7 @@ export const buildSingleMediaPlaylist = cuId => async (dispatch, getState) => {
   const preImageUrl = c ? assetUrl(`logos/collections/${c.id}.jpg`) : null;
   const item        = playableItem(cu, preImageUrl);
 
+  if (!latest()) return;
   dispatch(actions.buildSuccess({
     items    : [item],
     language,
@@ -300,7 +322,7 @@ const myReactionsData = async (dispatch, getState) => {
 
 // A personal playlist, or the units the user reacted to (pId: reactions).
 export const buildMyPlaylist = pId => async (dispatch, getState) => {
-  dispatch(actions.myPlaylistBuild(pId));
+  const latest = startBuild(dispatch, getState, actions.myPlaylistBuild(pId));
   if (!authSelectors.getToken(getState().auth)) return;
 
   const { items: data, name } = pId === MY_NAMESPACE_REACTIONS
@@ -324,6 +346,7 @@ export const buildMyPlaylist = pId => async (dispatch, getState) => {
   const language = getLanguageFromQuery(location)
     || selectSuitableLanguage(contentLanguagesOf(getState), calcAvailableLanguages(cu), cu.original_language);
 
+  if (!latest()) return;
   dispatch(actions.buildSuccess({
     items,
     id,

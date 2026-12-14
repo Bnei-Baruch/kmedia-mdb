@@ -25,6 +25,39 @@ describe('playlist thunks', () => {
   beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => {}));
   afterEach(() => server.close());
 
+  it('itemById holds only the items, by id', async () => {
+    server = mockServer([
+      [/collections\/c1\?/, fx.collection('c1', { content_units: units(3) })],
+      [/content_units\?/, { content_units: units(3) }],
+      [/labels\?/, { labels: [] }]
+    ]);
+    const s = store();
+
+    await s.dispatch(buildPlaylist('c1', 'u1'));
+
+    expect(Object.keys(playlist(s).itemById).sort()).toEqual(['u0', 'u1', 'u2']);
+  });
+
+  it('an older build answering last does not overwrite a newer one', async () => {
+    const later = body => () => new Promise(r => setTimeout(() => r(body), 30));
+    server      = mockServer([
+      [/collections\/c1\?/, later(fx.collection('c1', { content_units: units(2) }))],
+      [/collections\/c2\?/, fx.collection('c2', { content_units: [unit('v0')] })],
+      [/content_units\?/, { content_units: units(2) }],
+      [/labels\?/, { labels: [] }]
+    ]);
+    const s = store();
+
+    const first = s.dispatch(buildPlaylist('c1', 'u0'));
+    // A content languages change resets info (wip) mid-build, so another build can start.
+    s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+    await s.dispatch(buildPlaylist('c2', 'v0'));
+    await first;
+
+    expect(playlist(s).info).toMatchObject({ cId: 'c2', cuId: 'v0' });
+    expect(playlist(s).playlist.map(x => x.id)).toEqual(['v0']);
+  });
+
   it('buildPlaylist loads the collection and starts at the given unit', async () => {
     server = mockServer([
       [/collections\/c1\?/, fx.collection('c1', { content_units: units(3) })],
