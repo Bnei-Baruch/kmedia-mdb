@@ -1,5 +1,5 @@
 
-import { getQuery, stringify } from '../../helpers/url';
+import { getQuery, toSearch } from '../../helpers/url';
 import { actions, isAgenticSearchType, SEARCH_TYPES, selectors } from '../modules/search';
 import { settingsGetUILangSelector } from '../selectors';
 import { searchApi } from './search';
@@ -105,10 +105,10 @@ const request = (dispatch, endpoint, arg) => dispatch(searchApi.endpoints[endpoi
   });
 
 // Replace parts of the url query, as the user's own url changes do.
+// history keeps the entry's state only as replace's second argument.
 const updateUrlQuery = patch => (dispatch, getState, { history }) => {
-  const query           = getQuery(history.location);
-  const { state, hash } = (typeof window !== 'undefined') ? window.location : {};
-  history.replace({ search: `?${stringify({ ...query, ...patch })}`, state, hash });
+  const { location } = history;
+  history.replace({ search: toSearch({ ...getQuery(location), ...patch }), hash: location.hash }, location.state);
 };
 
 const setUrlSession = sessionId => updateUrlQuery({ session_id: sessionId });

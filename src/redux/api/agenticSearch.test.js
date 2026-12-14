@@ -96,6 +96,22 @@ describe('agentic search', () => {
     expect(requestsTo('start')).toHaveLength(0);
   });
 
+  it('keeps the entry\'s state and hash when it puts the session in the url', async () => {
+    server        = mockServer([
+      [/reasoning\/cache/, { cache_hit: true, session_id: 'cached' }],
+      [/reasoning\/result/, resultFor('cached', 'love')]
+    ]);
+    const history = createMemoryHistory({
+      initialEntries: [{ pathname: '/en/search', search: '?q=love&search_type=agentic_rapid', hash: '#r', state: { from: 'home' } }]
+    });
+    const store   = createStore(undefined, history);
+
+    await store.dispatch(agenticSearch({ query: 'love', searchType: SEARCH_TYPES.AGENTIC_RAPID }));
+
+    expect(urlQuery(history).session_id).toBe('cached');
+    expect(history.location).toMatchObject({ hash: '#r', state: { from: 'home' } });
+  });
+
   it('restores the url session instead of starting one', async () => {
     server = mockServer([
       [/reasoning\/status/, completed('url-session')],
