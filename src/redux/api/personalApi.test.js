@@ -54,6 +54,35 @@ describe('personalApi', () => {
     expect(item).toEqual({ id: 1, name: 'f' });
   });
 
+  it('a 401 with a plain-text body also refreshes the token', async () => {
+    kcUpdateToken.mockResolvedValue('fresh');
+    server     = mockServer([[/rest\/history/, { items: [] }]]);
+    const seen = recordAuth(req => (req.headers.get('Authorization') === 'bearer old'
+      ? new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain' } })
+      : undefined));
+
+    expect(await ask(store('old').dispatch, 'my', { namespace: 'history', params: {} })).toEqual({ items: [] });
+    expect(seen).toEqual(['bearer old', 'bearer fresh']);
+  });
+
+  it('a 401 whose body does not parse as json also refreshes the token', async () => {
+    kcUpdateToken.mockResolvedValue('fresh');
+    server     = mockServer([[/rest\/history/, { items: [] }]]);
+    const seen = recordAuth(req => (req.headers.get('Authorization') === 'bearer old'
+      ? new Response('<html>', { status: 401, headers: { 'content-type': 'application/json' } })
+      : undefined));
+
+    expect(await ask(store('old').dispatch, 'my', { namespace: 'history', params: {} })).toEqual({ items: [] });
+    expect(seen).toEqual(['bearer old', 'bearer fresh']);
+  });
+
+  it('a 2xx plain-text answer is the text, not an error', async () => {
+    server = mockServer([]);
+    recordAuth(() => new Response('OK', { status: 200, headers: { 'content-type': 'text/plain' } }));
+
+    expect(await change(store('tok').dispatch, 'changeNote', { params: { id: 3 }, method: 'DELETE' })).toBe('OK');
+  });
+
   it('a failed refresh gives back the 401', async () => {
     kcUpdateToken.mockRejectedValue(new Error('no session'));
     vi.spyOn(console, 'error').mockImplementation(() => {});

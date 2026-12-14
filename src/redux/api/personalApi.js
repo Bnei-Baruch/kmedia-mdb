@@ -16,7 +16,10 @@ const NAMESPACE = 'personalApi';
  */
 
 // No baseUrl: endpoints give full urls (a relative baseUrl would be joined in front of them).
+// The body is read by its content type: a plain-text answer (a gateway's 401, a
+// DELETE saying "OK") is text, as with helpers/http, not a parsing error.
 const withToken = fetchBaseQuery({
+  responseHandler: 'content-type',
   prepareHeaders: (headers, { getState }) => {
     const token = authSelectors.getToken(getState().auth);
     if (token && !headers.has('Authorization')) {
@@ -30,7 +33,8 @@ const withToken = fetchBaseQuery({
 // A 401 refreshes the token and tries once more with the new one.
 export const personalQuery = async (args, api, extraOptions) => {
   const res = await withToken(args, api, extraOptions);
-  if (res.error?.status !== 401) {
+  // originalStatus: a body that claims json but does not parse is a PARSING_ERROR.
+  if ((res.error?.originalStatus ?? res.error?.status) !== 401) {
     return res;
   }
 
