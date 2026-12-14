@@ -18,25 +18,16 @@ export const cmsUrl                   = path => `${CMS_BACKEND}${path}`;
 export const cLogoUrl                 = path => `${cmsUrl(`images/logos/${path}`)}`;
 export const chroniclesBackendEnabled = CHRONICLES_BACKEND !== undefined;
 
-// A query string; undefined and null values are left out, an array repeats its key.
-export const makeParams = params => (
-  `${Object
-    .entries(params)
-    .filter(([, v]) => v !== undefined && v !== null)
-    .map(pair => {
-      const key   = pair[0];
-      const value = pair[1];
+const isSet = v => v !== undefined && v !== null;
 
-      if (Array.isArray(value)) {
-        return value.map(val => `${key}=${encodeURIComponent(val)}`).join('&');
-      }
-
-      return `${key}=${encodeURIComponent(value)}`;
-    })
-    //can happen if parameter value is empty array
-    .filter(p => p !== '')
-    .join('&')}`
-);
+// A query string; undefined and null values are left out (also inside an
+// array), an array repeats its key. false, 0 and '' are kept.
+export const makeParams = params => Object
+  .entries(params)
+  .flatMap(([key, value]) => (Array.isArray(value) ? value : [value])
+    .filter(isSet)
+    .map(v => `${key}=${encodeURIComponent(v)}`))
+  .join('&');
 
 // An image resized by imaginary. A path without a host is read from the internal host.
 // (action is not used: every image goes through the thumbnail endpoint.)

@@ -11,6 +11,15 @@ describe('makeParams', () => {
   it('leaves out an empty array', () => {
     expect(makeParams({ id: [], page: 2 })).toBe('page=2');
   });
+
+  it('leaves out undefined and null inside an array', () => {
+    expect(makeParams({ id: [undefined, 'x', null], page: 1 })).toBe('id=x&page=1');
+    expect(makeParams({ id: [undefined] })).toBe('');
+  });
+
+  it('keeps false, 0 and empty strings', () => {
+    expect(makeParams({ a: false, b: 0, c: '', d: [0, false, ''] })).toBe('a=false&b=0&c=&d=0&d=false&d=');
+  });
 });
 
 describe('imaginary', () => {
