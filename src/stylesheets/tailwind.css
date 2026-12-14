@@ -22,9 +22,6 @@
   --color-social-whatsapp: #25d366;
   --color-social-telegram: #0088cc;
   --color-social-ok: #ee8208;
-
-  /* Custom height */
-  --height-button-sm: 32px;
 }
 
 @layer base {
