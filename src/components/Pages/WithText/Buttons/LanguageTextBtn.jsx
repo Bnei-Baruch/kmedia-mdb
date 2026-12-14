@@ -64,7 +64,8 @@ const LanguageTextBtn = () => {
                   key={opt.value}
                   value={opt.value}
                   className={({ focus, selected }) => clsx('item cursor-pointer whitespace-nowrap', {
-                    'bg-black/5': focus,
+                    // The text color, so it shows on every theme's background.
+                    'bg-current/10': focus,
                     'font-bold' : selected
                   })}
                 >

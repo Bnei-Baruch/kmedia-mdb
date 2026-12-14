@@ -822,6 +822,19 @@
   }
 }
 
+// The popup follows the text theme: .sources-settings alone is white, and in
+// the dark theme the items inherited its light text.
+.text__language_popup .sources-settings {
+  @include theme_bg;
+  @include theme_color;
+  @include theme_stroke;
+
+  // The light shadow glows around the popup on a dark page.
+  .is-dark & {
+    box-shadow: none;
+  }
+}
+
 .text__language_popup .menu {
   max-height: 60VH;
   overflow: auto;
