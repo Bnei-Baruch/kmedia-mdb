@@ -2,15 +2,12 @@ import { createSelector } from '@reduxjs/toolkit';
 
 import { selectors as authSel } from './modules/auth';
 import { selectors as settingsSel } from './modules/settings';
-import { selectors as homeSel } from './modules/home';
 import { selectors as mdbSel } from './modules/mdb';
 import { selectors as publicationsSel } from './modules/publications';
 import { selectors as filtersSel } from './modules/filters';
 import { selectors as filtersAsideSel } from './modules/filtersAside';
-import { selectors as eventsSel } from './modules/events';
 import { selectors as tagsSel } from './modules/tags';
 import { selectors as sourcesSel } from './modules/sources';
-import { selectors as statsSel } from './modules/stats';
 import { selectors as playlistSel } from './modules/playlist';
 import { selectors as mySel } from './modules/my';
 import { selectors as recommendedSel } from './modules/recommended';
@@ -18,7 +15,6 @@ import { selectors as playerSel } from './modules/player';
 import { selectors as assetsSel } from './modules/assets';
 import { selectors as chroniclesSel } from './modules/chronicles';
 import { selectors as searchSel } from './modules/search';
-import { selectors as listsSel } from './modules/lists';
 import { selectors as lessonsSel } from './modules/lessons';
 import { selectors as bookmarkFilterSel } from './modules/bookmarkFilter';
 import { selectors as trimSel } from './modules/trim';
@@ -29,15 +25,12 @@ import { selectors as textPageSel } from './modules/textPage';
 // Select part of state (first parameter)
 export const getMDB     = state => state.mdb;
 const getAuth           = state => state.auth;
-const getEvents         = state => state.events;
 const getFilters        = state => state.filters;
 const getFiltersAside   = state => state.filtersAside;
-const getHome           = state => state.home;
 const getPublications   = state => state.publications;
 const getSettings       = state => state.settings;
 const getTags           = state => state.tags;
 const getSources        = state => state.sources;
-const getStats          = state => state.stats;
 const getPlaylist       = state => state.playlist;
 const getMy             = state => state.my;
 const getRecommended    = state => state.recommended;
@@ -45,7 +38,6 @@ const getPlayer         = state => state.player;
 const getAssets         = state => state.assets;
 const getChronicles     = state => state.chronicles;
 const getSearch         = state => state.search;
-const getLists          = state => state.lists;
 const getLessons        = state => state.lessons;
 const getBookmarkFilter = state => state.bookmarkFilter;
 const getTrim           = state => state.trim;
@@ -71,15 +63,6 @@ export const settingsGetPageSizeSelector         = createSelector([getSettings],
 export const settingsGetLeftRightByDirSelector   = createSelector([getSettings], s => settingsSel.getUIDir(s) === 'rtl' ? 'left' : 'right');
 export const settingsGetRightLeftByDirSelector   = createSelector([getSettings], s => settingsSel.getUIDir(s) !== 'rtl' ? 'left' : 'right');
 
-// home
-export const homeLatestCoIDsSelector    = createSelector([getHome], home => homeSel.getLatestCos(home));
-export const homeLatestUnitIDsSelector  = createSelector([getHome], home => homeSel.getLatestUnits(home));
-export const homeLatestLessonIDSelector = createSelector([getHome], home => homeSel.getLatestLesson(home));
-export const homeFetchTimestampSelector = createSelector([getHome], home => homeSel.getFetchTimestamp(home));
-export const homeGetBannerSelector      = createSelector([getHome], home => homeSel.getBanner(home));
-export const homeWipSelector            = createSelector([getHome], home => homeSel.getWip(home));
-export const homeErrSelector            = createSelector([getHome], home => homeSel.getError(home));
-
 // mdb
 export const mdbLatestLessonSelector                 = createSelector(getMDB, _2, (m, latestLessonID) => latestLessonID ? mdbSel.getCollectionById(m, latestLessonID) : null);
 export const mdbLatestUnitsSelector                  = createSelector(getMDB, _2, (m, latestUnitIDs) => Array.isArray(latestUnitIDs) ? latestUnitIDs.map(x => mdbSel.getDenormContentUnit(m, x)) : []);
@@ -89,7 +72,6 @@ export const mdbGetCollectionByIdSelector            = createSelector(getMDB, _2
 export const mdbGetDenormCollectionSelector          = createSelector(getMDB, _2, (m, id) => mdbSel.getDenormCollection(m, id));
 export const mdbGetDenormCollectionArrSelector       = createSelector(getMDB, _2, (m, cIDs) => cIDs.map(x => mdbSel.getDenormCollection(m, x)).filter(c => !!c));
 export const mdbNestedGetDenormCollectionSelector    = createSelector([getMDB], m => mdbSel.nestedGetDenormCollection(m));
-export const mdbGetTreeSelector                      = createSelector(getMDB, _2, _3, _4, (state, namespace, t, fn) => fn(state, namespace, t));
 export const mdbNestedGetCollectionByIdSelector      = createSelector([getMDB], m => mdbSel.nestedGetCollectionById(m));
 export const mdbGetPersonByIdSelector                = createSelector([getMDB], m => mdbSel.getPersonById(m));
 export const mdbGetWindowSelector                    = createSelector([getMDB], m => mdbSel.getWindow(m));
@@ -99,7 +81,8 @@ export const mdbGetFullCollectionFetchedSelector     = createSelector([getMDB], 
 export const mdbGetLastLessonIdSelector              = createSelector([getMDB], m => mdbSel.getLastLessonId(m));
 export const mdbGetDatepickerCOSelector              = createSelector([getMDB], m => mdbSel.getDatepickerCO(m));
 export const mdbNestedGetDenormContentUnitSelector   = createSelector([getMDB], m => mdbSel.nestedGetDenormContentUnit(m));
-export const mdbNestedDenormCollectionWUnitsSelector = createSelector([getMDB], m => mdbSel.nestedGetDenormContentUnit(m));
+// Was wired to nestedGetDenormContentUnit (a unit lookup), so a collection id gave undefined.
+export const mdbNestedDenormCollectionWUnitsSelector = createSelector([getMDB], m => mdbSel.nestedDenormCollectionWUnits(m));
 export const mdbGetDenormCollectionWUnitsSelector    = createSelector(getMDB, _2, (m, id) => mdbSel.getDenormCollectionWUnits(m, id));
 export const mdbGetDenormContentUnitSelector         = createSelector(getMDB, _2, (m, id) => mdbSel.getDenormContentUnit(m, id));
 export const mdbGetDenormLabelSelector               = createSelector([getMDB], m => mdbSel.getDenormLabel(m));
@@ -108,15 +91,8 @@ export const mdbGetLabelsById                        = createSelector(getMDB, m 
 export const mdbGetCollectionsByCt                   = createSelector(getMDB, _2, (m, ct) => mdbSel.getCollectionIdsByCt(m, ct));
 
 // publications
-export const publicationsLatestBlogPostsSelector  = createSelector([getPublications], pubs => publicationsSel.getBlogPosts(pubs));
 export const publicationsGetBlogPostSelector      = createSelector(getPublications, _2, _3, (pubs, blog, id) => publicationsSel.getBlogPost(pubs, blog, id));
-export const publicationsLatestTweetsSelector     = createSelector([getPublications], pubs => publicationsSel.getTweets(pubs));
 export const publicationsGetPublisherByIdSelector = createSelector([getPublications], pubs => publicationsSel.getPublisherById(pubs));
-export const publicationsGetTwitterSelector       = createSelector(getPublications, _2, (p, id) => publicationsSel.getTwitter(p, id));
-export const publicationsGetTweetsWipSelector     = createSelector([getPublications], p => publicationsSel.getTweetsWip(p));
-export const publicationsGetTweetsErrorSelector   = createSelector([getPublications], p => publicationsSel.getTweetsError(p));
-export const publicationsGetBlogWipSelector       = createSelector([getPublications], p => publicationsSel.getBlogWipPost(p));
-export const publicationsGetBlogErrorSelector     = createSelector([getPublications], p => publicationsSel.getBlogErrorPost(p));
 
 // filters
 export const filtersGetIsHydratedSelector      = createSelector(getFilters, _2, (f, ns) => filtersSel.getIsHydrated(f, ns));
@@ -135,13 +111,9 @@ export const filtersAsideGetIsReadySelector       = createSelector(getFiltersAsi
 export const filtersAsideCitiesByCountrySelector  = createSelector(getFiltersAside, _2, _3, (fa, ns, name) => filtersAsideSel.citiesByCountry(fa, ns, name));
 export const filtersAsideGetWipErrSelector        = createSelector(getFiltersAside, _2, (fa, ns) => filtersAsideSel.getWipErr(fa, ns));
 
-// events
-export const eventsGetEventByTypeSelector = createSelector(getEvents, _2, (e, name) => eventsSel.getEventsByType(e)[name]);
-
 // tags
 export const tagsGetTagsSelector         = createSelector([getTags], t => tagsSel.getTags(t));
 export const tagsGetTagByIdSelector      = createSelector([getTags], t => tagsSel.getTagById(t));
-export const tagsGetItemsSelector        = createSelector([getTags], t => tagsSel.getItems(t));
 export const tagsGetRootsSelector        = createSelector([getTags], t => tagsSel.getRoots(t));
 export const tagsGetDisplayRootsSelector = createSelector([getTags], t => tagsSel.getDisplayRoots(t));
 export const tagsGetPathByIDSelector     = createSelector([getTags], t => tagsSel.getPathByID(t));
@@ -152,9 +124,6 @@ export const sourcesGetRootsSelector      = createSelector([getSources], s => so
 export const sourcesGetSourceByIdSelector = createSelector([getSources], s => sourcesSel.getSourceById(s));
 export const sourcesGetPathByIDSelector   = createSelector([getSources], s => sourcesSel.getPathByID(s));
 export const sourcesAreLoadedSelector     = createSelector([getSources], s => sourcesSel.areSourcesLoaded(s));
-
-// stats
-export const statsGetCUSelector = createSelector(getStats, _2, (s, ns) => statsSel.getCUStats(s, ns));
 
 // playlist
 export const playlistGetInfoSelector      = createSelector([getPlaylist], p => playlistSel.getInfo(p));
@@ -193,12 +162,8 @@ export const myGetTotalSelector          = createSelector(getMy, _2, (m, ns) => 
 
 // recommended
 export const recommendedGetViewsSelector           = createSelector(getRecommended, _2, (r, id) => recommendedSel.getViews(r, id));
-export const recommendedGetItemsSelector           = createSelector(getRecommended, _2, (r, feedName) => recommendedSel.getRecommendedItems(r, feedName));
-export const recommendedGetManyItemsSelector       = createSelector(getRecommended, _2, (r, feedName) => recommendedSel.getManyRecommendedItems(r, feedName));
 export const recommendedGetManyViewsSelector       = createSelector(getRecommended, _2, (r, units) => recommendedSel.getManyViews(r, units.map(unit => unit.id)));
 export const recommendedGetManyWatchingNowSelector = createSelector(getRecommended, _2, (r, units) => recommendedSel.getManyWatchingNow(r, units.map(unit => unit.id)));
-export const recommendedGetWipFn                   = createSelector([getRecommended], r => recommendedSel.getWip(r));
-export const recommendedGetErrorSelector           = createSelector([getRecommended], r => recommendedSel.getError(r));
 
 // assets
 export const assetsGetSourceIndexByIdSelector = createSelector([getAssets], a => assetsSel.getSourceIndexById(a));
@@ -215,25 +180,12 @@ export const chroniclesGetLastActionSelector  = createSelector([getChronicles], 
 export const chroniclesGetActionCountSelector = createSelector([getChronicles], c => chroniclesSel.getActionsCount(c));
 
 // search
-export const searchGetSortBySelector           = createSelector(getSearch, _2, (s, ns) => searchSel.getSortBy(s, ns));
-export const searchGetQuerySelector            = createSelector([getSearch], s => searchSel.getQuery(s));
-export const searchGetDebSelector              = createSelector([getSearch], s => searchSel.getDeb(s));
-export const searchGetPrevQuerySelector        = createSelector([getSearch], s => searchSel.getPrevQuery(s));
-export const searchGetSuggestionsSelector      = createSelector([getSearch], s => searchSel.getSuggestions(s));
-export const searchGetAutocompleteWipSelector  = createSelector([getSearch], s => searchSel.getAutocompleteWip(s));
-export const searchGetQueryResultSelector      = createSelector([getSearch], s => searchSel.getQueryResult(s));
+export const searchGetSearchTypeSelector       = createSelector([getSearch], s => searchSel.getSearchType(s));
 export const searchGetReasoningPreviousSearchesSelector = createSelector([getSearch], s => searchSel.getReasoningPreviousSearches(s));
 export const searchGetReasoningRequestKindSelector = createSelector([getSearch], s => searchSel.getReasoningRequestKind(s));
 export const searchGetReasoningResultSelector  = createSelector([getSearch], s => searchSel.getReasoningResult(s));
 export const searchGetReasoningStatusSelector  = createSelector([getSearch], s => searchSel.getReasoningStatus(s));
-export const searchGetSearchTypeSelector       = createSelector([getSearch], s => searchSel.getSearchType(s));
-export const searchGetWipSelector              = createSelector([getSearch], s => searchSel.getWip(s));
-export const searchGetErrorSelector            = createSelector([getSearch], s => searchSel.getError(s));
-export const searchGetPageNoSelector           = createSelector([getSearch], s => searchSel.getPageNo(s));
-export const searchGetPrevFilterParamsSelector = createSelector([getSearch], s => searchSel.getPrevFilterParams(s));
-
-// lists
-export const listsGetNamespaceStateSelector = createSelector(getLists, _2, (l, ns) => listsSel.getNamespaceState(l, ns));
+export const searchGetReasoningWipSelector     = createSelector([getSearch], s => searchSel.getReasoningWip(s));
 
 // lessons
 export const lessonsGetSeriesBySourceIdSelector = createSelector(getLessons, getMDB, getSources, (l, m, s) => lessonsSel.getSerieBySourceId(l, m, s));

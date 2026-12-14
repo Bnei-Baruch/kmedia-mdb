@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { CT_ARTICLES, FN_COLLECTION_MULTI } from '../../../../../helpers/consts';
-import { actions } from '../../../../../redux/modules/filtersAside';
+import { loadCollectionsByCt } from '../../../../../redux/modules/filtersAside';
 import {
   mdbGetCollectionsByCt,
   mdbNestedGetCollectionByIdSelector,
@@ -16,7 +16,7 @@ const CollectionsFilter = ({ namespace }) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(actions.collectionsByCt({ namespace, content_type: CT_ARTICLES }));
+    dispatch(loadCollectionsByCt({ namespace, content_type: CT_ARTICLES }));
   }, [dispatch, namespace]);
 
   const collections = useMemo(() =>

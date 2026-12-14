@@ -8,12 +8,13 @@ import {
   FN_SHOW_LESSON_AS_UNITS,
   PAGE_NS_LESSONS,
   CT_LESSONS,
-  CT_VIRTUAL_LESSONS
+  CT_VIRTUAL_LESSONS,
+  LESSON_AS_COLLECTION,
+  LESSON_AS_UNIT
 } from '../../../../helpers/consts';
 import { isEmpty } from '../../../../helpers/utils';
 import FilterHeader from '../../../FiltersAside/FilterHeader';
 import ContentTypeItem from './ContentTypeItem';
-import { LESSON_AS_COLLECTION, LESSON_AS_UNIT } from '../MainPage';
 import { filtersAsideGetTreeSelector, filtersGetNotEmptyFiltersSelector } from '../../../../redux/selectors';
 import PartOfDayFilterModal from './PartOfDayFilterModal';
 import CollectionsByCtBtn from '../../../FiltersAside/CollectionsByCt/CollectionsByCtBtn';

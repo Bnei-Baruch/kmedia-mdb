@@ -9,6 +9,7 @@ import { LANGUAGES, LANG_UI_LANGUAGES } from '../../helpers/consts';
 import { updateHtmlLang } from '../../helpers/language';
 import { backendApi } from '../../redux/api/backendApi';
 import { wholeMusic } from '../../redux/api/music';
+import { changeContentLanguages } from '../../redux/api/contentLanguages';
 import { wholeSimpleMode } from '../../redux/api/simpleMode';
 import { actions } from '../../redux/modules/settings';
 import {
@@ -45,12 +46,8 @@ const HandleLanguages = () => {
     dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
   };
 
-  const addLanguage = language => {
-    const newLanguages = contentLanguages.filter(lang => lang !== language);
-    newLanguages.push(language);
-    dispatch(actions.setContentLanguages({ contentLanguages: newLanguages }));
-    dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
-  };
+  // The picked language moves to the end of the list.
+  const addLanguage = language => dispatch(changeContentLanguages([...contentLanguages.filter(lang => lang !== language), language]));
 
   const setShowAllContent = () => dispatch(actions.setShowAllContent(!showAllContent));
 

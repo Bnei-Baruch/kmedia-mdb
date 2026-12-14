@@ -6,7 +6,7 @@ import { Dialog, DialogPanel } from '@headlessui/react';
 
 import { CT_SUBSCRIBE_BY_COLLECTION, CT_SUBSCRIBE_BY_TYPE, MY_NAMESPACE_SUBSCRIPTIONS } from '../../helpers/consts';
 import * as shapes from '../shapes';
-import { actions } from '../../redux/modules/my';
+import { addMy, loadMy, removeMy } from '../../redux/modules/my';
 import AlertModal from './AlertModal';
 import NeedToLogin from '../Sections/Personal/NeedToLogin';
 import { getMyItemKey } from '../../helpers/my';
@@ -53,7 +53,7 @@ const SubscribeBtn = ({ collection, large = false }) => {
 
   useEffect(() => {
     if (!sub && (subsByType || subsByCO)) {
-      dispatch(actions.fetch(MY_NAMESPACE_SUBSCRIPTIONS, { addToList: false, ...subParams }));
+      dispatch(loadMy(MY_NAMESPACE_SUBSCRIPTIONS, { addToList: false, ...subParams }));
     }
   }, [dispatch, key, sub, subsByType, subsByCO, subParams]);
 
@@ -64,7 +64,7 @@ const SubscribeBtn = ({ collection, large = false }) => {
     if (s) {
       setConfirm(true);
     } else {
-      dispatch(actions.add(MY_NAMESPACE_SUBSCRIPTIONS, subParams));
+      dispatch(addMy(MY_NAMESPACE_SUBSCRIPTIONS, subParams));
       msg = t('personal.subscribeSuccessful');
     }
 
@@ -77,7 +77,7 @@ const SubscribeBtn = ({ collection, large = false }) => {
   const handleConfirmCancel = () => setConfirm(false);
 
   const handleConfirmSuccess = () => {
-    dispatch(actions.remove(MY_NAMESPACE_SUBSCRIPTIONS, { id: sub.id, key }));
+    dispatch(removeMy(MY_NAMESPACE_SUBSCRIPTIONS, { id: sub.id, key }));
     setConfirm(false);
   };
 

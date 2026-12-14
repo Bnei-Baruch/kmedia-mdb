@@ -8,6 +8,15 @@ import { actions as settingsActions } from './settings';
 import { selectors as sources } from './sources';
 import { selectors as tags } from './tags';
 import { actions as ssrActions } from './ssr';
+import { lessonsApi } from '../api/lessons';
+import { isStaleResponse } from '../api/mdbCache';
+
+// Resolved per action, not at import: api/lessons -> mdb -> helpers -> filters
+// -> selectors -> this file is a cycle, so lessonsApi is undefined right now.
+const allSeries      = kind => action => lessonsApi.endpoints.allSeries[kind](action);
+const matchPending   = allSeries('matchPending');
+const matchFulfilled = allSeries('matchFulfilled');
+const matchRejected  = allSeries('matchRejected');
 
 const NAMESPACE = 'lessons_module';
 
@@ -244,24 +253,33 @@ const lessonsSlice = createSlice({
   initialState,
 
   reducers     : {
-    setTab: () => ({}),
-
-    fetchAllSeries       : state => void (state.wip.series = true),
-    fetchAllSeriesSuccess: (state, { payload }) => {
-      payload.seriesIDs   = payload.collections.map(x => x.id);
-      state.wip.series    = false;
-      state.errors.series = null;
-      state.seriesLoaded  = true;
-    },
-    fetchAllSeriesFailure: (state, { payload }) => {
-      state.wip.series    = false;
-      state.errors.series = payload;
-    }
+    setTab: () => ({})
   },
+  // Series come from lessonsApi.allSeries (search loads them).
   extraReducers: builder => {
     builder
       .addCase(ssrActions.prepare, onSSRPrepare)
-      .addCase(settingsActions.setContentLanguages, onSetLanguage);
+      .addCase(settingsActions.setContentLanguages, onSetLanguage)
+      .addMatcher(matchPending, state => void (state.wip.series = true))
+      .addMatcher(matchFulfilled, (state, { payload }) => {
+        // Used to write payload.seriesIDs, so the ids never reached the state.
+        state.seriesIDs     = payload;
+        state.wip.series    = false;
+        state.errors.series = null;
+        state.seriesLoaded  = true;
+      })
+      .addMatcher(matchRejected, (state, { payload, error, meta }) => {
+        if (meta.condition) {
+          return; // already cached, nothing was requested
+        }
+
+        if (isStaleResponse(payload)) {
+          return; // an older language's response, dropped; a newer request owns wip
+        }
+
+        state.wip.series    = false;
+        state.errors.series = payload || error;
+      });
   },
 
   selectors: {

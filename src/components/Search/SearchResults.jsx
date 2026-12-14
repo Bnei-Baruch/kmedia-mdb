@@ -1,8 +1,9 @@
 import { clsx } from 'clsx';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { skipToken } from '@reduxjs/toolkit/query';
+import { useDispatch, useSelector, useStore } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
   BLOGS,
@@ -23,39 +24,39 @@ import {
 } from '../../helpers/consts';
 import { SectionLogo } from '../../helpers/images';
 import { canonicalLink } from '../../helpers/links';
+import { GenerateSearchId } from '../../helpers/search';
 import { getQuery, isDebMode, stringify } from '../../helpers/url';
 import { isEmpty } from '../../helpers/utils';
 import logger from '../../logger/logger.js';
 import { login } from '../../pkg/ksAdapter/adapter';
 
-import { actions as publicationActions } from '../../redux/modules/publications';
+import { agenticSearch, cancelAgenticSearch, finishAgenticSearchNow, reasoningStatusEnded, sameSearchQuery } from '../../redux/api/agenticSearch';
+import { useSearchQuery } from '../../redux/api/search';
+import { useTweetsQuery } from '../../redux/api/publications';
+import { useFiltersFollowUrl } from '../FiltersAside/useFiltersFollowUrl';
+import { actions as chroniclesActions } from '../../redux/modules/chronicles';
 import {
   actions,
   AGENTIC_SEARCH_ENABLED,
   AGENTIC_RAPID_SEARCH_ENABLED,
+  availableSearchType,
   DEFAULT_AGENTIC_SEARCH_TYPE,
   isAgenticSearchType,
   REASONING_QUERY_TOO_LONG_ERROR,
   SEARCH_TYPES
 } from '../../redux/modules/search';
 
-import { filtersTransformer } from '../../filters';
 import {
   authGetUserSelector,
-  filtersGetFiltersSelector,
   mdbGetDenormCollectionSelector,
   mdbGetDenormContentUnitSelector,
   publicationsGetBlogPostSelector,
-  publicationsGetTwitterSelector,
-  searchGetErrorSelector,
-  searchGetPageNoSelector,
-  searchGetQueryResultSelector,
   searchGetReasoningPreviousSearchesSelector,
   searchGetReasoningRequestKindSelector,
   searchGetReasoningResultSelector,
   searchGetReasoningStatusSelector,
-  searchGetSearchTypeSelector,
-  searchGetWipSelector,
+  searchGetReasoningWipSelector,
+  settingsGetContentLanguagesSelector,
   settingsGetPageSizeSelector,
   settingsGetUILangSelector,
   sourcesAreLoadedSelector,
@@ -73,6 +74,7 @@ import UnitLogoWithDuration from '../shared/UnitLogoWithDuration';
 import { getWipErr } from '../shared/WipErr/WipErr';
 import DidYouMean from './DidYouMean';
 import Filters from './Filters';
+import { SEARCH_NAMESPACE, searchArgsFromUrl } from './searchArgs';
 import { buildHighlightLinkTarget } from './highlightLink';
 import ScoreDebug from './ScoreDebug';
 import {
@@ -196,26 +198,80 @@ const cMapFromState = (state, results) => (
     : {}
 );
 
+// The agentic conversation is about query: its first question, or a search
+// for it is running.
+const isQueryConversation = ({ result, previousSearches, status, wip }, query) => (
+  sameSearchQuery((previousSearches[0] || result)?.query, query)
+  || sameSearchQuery(result?.query, query)
+  || (wip && sameSearchQuery(status?.query, query))
+);
+
 const SearchResults = () => {
   const { t } = useTranslation();
-  const queryResult = useSelector(searchGetQueryResultSelector) || false;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const store = useStore();
+
   const reasoningPreviousSearches = useSelector(searchGetReasoningPreviousSearchesSelector);
   const reasoningRequestKind = useSelector(searchGetReasoningRequestKindSelector);
   const reasoningResult = useSelector(searchGetReasoningResultSelector);
   const reasoningStatus = useSelector(searchGetReasoningStatusSelector);
-  const searchType = useSelector(searchGetSearchTypeSelector);
+  const reasoningWip = useSelector(searchGetReasoningWipSelector);
   const user = useSelector(authGetUserSelector);
-  const searchResults = queryResult.search_result;
+  const uiLanguage = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
+  const pageSize = useSelector(settingsGetPageSizeSelector);
+
+  // The url is the search: q, page, sort_by, deb, the filters (the filters
+  // listener keeps them there), search_type and the agentic session_id.
+  const urlQuery = getQuery(location);
+  const query = urlQuery.q || '';
+  const deb = isDebMode(location);
+  const urlSearchType = urlQuery.search_type;
+  const searchType = availableSearchType(urlSearchType);
   const isAgenticSearch = isAgenticSearchType(searchType);
   const isRapidAgenticSearch = searchType === SEARCH_TYPES.AGENTIC_RAPID;
   const canUseAgenticSearch = !!user;
+
+  const args = useMemo(
+    () => searchArgsFromUrl(getQuery(location), { uiLanguage, contentLanguages, pageSize }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [location.search, uiLanguage, contentLanguages, pageSize]
+  );
+
+  const searchQuery = useSearchQuery(!isAgenticSearch && args ? args : skipToken);
+  const { data, currentData, isFetching, error } = searchQuery;
+
+  // The same search submitted again (the search box): retry a regular search
+  // that failed (a mounted query in error is not refetched by itself), or
+  // start a new agentic session when the last one was canceled or failed.
+  const resubmit = location.state?.resubmit;
+  useEffect(() => {
+    if (!resubmit) {
+      return;
+    }
+
+    if (!isAgenticSearch) {
+      searchQuery.isError && searchQuery.refetch();
+      return;
+    }
+
+    if (canUseAgenticSearch && query && reasoningStatusEnded(store.getState().search.reasoning?.status)) {
+      dispatch(agenticSearch({ query, searchType, deb }));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resubmit]);
+
+  const queryResult = data || false;
+  const searchResults = queryResult.search_result;
 
   const cMap = useSelector(state => cMapFromState(state, searchResults));
   const cuMap = useSelector(state => cuMapFromState(state, searchResults));
   const postMap = useSelector(state => postMapFromState(state, searchResults));
 
-  const wip = useSelector(searchGetWipSelector);
-  const err = useSelector(searchGetErrorSelector);
+  const wip = isAgenticSearch ? reasoningWip : isFetching;
+  const err = isAgenticSearch ? null : error;
   const storedAgenticResults = useMemo(() => (
     Array.isArray(reasoningResult?.results) ? reasoningResult.results : []
   ), [reasoningResult]);
@@ -232,12 +288,8 @@ const SearchResults = () => {
     Array.isArray(reasoningPreviousSearches) ? reasoningPreviousSearches : []
   ), [reasoningPreviousSearches]);
 
-  const pageNo = useSelector(searchGetPageNoSelector);
-  const pageSize = useSelector(settingsGetPageSizeSelector);
-  const uiLang = useSelector(settingsGetUILangSelector);
+  const pageNo = args?.pageNo || 1;
 
-  const location = useLocation();
-  const dispatch = useDispatch();
   const followupStatusRef = useRef(null);
   const followupInputRef = useRef(null);
   const currentTurnRef = useRef(null);
@@ -256,7 +308,6 @@ const SearchResults = () => {
   /* Requested by Mizrahi
     const [showNote, setShowNote] = useState(true);
    */
-  const filters = useSelector(state => filtersGetFiltersSelector(state, 'search'));
   const areSourcesLoaded = useSelector(sourcesAreLoadedSelector);
   const areTagsLoaded = useSelector(tagsAreLoadedSelector);
   const agenticTweetIds = useMemo(() => {
@@ -273,16 +324,64 @@ const SearchResults = () => {
       .map(result => result.mdb_uid)
       .filter((mdbUid, index, ids) => ids.indexOf(mdbUid) === index);
   }, [currentAgenticResults, isAgenticSearch, previousAgenticSearches, storedAgenticResults]);
-  const agenticTweetsById = useSelector(state => agenticTweetIds.reduce((acc, mdbUid) => {
-    const tweet = publicationsGetTwitterSelector(state, mdbUid);
-    if (tweet) {
-      acc[mdbUid] = tweet;
+  // While more ids load, data still has the earlier ones.
+  const { data: agenticTweetsData } = useTweetsQuery(agenticTweetIds.length ? {
+    id      : agenticTweetIds,
+    pageSize: agenticTweetIds.length,
+    uiLanguage,
+    contentLanguages
+  } : skipToken);
+  const agenticTweetsById = useMemo(() => (agenticTweetsData?.tweets || []).reduce((acc, tweet) => {
+    acc[tweet.twitter_id] = tweet;
+    return acc;
+  }, {}), [agenticTweetsData]);
+
+  const updateUrlQuery = patch => navigate({ search: stringify({ ...getQuery(location), ...patch }) }, { replace: true });
+
+  // Agentic search runs for the url's query when it changes (a new search,
+  // a reload, back), unless the conversation is about it already. A url
+  // session_id restores that session.
+  useEffect(() => {
+    if (isAgenticSearchType(urlSearchType) && urlSearchType !== searchType) {
+      // A url from a disabled mode must not restore a session made in it.
+      updateUrlQuery({ search_type: isAgenticSearch ? searchType : null, session_id: null });
+      return;
     }
 
-    return acc;
-  }, {}));
-  const missingAgenticTweetIds = agenticTweetIds.filter(mdbUid => !agenticTweetsById[mdbUid]);
-  const missingAgenticTweetIdsKey = missingAgenticTweetIds.join(',');
+    dispatch(actions.setSearchType(searchType));
+    if (!isAgenticSearch || !canUseAgenticSearch || !query) {
+      return;
+    }
+
+    if (isQueryConversation(store.getState().search.reasoning, query)) {
+      return;
+    }
+
+    dispatch(agenticSearch({ query, searchType, deb, restoreSessionId: urlQuery.session_id }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, urlSearchType, canUseAgenticSearch]);
+
+  // One chronicles search event, with its own searchId, per regular search
+  // the user runs: each navigation to a result (new query, the same query
+  // again, page, sort, back) has its own location key, and a content
+  // language change new args; from the network or the cache. A refetch for
+  // the same location and args (mdb wiped under "Show all content") is not a
+  // new search. Result clicks report the shown search's id.
+  const [shown, setShown] = useState({ key: null, searchId: null });
+  const searchKey = `${location.key}|${JSON.stringify(args)}`;
+  useEffect(() => {
+    if (isAgenticSearch || !args || !currentData || isFetching || shown.key === searchKey) {
+      return;
+    }
+
+    const searchId = GenerateSearchId();
+    setShown({ key: searchKey, searchId });
+    const result = { ...currentData, search_result: { ...currentData.search_result, searchId } };
+    dispatch(chroniclesActions.searchShown({ args, result }));
+  }, [isAgenticSearch, args, currentData, isFetching, searchKey, shown.key, dispatch]);
+  const shownSearchId = shown.key === searchKey ? shown.searchId : null;
+
+  useFiltersFollowUrl(SEARCH_NAMESPACE);
 
   useEffect(() => {
     if (canUseAgenticSearch && blockedAgenticSearchType) {
@@ -345,14 +444,6 @@ const SearchResults = () => {
   }, [reasoningResult, reasoningStatus?.state, wip]);
 
   useEffect(() => {
-    if (!isAgenticSearch || !missingAgenticTweetIdsKey) {
-      return;
-    }
-
-    dispatch(publicationActions.fetchTweets('tweets_many', 1, { id: missingAgenticTweetIdsKey.split(',') }));
-  }, [dispatch, isAgenticSearch, missingAgenticTweetIdsKey]);
-
-  useEffect(() => {
     const shouldWaitForInteraction = (
       isSearchDeeperHintVisible
       && isAgenticSearch
@@ -398,7 +489,20 @@ const SearchResults = () => {
   ]);
 
   const handlePageChange = page => {
-    dispatch(actions.setPage(page));
+    updateUrlQuery({ page: page > 1 ? page : null });
+  };
+
+  // The url keeps the type and, for agentic search, the session of the
+  // conversation about this query.
+  const setSearchType = nextSearchType => {
+    const next = availableSearchType(nextSearchType);
+    const sameConversation = isQueryConversation(store.getState().search.reasoning, query);
+    updateUrlQuery({
+      search_type: isAgenticSearchType(next) ? next : null,
+      page       : null,
+      session_id : isAgenticSearchType(next) && sameConversation ? reasoningStatus?.session_id || null : null
+    });
+    return next;
   };
 
   const handleSearchTypeChange = (nextSearchType, startSearch = false) => {
@@ -409,12 +513,13 @@ const SearchResults = () => {
 
     setBlockedAgenticSearchType(null);
 
-    if (nextSearchType !== searchType) {
-      dispatch(actions.setSearchType(nextSearchType));
-    }
-
-    if (startSearch) {
-      dispatch(actions.search());
+    // A new search type in the url starts the search from the effect above,
+    // unless the query is a conversation already (the effect skips it).
+    const changed = nextSearchType !== searchType;
+    const startsFromUrl = changed && !isQueryConversation(store.getState().search.reasoning, query);
+    const next = changed ? setSearchType(nextSearchType) : searchType;
+    if (startSearch && !startsFromUrl) {
+      dispatch(agenticSearch({ query, searchType: next, deb }));
     }
   };
 
@@ -654,10 +759,10 @@ const SearchResults = () => {
                 {(canFinishNow || canCancel || canRetry) && (
                   <div className="agentic-search__status-actions">
                     {canRetry && renderStatusButton('redo', t('buttons.retry'), () => dispatch(isFollowup && reasoningStatus?.query
-                      ? actions.reasoningFollowup({ query: reasoningStatus.query })
-                      : actions.search()))}
-                    {canFinishNow && renderStatusButton('fast_forward', t('search.agentic.finishNowButton'), () => dispatch(actions.reasoningFinishNow()))}
-                    {canCancel && renderStatusButton('stop_circle', t('buttons.cancel'), () => dispatch(actions.reasoningCancel()))}
+                      ? agenticSearch({ query, searchType, deb, followupQuery: reasoningStatus.query })
+                      : agenticSearch({ query, searchType, deb })))}
+                    {canFinishNow && renderStatusButton('fast_forward', t('search.agentic.finishNowButton'), () => dispatch(finishAgenticSearchNow(searchType)))}
+                    {canCancel && renderStatusButton('stop_circle', t('buttons.cancel'), () => dispatch(cancelAgenticSearch()))}
                   </div>
                 )}
               </div>
@@ -797,9 +902,9 @@ const SearchResults = () => {
     }
 
     const languageQuery = linkContentType === CT_SOURCE
-      ? { source_language: uiLang }
+      ? { source_language: uiLanguage }
       : (IsUnitContentType(linkContentType) || IsCollectionContentType(linkContentType))
-        ? { language: uiLang }
+        ? { language: uiLanguage }
         : {};
 
     const highlightToInUILanguage = {
@@ -955,15 +1060,15 @@ const SearchResults = () => {
   };
 
   const handleReasoningFollowup = () => {
-    const query = followupQuery.trim();
-    if (!query || wip) {
+    const question = followupQuery.trim();
+    if (!question || wip) {
       return;
     }
 
     followupInputRef.current?.blur();
     setScrollToFollowupStatus(true);
     shouldScrollToCompletedFollowupRef.current = true;
-    dispatch(actions.reasoningFollowup({ query }));
+    dispatch(agenticSearch({ query, searchType, deb, followupQuery: question }));
     setFollowupQuery('');
   };
 
@@ -973,8 +1078,8 @@ const SearchResults = () => {
       return;
     }
 
-    dispatch(actions.setSearchType(SEARCH_TYPES.AGENTIC));
-    dispatch(actions.reasoningFollowup({ query: deeperQuery }));
+    setSearchType(SEARCH_TYPES.AGENTIC);
+    dispatch(agenticSearch({ query, searchType: SEARCH_TYPES.AGENTIC, deb, followupQuery: deeperQuery }));
     setScrollToFollowupStatus(true);
     shouldScrollToCompletedFollowupRef.current = true;
   };
@@ -1029,9 +1134,9 @@ const SearchResults = () => {
                   aria-label={t('search.agentic.advancedThinking')}
                   title={t('search.agentic.advancedThinking')}
                   className="agentic-search__toggle"
-                  onClick={() => dispatch(actions.setSearchType(
+                  onClick={() => setSearchType(
                     isRapidAgenticSearch ? SEARCH_TYPES.AGENTIC : SEARCH_TYPES.AGENTIC_RAPID
-                  ))}
+                  )}
                 />
               </label>
             )}
@@ -1292,10 +1397,6 @@ const SearchResults = () => {
     );
   };
 
-  // Query from URL (not changed until pressed Enter)
-  const query = getQuery(location).q || '';
-  const deb = isDebMode(location);
-
   if (shouldShowAgenticLoginPrompt) {
     return renderSearchFrame(renderAgenticLoginPrompt());
   }
@@ -1310,7 +1411,7 @@ const SearchResults = () => {
     );
   }
 
-  if ((isAgenticSearch && query === '') || (!isAgenticSearch && query === '' && !Object.values(filtersTransformer.toApiParams(filters)).length)) {
+  if ((isAgenticSearch && query === '') || (!isAgenticSearch && !args)) {
     return renderSearchFrame(<div>{t('search.results.empty-query')}</div>);
   }
 
@@ -1328,14 +1429,14 @@ const SearchResults = () => {
     return renderSearchFrame(null);
   }
 
-  const { searchId, hits: { total, hits } } = results;
+  const { hits: { total, hits } } = results;
   // Elastic too slow and might fails on more than 1k results.
   const totalForPagination = Math.min(1000, total);
 
   return renderSearchFrame(
     <SectionFiltersWithMobile
-      namespace={'search'}
-      filters={<Filters namespace={'search'} />}
+      namespace={SEARCH_NAMESPACE}
+      filters={<Filters namespace={SEARCH_NAMESPACE} />}
     >
       {typo_suggest && <DidYouMean typo_suggest={typo_suggest} />}
       {total === 0 && <Trans i18nKey="search.results.no-results">
@@ -1347,7 +1448,7 @@ const SearchResults = () => {
       {renderAgenticNudge()}
       <FilterLabels namespace={'search'} />
       {/* Requested by Mizrahi renderTopNote() */}
-      {hits.map((h, rank) => renderHit(h, rank, searchId, searchLanguage, deb))}
+      {hits.map((h, rank) => renderHit(h, rank, shownSearchId, searchLanguage, deb))}
       <hr className="border-0" />
       {total > 0 && <Pagination
         pageNo={pageNo}

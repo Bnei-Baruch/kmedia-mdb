@@ -1,5 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { actions as textPageActions } from './textPage';
+
+import { ask, change } from '../api/personalApi';
+import logger from '../../logger/logger.js';
+import { FETCH_SUBJECT } from './textPage';
+import { selectors as authSelectors } from './auth';
+
+const NAMESPACE = 'myNotes';
 
 export const NOTE_STATUS = {
   edit     : 1,
@@ -43,10 +49,6 @@ const myNotesService = createSlice({
       state.errors = true;
     },
 
-    add          : {
-      prepare: (content, properties) => ({ payload: { content, ...properties } }),
-      reducer: () => void ({})
-    },
     addSuccess   : (state, { payload: { item } }) => {
       state.byId[item.id] = item;
       state.ids           = [item.id, ...state.ids];
@@ -55,10 +57,6 @@ const myNotesService = createSlice({
       state.selected      = null;
       state.noteStatus    = NOTE_STATUS.none;
     },
-    edit         : {
-      prepare: (content, id) => ({ payload: { content, id } }),
-      reducer: () => void ({})
-    },
     editSuccess  : (state, { payload: { item } }) => {
       state.byId[item.id] = item;
       state.wip           = false;
@@ -66,7 +64,6 @@ const myNotesService = createSlice({
       state.selected      = null;
       state.noteStatus    = NOTE_STATUS.none;
     },
-    remove       : () => void ({}),
     removeSuccess: (state, { payload }) => {
       state.ids           = state.ids.filter(k => k !== payload);
       state.byId[payload] = null;
@@ -80,7 +77,7 @@ const myNotesService = createSlice({
     setStatus    : (state, { payload }) => void (state.noteStatus = payload ?? NOTE_STATUS.none)
   },
   extraReducers: builder => {
-    builder.addCase(textPageActions.fetchSubject, state => void (state.noteStatus = NOTE_STATUS.none));
+    builder.addCase(`${FETCH_SUBJECT}/pending`, state => void (state.noteStatus = NOTE_STATUS.none));
   },
 
   selectors: {
@@ -97,8 +94,68 @@ export default myNotesService.reducer;
 
 export const { actions } = myNotesService;
 
-export const types = Object.fromEntries(new Map(
-  Object.values(myNotesService.actions).map(a => [a.type, a.type])
-));
-
 export const selectors = myNotesService.getSelectors();
+
+/*
+ * Thunks (what the myNotes saga did). Notes live in the personal API, so
+ * each needs the user's token and does nothing without one.
+ */
+
+const tokenOf = getState => authSelectors.getToken(getState().auth);
+
+// The personal API adds the token; a failure rejects.
+const callNotes = (dispatch, params, method = 'GET') => (
+  method === 'GET' ? ask(dispatch, 'notes', params) : change(dispatch, 'changeNote', { params, method })
+);
+
+// The user's notes on a text: { subject_uid, language }.
+export const loadNotes = params => async (dispatch, getState) => {
+  dispatch(actions.fetch());
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    const { items = [] } = await callNotes(dispatch, params);
+    dispatch(actions.fetchSuccess({ items }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+    dispatch(actions.fetchFailure());
+  }
+};
+
+// A new note: its content and where it is (subject, language, position...).
+export const addNote = (content, properties) => async (dispatch, getState) => {
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    const item = await callNotes(dispatch, { content, ...properties }, 'POST');
+    dispatch(actions.addSuccess({ item }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};
+
+export const editNote = (content, id) => async (dispatch, getState) => {
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    const item = await callNotes(dispatch, { content, id }, 'PUT');
+    dispatch(actions.editSuccess({ item }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};
+
+export const removeNote = id => async (dispatch, getState) => {
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    await callNotes(dispatch, { id }, 'DELETE');
+    dispatch(actions.removeSuccess(id));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};

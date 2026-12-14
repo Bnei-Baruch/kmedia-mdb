@@ -251,6 +251,7 @@
     "loading": "Loading",
     "loading-subtext": "Hold on tight",
     "server-error": "Server Error",
+    "failed-to-load-pdf-file": "Failed to load the PDF file",
     "not-found": "Oops!",
     "not-found-subtext": "We can't seem to find what you're looking for",
     "no-files": "No Files",

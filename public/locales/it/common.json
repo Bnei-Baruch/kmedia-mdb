@@ -250,6 +250,7 @@
     "loading": "Loading",
     "loading-subtext": "Hold on tight",
     "server-error": "Server Error",
+    "failed-to-load-pdf-file": "Impossibile caricare il file PDF",
     "not-found": "Oops!",
     "not-found-subtext": "We can't seem to find what you're looking for",
     "no-files": "No Files",

@@ -1,11 +1,11 @@
 import { useContext, useState } from 'react';
 import dayjs from '../../helpers/dayjs';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { faDownload } from '@fortawesome/free-solid-svg-icons';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 
-import { actions } from '../../redux/modules/trim';
+import { useTrimMutation } from '../../redux/api/trim';
 import { ClientChroniclesContext } from '../../helpers/app-contexts';
 import { toHumanReadableTime } from '../../helpers/time';
 import { noop } from '../../helpers/utils';
@@ -24,7 +24,7 @@ const TrimBtn = () => {
   const file                             = useSelector(playerGetFileSelector);
   const { language, quality, mediaType } = useSelector(playlistGetInfoSelector);
 
-  const dispatch = useDispatch();
+  const [trim] = useTrimMutation();
 
   const end = _end === Infinity ? file.duration : _end;
 
@@ -44,7 +44,7 @@ const TrimBtn = () => {
       (mediaType === MT_VIDEO) && (params.video = quality.toLowerCase());
     }
 
-    dispatch(actions.trim(params));
+    trim(params);
     chroniclesAppend('download', {
       url   : file.src,
       uid   : file.id,

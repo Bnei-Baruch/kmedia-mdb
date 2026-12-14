@@ -3,9 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { actions as assetsActions } from '../../../redux/modules/assets';
+import { loadPerson } from '../../../redux/modules/assets';
 import { getWipErr } from '../../shared/WipErr/WipErr';
-import { cmsUrl, Requests } from '../../../helpers/Api';
+import { cmsUrl, imaginary } from '../../../helpers/urls';
 import { publicFile } from '../../../helpers/utils';
 import { settingsGetContentLanguagesSelector, assetsGetPersonSelector } from '../../../redux/selectors';
 import Helmets from '../../shared/Helmets';
@@ -29,7 +29,7 @@ const convertImages = content => {
         imageFile = publicFile(imageFile);
       }
 
-      const src = Requests.imaginary('resize', {
+      const src = imaginary('resize', {
         url      : imageFile,
         width    : 160,
         height   : 200,
@@ -59,7 +59,7 @@ const LibraryPerson = () => {
       return;
     }
 
-    dispatch(assetsActions.fetchPerson({ sourceId, contentLanguages }));
+    dispatch(loadPerson({ sourceId, contentLanguages }));
   }, [sourceId, contentLanguages, dispatch]);
 
   const wipErr = getWipErr(wip, err);

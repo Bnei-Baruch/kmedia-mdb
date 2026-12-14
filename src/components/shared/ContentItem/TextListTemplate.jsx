@@ -31,10 +31,10 @@ const TextListTemplate = ({ cuID, lID, withCCUInfo = false }) => {
   const { subTitle, title, description } = buildTextItemInfo(cu, label, t, areSourcesLoaded && getPathByID);
 
   if (withCCUInfo) {
+    // canonicalLink(null) is a link too: check the collection itself.
     const _ccu = canonicalCollection(cu);
-    const _ccu_link = canonicalLink(_ccu);
-    if (_ccu_link) {
-      description.push(<Link to={_ccu_link}>{_ccu.name}</Link>);
+    if (_ccu) {
+      description.push(<Link to={canonicalLink(_ccu)} key="ccu">{_ccu.name}</Link>);
     }
   }
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { actions } from '../../../redux/modules/playlist';
+import { actions, buildPlaylist } from '../../../redux/modules/playlist';
 import Helmets from '../../shared/Helmets';
 import {
   mdbGetCollectionByIdSelector,
@@ -19,7 +19,7 @@ const BuildPlaylistByCollection = ({ cuId, id }) => {
     if (wip || !fetched) return;
 
     if (id !== prevCId) {
-      dispatch(actions.build(id, cuId));
+      dispatch(buildPlaylist(id, cuId));
     } else if (cuId && prevCuId !== cuId) {
       dispatch(actions.select({ cuId, id: cuId }));
     }
