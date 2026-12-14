@@ -34,17 +34,18 @@ describe('request', () => {
     expect(types).toEqual(['application/json', 'application/vnd.x+json']);
   });
 
-  test('a header given as undefined is left out', async () => {
+  test('a header given as undefined is left out; Accept then falls back to axios\'s default', async () => {
     server          = mockServer([[/\/file/, 'x']]);
-    const accepts   = [];
+    const sent      = [];
     const { fetch } = global;
     global.fetch    = req => {
-      accepts.push(req.headers.has('Accept'));
+      sent.push([req.headers.has('X-Debug'), req.headers.get('Accept')]);
       return fetch(req);
     };
 
-    await request({ url: 'http://api.test/file', headers: { Accept: undefined } });
-    expect(accepts).toEqual([false]);
+    await request({ url: 'http://api.test/file', headers: { Accept: undefined, 'X-Debug': undefined } });
+    await request({ url: 'http://api.test/file', headers: { accept: 'application/pdf' } });
+    expect(sent).toEqual([[false, 'application/json, text/plain, */*'], [false, 'application/pdf']]);
   });
 
   test('a 4xx rejects with the response, as axios did', async () => {

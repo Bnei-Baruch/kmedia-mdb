@@ -32,8 +32,15 @@ const cleanHeaders = headers => Object.fromEntries(
 
 const hasHeader = (headers, name) => Object.keys(headers).some(k => k.toLowerCase() === name);
 
+// What axios sent: fetch alone sends */*, and a backend may pick the format by Accept.
+const DEFAULT_ACCEPT = 'application/json, text/plain, */*';
+
 export const request = async ({ url, method = 'GET', headers, data, responseType }) => {
   const init = { method, headers: cleanHeaders(headers) };
+  if (!hasHeader(init.headers, 'accept')) {
+    init.headers.Accept = DEFAULT_ACCEPT;
+  }
+
   if (data !== undefined && method !== 'GET') {
     if (typeof data === 'string') {
       init.body = data;
