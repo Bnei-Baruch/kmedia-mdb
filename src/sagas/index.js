@@ -8,7 +8,6 @@ import { sagas as filtersAside } from './filtersAside';
 import { sagas as lists } from './lists';
 import { sagas as settings } from './settings';
 import { sagas as assets } from './assets';
-import { sagas as recommended } from './recommended';
 import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
 import { sagas as playlist } from './playlist';
@@ -23,7 +22,6 @@ const allSagas = [
   ...lists,
   ...settings,
   ...assets,
-  ...recommended,
   ...my,
   ...myNotes,
   ...playlist,

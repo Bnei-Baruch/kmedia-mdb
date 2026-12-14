@@ -1,6 +1,7 @@
 import { JWPLAYER_ID, VS_NAMES } from '../../helpers/consts';
 import { noop } from '../../helpers/utils';
 import { PLAYER_ACTIONS_BY_EVENT, actions } from '../../redux/modules/player';
+import { skipPlayedUnit } from '../../redux/modules/recommended';
 import logger from '../../logger/logger.js';
 
 const NAMESPACE = 'jwplayer';
@@ -194,6 +195,9 @@ export const init   = dispatch => {
 
     player.on(name, e => {
       dispatch(action(e));
+      if (name === 'play') {
+        dispatch(skipPlayedUnit());
+      }
     });
   });
 };
