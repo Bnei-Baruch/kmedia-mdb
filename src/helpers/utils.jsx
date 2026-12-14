@@ -71,9 +71,8 @@ export const randomizeArray = items => {
 
 /**
  * Format the given error into a user friendly string
- * Intended to format axios errors but may be extended to handle other errors as well
- *
- * @see https://github.com/mzabriskie/axios#handling-errors
+ * Reads the errors of helpers/http (`response` for a 4xx/5xx, `request` when
+ * nothing answered) and plain Errors.
  *
  * @param error
  * @returns {String}
@@ -98,8 +97,7 @@ export const formatError = error => {
 
   if (error.request) {
     // The request was made but no response was received
-    // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-    // http.ClientRequest in node.js
+    // (helpers/http sets `error.request` to { url, method })
     return 'No response from server';
   }
 
