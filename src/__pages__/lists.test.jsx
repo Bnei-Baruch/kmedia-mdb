@@ -68,6 +68,8 @@ describe('Lessons page', () => {
     expect(callsTo(server, 'lessons')).toHaveLength(1);
     expect(callsTo(server, 'lessons')[0]).toContain('page_no=2&');
     expect(callsTo(server, 'lessons')[0]).toContain('start_date=2026-01-01&end_date=2026-01-31');
+    // The collections the filters list.
+    expect(callsTo(server, 'collections').filter(u => u.includes('content_type=VIRTUAL_LESSONS&with_units=false'))).toHaveLength(1);
   });
 
   // The filters saga pushes the new filters with the old page; the page goes
@@ -172,12 +174,15 @@ describe('Lessons page', () => {
     const path     = `/en/lessons?page=2&${DATES_A}`;
     const ssrStore = await ssrRun(lessonsPage, path);
     expect(callsTo(server, 'lessons')).toHaveLength(1);
+    const filterCollections = () => callsTo(server, 'collections').filter(u => u.includes('content_type=VIRTUAL_LESSONS'));
+    expect(filterCollections()).toHaveLength(1);
 
     lessons(path, { preloadedState: ssrState(ssrStore) });
 
     expect(await screen.findByText('Lesson part A')).toBeTruthy();
     await new Promise(r => setTimeout(r, 50));
     expect(callsTo(server, 'lessons')).toHaveLength(1);
+    expect(filterCollections()).toHaveLength(1);
   });
 });
 

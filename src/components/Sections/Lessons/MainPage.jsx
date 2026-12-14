@@ -2,6 +2,7 @@
 import {
   COLLECTION_DAILY_LESSONS,
   COLLECTION_LESSONS_TYPE,
+  CT_VIRTUAL_LESSONS,
   LESSON_AS_UNIT,
   PAGE_NS_LESSONS,
   UNIT_LESSONS_TYPE
@@ -10,6 +11,7 @@ import { lessonsListArgs, useSectionListQuery } from '../../../redux/api/lists';
 import { toWipErr } from '../../../redux/api/errors';
 import { useListPage } from '../../shared/useListPage';
 import { useSectionHistory } from '../../shared/useSectionHistory';
+import { useSectionCollections } from '../../shared/useSectionCollections';
 
 import FilterLabels from '../../FiltersAside/FilterLabels';
 import Pagination from '../../Pagination/Pagination';
@@ -24,9 +26,13 @@ import UnitItem from './Filters/UnitItem';
 
 const FILTER_PARAMS = { content_type: LESSON_AS_UNIT };
 
+// The collections the filters list.
+export const LESSONS_COLLECTIONS = [CT_VIRTUAL_LESSONS];
+
 const MainPage = () => {
   const { data, isFetching, error, pageNo, pageSize, setPage } = useListPage(PAGE_NS_LESSONS, useSectionListQuery, lessonsListArgs);
   useSectionHistory(data);
+  useSectionCollections(LESSONS_COLLECTIONS);
   const { items, total = 0 } = data || {};
 
   const wipErr = getWipErr(isFetching, toWipErr(error));
