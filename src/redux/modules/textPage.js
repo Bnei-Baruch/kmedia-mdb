@@ -1,6 +1,6 @@
 import { actions as assetsActions } from './assets';
 import { selectTextFile, selectMP3, checkRabashGroupArticles } from '../../components/Pages/WithText/helper';
-import { assetUrl } from '../../helpers/Api';
+import { assetUrl } from '../../helpers/urls';
 import { createSlice } from '@reduxjs/toolkit';
 import { getPathnameWithHost, getQuery } from '../../helpers/url';
 import { actions as settingsActions } from './settings';

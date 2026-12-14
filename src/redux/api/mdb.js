@@ -1,5 +1,5 @@
 import { backendApi, MDB_TAG } from './backendApi';
-import { Requests } from '../../helpers/Api';
+import { makeParams } from '../../helpers/urls';
 import { actions as mdbActions } from '../modules/mdb';
 import { langParams } from './helpers';
 import { mdbWriteGuard, STALE_RESPONSE } from './mdbCache';
@@ -19,7 +19,7 @@ export const mdbApi = backendApi.injectEndpoints({
         }
 
         api.dispatch(mdbActions.unitRequested(id));
-        const res = await baseQuery(`content_units/${id}?${Requests.makeParams(langParams(langs))}`);
+        const res = await baseQuery(`content_units/${id}?${makeParams(langParams(langs))}`);
         if (guard.stale()) {
           return STALE_RESPONSE; // the wipe already cleared its wip
         }
@@ -44,7 +44,7 @@ export const mdbApi = backendApi.injectEndpoints({
           return STALE_RESPONSE;
         }
 
-        const res = await baseQuery(`labels?${Requests.makeParams({
+        const res = await baseQuery(`labels?${makeParams({
           ...params,
           ...langParams({ uiLanguage, contentLanguages })
         })}`);
@@ -75,7 +75,7 @@ export const mdbApi = backendApi.injectEndpoints({
           return STALE_RESPONSE;
         }
 
-        const res   = await baseQuery(`collections?${Requests.makeParams({
+        const res   = await baseQuery(`collections?${makeParams({
           page_no     : 1,
           page_size   : 1000,
           content_type: contentType,

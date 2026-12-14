@@ -21,7 +21,7 @@ import { getQualitiesFromLS } from '../../pkg/jwpAdapter/adapter';
 import { selectSuitableLanguage } from '../../helpers/language';
 import { canonicalCollection } from '../../helpers/utils';
 import { getMyItemKey } from '../../helpers/my';
-import { assetUrl } from '../../helpers/Api';
+import { assetUrl } from '../../helpers/urls';
 import {
   calcAvailableLanguages,
   getActivePartFromQuery,
