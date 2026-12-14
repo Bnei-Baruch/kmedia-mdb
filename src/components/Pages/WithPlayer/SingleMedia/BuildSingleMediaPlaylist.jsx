@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import Helmets from '../../../shared/Helmets';
-import { actions } from '../../../../redux/modules/playlist';
+import { buildSingleMediaPlaylist } from '../../../../redux/modules/playlist';
 import { playlistGetInfoSelector } from '../../../../redux/selectors';
 
 const BuildSingleMediaPlaylist = () => {
@@ -13,7 +13,7 @@ const BuildSingleMediaPlaylist = () => {
 
   useEffect(() => {
     if (!wip && id !== cuId) {
-      dispatch(actions.singleMediaBuild(id));
+      dispatch(buildSingleMediaPlaylist(id));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cuId, id, wip]);

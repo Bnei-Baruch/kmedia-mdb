@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useLocation } from 'react-router-dom';
 
-import { actions } from '../../../../redux/modules/playlist';
+import { actions, buildMyPlaylist } from '../../../../redux/modules/playlist';
 import { getActivePartFromQuery } from '../../../../helpers/player';
 import { playlistGetInfoSelector, playlistGetPlaylistSelector } from '../../../../redux/selectors';
 
@@ -17,7 +17,7 @@ const useBuildMyPlaylist = () => {
 
   useEffect(() => {
     if (id !== pId && !wip) {
-      dispatch(actions.myPlaylistBuild(id));
+      dispatch(buildMyPlaylist(id));
     }
   }, [id, pId, wip, dispatch]);
 
