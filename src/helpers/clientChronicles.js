@@ -1,13 +1,11 @@
 import { useContext, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { ulid } from 'ulid';
-import { chroniclesBackendEnabled } from './Api';
+import { chroniclesBackendEnabled } from './urls';
 import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 
-import { actions } from '../redux/modules/chronicles';
-import { types as recommendedTypes } from '../redux/modules/recommended';
-import { types as searchTypes } from '../redux/modules/search';
+import { actions, CHRONICLES_AUTOCOMPLETE, CHRONICLES_RECOMMEND, CHRONICLES_SEARCH } from '../redux/modules/chronicles';
 import { types as authTypes } from '../redux/modules/auth';
 import { ClientChroniclesContext } from './app-contexts';
 import {
@@ -186,16 +184,16 @@ export default class ClientChronicles {
   // Handles custom redux actions to append events on them.
   // Note: Have to add the relevant actions to redux/modules/chronicles.js for this to work.
   onAction(action) {
-    if (action.type === recommendedTypes['recommended/fetchRecommendedSuccess']) {
+    if (action.type === CHRONICLES_RECOMMEND) {
       const { feeds, requestData } = action.payload;
       if (feeds && Object.keys(feeds).length) {
-        const recommendations = Object.fromEntries(Object.entries(action.payload.feeds).map(
+        const recommendations = Object.fromEntries(Object.entries(feeds).map(
           ([key, items]) => [key, !items ? [] : items.map(({ uid, content_type }) => ({ uid, content_type }))]));
         this.append('recommend', { request_data: requestData, recommendations });
       }
     }
 
-    if (action.type === searchTypes['search/searchSuccess']) {
+    if (action.type === CHRONICLES_SEARCH) {
       const { searchResults, searchRequest } = action.payload;
       const reducedResults                   = partialAssign({}, searchResults, {
         language     : true,
@@ -225,7 +223,7 @@ export default class ClientChronicles {
       this.append('search', appendData);
     }
 
-    if (action.type === searchTypes['search/autocompleteSuccess']) {
+    if (action.type === CHRONICLES_AUTOCOMPLETE) {
       const { suggestions, request } = action.payload;
       const reducedSuggestions       = partialAssign({}, suggestions, {
         suggest  : {

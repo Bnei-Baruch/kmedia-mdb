@@ -1,5 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+import { trimApi } from '../api/trim';
+
+const { matchPending, matchFulfilled, matchRejected } = trimApi.endpoints.trim;
+
+// Requests go through trimApi (useTrimMutation); this slice keeps the list of
+// trimmed files, across components, for DownloadTrim.
 const trimSlice = createSlice({
   name        : 'trim',
   initialState: {
@@ -8,16 +14,18 @@ const trimSlice = createSlice({
     errors: []
   },
 
-  reducers: {
-    trim       : state => void (state.wips.push(state.wips.length)),
-    trimSuccess: (state, { payload: { download, link } }) => {
-      state.list.push({ download, link, name: link.split('/').slice(-1)[0] });
-      state.wips.pop();
-    },
-    trimFailure: (state, { payload }) => {
-      state.errors.push(payload);
-      state.wips.pop();
-    }
+  reducers     : {},
+  extraReducers: builder => {
+    builder
+      .addMatcher(matchPending, state => void (state.wips.push(state.wips.length)))
+      .addMatcher(matchFulfilled, (state, { payload: { download, link } }) => {
+        state.list.push({ download, link, name: link.split('/').slice(-1)[0] });
+        state.wips.pop();
+      })
+      .addMatcher(matchRejected, (state, { payload, error }) => {
+        state.errors.push(payload || error);
+        state.wips.pop();
+      });
   },
 
   selectors: {
@@ -28,11 +36,5 @@ const trimSlice = createSlice({
 });
 
 export default trimSlice.reducer;
-
-export const { actions } = trimSlice;
-
-export const types = Object.fromEntries(new Map(
-  Object.values(trimSlice.actions).map(a => [a.type, a.type])
-));
 
 export const selectors = trimSlice.getSelectors();

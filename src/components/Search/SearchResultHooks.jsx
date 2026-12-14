@@ -1,21 +1,23 @@
 import { clsx } from 'clsx';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSwipeable } from 'react-swipeable';
 
 import { ClientChroniclesContext, DeviceInfoContext } from '../../helpers/app-contexts';
 import { canonicalCollection } from '../../helpers/utils';
-import { actions as listsActions } from '../../redux/modules/lists';
-import { actions as publicationActions } from '../../redux/modules/publications';
+import { unitListArgs, useUnitListQuery } from '../../redux/api/lists';
+import { useTweetsQuery } from '../../redux/api/publications';
 import TwitterFeed from '../Sections/Publications/tabs/Twitter/Feed';
 
 import {
   CT_ARTICLE,
   CT_BLOG_POST,
   CT_SOURCE,
+  CT_LESSON_PART,
   CT_LESSONS_SERIES,
   CT_VIDEO_PROGRAM,
+  CT_VIDEO_PROGRAM_CHAPTER,
   SEARCH_GRAMMAR_LANDING_PAGES_SECTIONS_CONTENT_TYPE,
   SEARCH_GRAMMAR_LANDING_PAGES_SECTIONS_SUBTEXT,
   SEARCH_GRAMMAR_LANDING_PAGES_SECTIONS_TEXT,
@@ -37,13 +39,10 @@ import {
   lessonsGetSeriesBySourceIdSelector,
   lessonsGetSeriesByTagIdSelector,
   lessonsGetWipSelector,
-  listsGetNamespaceStateSelector,
   mdbGetDenormContentUnitSelector,
   mdbNestedDenormCollectionWUnitsSelector,
-  publicationsGetTweetsErrorSelector,
-  publicationsGetTweetsWipSelector,
-  publicationsGetTwitterSelector,
   recommendedGetViewsSelector,
+  settingsGetContentLanguagesSelector,
   settingsGetLeftRightByDirSelector,
   settingsGetUIDirSelector,
   settingsGetUILangSelector
@@ -359,18 +358,23 @@ export const SearchResultOneItem = props => {
 export const SearchResultIntent = ({ id, type, index, clickData }) => {
   const { t }      = useTranslation();
   const chronicles = useContext(ClientChroniclesContext);
-  const namespace  = `intents_${id}_${type}`;
-  const dispatch   = useDispatch();
-  useEffect(() => {
-    const params = {
-      content_type: type,
-      page_size: 3,
+  const dispatch         = useDispatch();
+  const uiLanguage       = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
+  const { data, isFetching, error } = useUnitListQuery(unitListArgs({
+    params  : {
+      content_type: type === 'lessons' ? CT_LESSON_PART : CT_VIDEO_PROGRAM_CHAPTER,
+      with_files  : true,
       [index === SEARCH_INTENT_INDEX_SOURCE ? 'source' : 'tag']: id
-    };
-    dispatch(listsActions.fetchList(namespace, 1, params));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
-  const { items, wip, err, total } = useSelector(state => listsGetNamespaceStateSelector(state, namespace));
+    },
+    pageNo  : 1,
+    pageSize: 3,
+    uiLanguage,
+    contentLanguages
+  }));
+  const { ids: items, total } = data || {};
+  const wip                   = isFetching;
+  const err                   = error;
   // MAP items to SearchResultOneItem
   const cuItems                    = useSelector(state => (items || []).map(x => mdbGetDenormContentUnitSelector(state, x)));
 
@@ -537,38 +541,30 @@ export const SearchResultSeries = ({ id, type, mdbUid, clickData }) => {
   );
 };
 
-const twitterMapFromState = (state, tweets) => tweets.map(tweet => {
-  const content = tweet && tweet.highlight && tweet.highlight.content;
-  const mdb_uid = tweet && tweet._source && tweet._source.mdb_uid;
-  const twitter = publicationsGetTwitterSelector(state, mdb_uid);
-  return { twitter, highlight: content };
-});
-
 export const SearchResultTweets = ({ source }) => {
   const { t }              = useTranslation();
   const ids                = source.map(x => x._source.mdb_uid) || [];
-  const wip                = useSelector(publicationsGetTweetsWipSelector);
-  const err                = useSelector(publicationsGetTweetsErrorSelector);
-  const wipError           = getWipErr(wip, err);
-  const items              = useSelector(state => twitterMapFromState(state, source));
   const { isMobile } = useContext(DeviceInfoContext);
   const uiLang             = useSelector(settingsGetUILangSelector);
   const uiDir              = useSelector(settingsGetUIDirSelector);
   const leftRight          = useSelector(settingsGetLeftRightByDirSelector);
+  const contentLanguages   = useSelector(settingsGetContentLanguagesSelector);
 
   const [pageNo, setPageNo] = useState(0);
   const pageSize            = isMobile ? 1 : 3;
 
-  const dispatch = useDispatch();
-  useEffect(() => {
-    askForData(0, pageSize);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
-
-  const askForData = (pageNo, pageSize) => {
-    const id = ids.slice(pageNo * pageSize, (pageNo + 1) * pageSize);
-    dispatch(publicationActions.fetchTweets('tweets_many', 1, { id }));
-  };
+  // The shown page's tweets (a hit's mdb_uid is its twitter_id).
+  const pageHits                    = source.slice(pageNo * pageSize, (pageNo + 1) * pageSize);
+  const { data, isFetching, error } = useTweetsQuery({
+    id        : pageHits.map(x => x._source.mdb_uid),
+    uiLanguage: uiLang,
+    contentLanguages
+  });
+  const wipError = getWipErr(isFetching, error);
+  const items    = pageHits.map(hit => ({
+    twitter  : data?.tweets.find(x => x.twitter_id === hit._source.mdb_uid),
+    highlight: hit.highlight?.content
+  }));
 
   const onScrollChange = pageNo => {
     if (pageNo < 0 || pageSize * pageNo >= ids.length) {
@@ -576,7 +572,6 @@ export const SearchResultTweets = ({ source }) => {
     }
 
     setPageNo(pageNo);
-    askForData(pageNo, pageSize);
   };
 
   const onScrollRight = () => onScrollChange(pageNo + 1);
@@ -654,7 +649,7 @@ export const SearchResultTweets = ({ source }) => {
         {!wipError && (
           <div {...swipeHandlers} >
             <div className={`${isMobile ? 'mt-1' : null} search__cards grid grid-cols-1 sm:grid-cols-3 gap-4`}>
-              {items.slice(pageNo * pageSize, (pageNo + 1) * pageSize).filter(x => x && x.twitter).map(renderItem)}
+              {items.filter(x => x.twitter).map(renderItem)}
             </div>
           </div>
         )}

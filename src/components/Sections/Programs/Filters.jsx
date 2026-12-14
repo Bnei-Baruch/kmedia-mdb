@@ -2,9 +2,8 @@ import isEqual from 'lodash/isEqual';
 import { useEffect, useState, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { COLLECTION_PROGRAMS_TYPE, FN_SOURCES_MULTI, FN_TOPICS_MULTI, PAGE_NS_PROGRAMS } from '../../../helpers/consts';
-import { actions } from '../../../redux/modules/filtersAside';
-import { actions as prepareActions } from '../../../redux/modules/preparePage';
+import { FN_SOURCES_MULTI, FN_TOPICS_MULTI } from '../../../helpers/consts';
+import { loadStats } from '../../../redux/modules/filtersAside';
 import FiltersHydrator from '../../FiltersAside/FiltersHydrator';
 import FiltersAsideTitle from '../../FiltersAside/FiltersAsideTitle';
 import DateFilter from '../../FiltersAside/DateFilter';
@@ -14,7 +13,6 @@ import OriginalLanguageFilter from '../../FiltersAside/OriginalLanguageFilter/Or
 import TagSourceFilter from '../../FiltersAside/TopicsFilter/TagSourceFilter';
 import ContentTypesFilter from './ContentTypesFilter';
 import {
-  settingsGetContentLanguagesSelector,
   filtersAsideGetIsReadySelector,
   filtersGetNotEmptyFiltersSelector
 } from '../../../redux/selectors';
@@ -24,18 +22,13 @@ const Filters = ({ namespace, baseParams }) => {
 
   const isReady          = useSelector(state => filtersAsideGetIsReadySelector(state, namespace));
   const selected         = useSelector(state => filtersGetNotEmptyFiltersSelector(state, namespace), isEqual);
-  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
   const prevSelRef       = useRef(-1);
 
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(prepareActions.fetchCollections(PAGE_NS_PROGRAMS, { content_type: COLLECTION_PROGRAMS_TYPE }));
-  }, [contentLanguages, dispatch]);
-
-  useEffect(() => {
     if (!isReady) {
-      dispatch(actions.fetchStats(namespace, {
+      dispatch(loadStats(namespace, {
         ...baseParams,
         with_media             : true,
         with_original_languages: true
@@ -47,7 +40,7 @@ const Filters = ({ namespace, baseParams }) => {
   const selLen = selected.reduce((acc, x) => acc + x.values.length, 0);
   useEffect(() => {
     if (isHydrated && isReady && prevSelRef.current !== selLen) {
-      dispatch(actions.fetchStats(namespace, {
+      dispatch(loadStats(namespace, {
         ...baseParams,
         with_media             : true,
         with_original_languages: true

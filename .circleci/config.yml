@@ -13,4 +13,4 @@ jobs:
             yarn install --immutable
       - run: # run tests
           name: Run Tests and Coverage
-          command: node ./node_modules/react-scripts/scripts/test.js --coverage --watchAll=false --maxWorkers=2
+          command: yarn vitest run --coverage --maxWorkers=2

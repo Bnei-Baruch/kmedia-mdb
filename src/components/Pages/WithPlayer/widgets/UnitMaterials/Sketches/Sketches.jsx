@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { selectSuitableLanguage } from '../../../../../../helpers/language';
 import MediaHelper from '../../../../../../helpers/media';
 import { isEmpty, strCmp } from '../../../../../../helpers/utils';
-import { actions } from '../../../../../../redux/modules/assets';
+import { loadZipIndexes } from '../../../../../../redux/modules/assets';
 import { assetsNestedGetZipByIdSelector, settingsGetContentLanguagesSelector } from '../../../../../../redux/selectors';
 import MenuLanguageSelector from '../../../../../Language/Selector/MenuLanguageSelector';
 import NotFound from '../../../../../shared/NotFound';
@@ -36,7 +36,7 @@ const Sketches = ({ unit }) => {
   const _needFetch = !wip && !err && !data;
   useEffect(() => {
     if (zipId && _needFetch) {
-      dispatch(actions.unzipList([zipId]));
+      dispatch(loadZipIndexes([zipId]));
     }
   }, [zipId, _needFetch, dispatch]);
 

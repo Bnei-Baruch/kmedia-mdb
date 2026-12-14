@@ -38,7 +38,6 @@ describe('search mode availability', () => {
         [SEARCH_TYPES.REGULAR, SEARCH_TYPES.REGULAR]
       ].forEach(([requested, expected]) => {
         expect(search.default(undefined, search.actions.setSearchType(requested)).searchType).toBe(expected);
-        expect(search.default(undefined, search.actions.hydrateUrlSuccess({ searchType: requested })).searchType).toBe(expected);
         // Also cover state restored from SSR or persisted before flags changed.
         expect(search.selectors.getSearchType({ searchType: requested })).toBe(expected);
       });
@@ -46,7 +45,7 @@ describe('search mode availability', () => {
   });
 });
 
-const reasoningState = state => state.reasoningByType[SEARCH_TYPES.AGENTIC];
+const reasoningState = state => state.reasoning;
 
 const completeReasoningSearch = (state, searchType, query, results = []) => reducer(
   state,
@@ -105,38 +104,23 @@ describe('search reasoning conversation', () => {
       requestKind: 'followup',
       query      : 'retry this follow-up'
     }));
-    state = reducer(state, actions.searchFailure({
-      error     : new Error('failed'),
-      searchType: SEARCH_TYPES.AGENTIC_RAPID
-    }));
+    state = reducer(state, actions.reasoningFailure());
 
     expect(reasoningState(state).requestKind).toBe('followup');
     expect(reasoningState(state).wip).toBe(false);
 
-    state = reducer(state, actions.reasoningCancel());
+    state = reducer(state, actions.reasoningCanceled());
     expect(reasoningState(state).requestKind).toBe('followup');
     expect(reasoningState(state).status).toMatchObject({ state: 'canceled', phase: 'canceled' });
   });
 
-  test('regular search success does not clear the reasoning conversation', () => {
+  test('switching to regular search keeps the reasoning conversation', () => {
     let state = reducer(undefined, { type: 'test/init' });
-    state = reducer(state, actions.reasoningSearchStart({
-      searchType: SEARCH_TYPES.AGENTIC_RAPID,
-      requestKind: 'initial',
-      query: 'agentic query'
-    }));
+    state = reducer(state, actions.reasoningSearchStart({ requestKind: 'initial', query: 'agentic query' }));
     state = completeReasoningSearch(state, SEARCH_TYPES.AGENTIC_RAPID, 'agentic query');
     state = reducer(state, actions.setSearchType(SEARCH_TYPES.REGULAR));
-    state = reducer(state, actions.searchSuccess({
-      searchResults: { search_result: { hits: { hits: [], total: 0 } } },
-      searchRequest: { q: 'regular query' },
-      filterParams : '',
-      query        : 'regular query',
-      pageNo       : 1
-    }));
 
-    expect(state.queryResult.search_result).toBeDefined();
-    expect(state.prevQuery).toBe('regular query');
+    expect(state.searchType).toBe(SEARCH_TYPES.REGULAR);
     expect(reasoningState(state).result.query).toBe('agentic query');
   });
 });

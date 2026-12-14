@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
 import ImageGallery from 'react-image-gallery';
 import FallbackImage from '../../shared/FallbackImage';
-import { assetUrl } from '../../../helpers/Api';
+import { assetUrl } from '../../../helpers/urls';
 import { imageGalleryItem } from '../../Pages/WithPlayer/widgets/UnitMaterials/Sketches/helper';
 import { settingsGetUIDirSelector, assetsNestedGetZipByIdSelector } from '../../../redux/selectors';
 

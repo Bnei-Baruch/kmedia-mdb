@@ -7,7 +7,6 @@ import { IsCollectionContentType, IsUnitContentType } from '../../../../../../he
 import { canonicalLink } from '../../../../../../helpers/links';
 import { canonicalCollection, isEmpty } from '../../../../../../helpers/utils';
 import {
-  recommendedGetItemsSelector,
   recommendedGetManyViewsSelector,
   recommendedGetManyWatchingNowSelector
 } from '../../../../../../redux/selectors';
@@ -32,11 +31,10 @@ const watchingNowToString = watchingNow => {
 
 const padOneZero = str => str.length === 1 ? `0${str}` : str;
 
-const RecommendedPlaylist = ({ recommendForUnit, units, selected, t, chronicles, viewLimit, feedName, showLabels }) => {
+const RecommendedPlaylist = ({ recommendForUnit, units, feedItems, selected, t, chronicles, viewLimit, showLabels }) => {
   const [expanded, setExpanded] = useState(false);
   const unitsToDisplay          = !expanded && viewLimit && !isEmpty(units) && viewLimit < units.length ? units.slice(0, viewLimit) : units || [];
-  const recommendedItems        = useSelector(state => recommendedGetItemsSelector(state, feedName)) || [];
-  const suggesters              = new Map(recommendedItems.map(item => [item.uid, item.suggester]));
+  const suggesters              = new Map((feedItems || []).map(item => [item.uid, item.suggester]));
   const suggesterIncludes       = (uid, str) => (suggesters.get(uid) || '').includes(str);
   const unitsViews              = useSelector(state => recommendedGetManyViewsSelector(state, unitsToDisplay));
   const unitsWatchingNow        = useSelector(state => recommendedGetManyWatchingNowSelector(state, unitsToDisplay));
@@ -190,10 +188,10 @@ const DisplayRecommended = (
     unit,
     t,
     recommendedUnits,
+    feedItems,
     displayTitle = true,
     title = '',
     viewLimit = 0,
-    feedName = 'default',
     showLabels = true
   }
 ) => {
@@ -205,11 +203,11 @@ const DisplayRecommended = (
   const props = {
     recommendForUnit: unit,
     units           : recommendedUnits,
+    feedItems,
     selected        : unitCollectionId,
     t,
     chronicles,
     viewLimit,
-    feedName,
     showLabels
   };
   return (
@@ -223,6 +221,7 @@ const DisplayRecommended = (
 DisplayRecommended.propTypes = {
   unit            : shapes.EventItem,
   recommendedUnits: PropTypes.arrayOf(shapes.EventItem),
+  feedItems       : PropTypes.arrayOf(PropTypes.shape({ uid: PropTypes.string, suggester: PropTypes.string })),
   t               : PropTypes.func.isRequired,
   displayTitle    : PropTypes.bool
 };

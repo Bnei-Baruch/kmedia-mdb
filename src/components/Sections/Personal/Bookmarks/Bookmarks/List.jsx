@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { actions } from '../../../../../redux/modules/my';
+import { loadMy } from '../../../../../redux/modules/my';
 import {
   MY_BOOKMARK_FILTER_FOLDER_ID,
   MY_BOOKMARK_FILTER_QUERY,
@@ -36,7 +36,7 @@ const BookmarkList = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(actions.fetch(MY_NAMESPACE_BOOKMARKS, { folder_id }));
+    dispatch(loadMy(MY_NAMESPACE_BOOKMARKS, { folder_id }));
   }, [folder_id, uiLang, dispatch]);
 
   const needToLogin = NeedToLogin();

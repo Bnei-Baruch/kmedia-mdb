@@ -250,6 +250,7 @@
     "loading": "טוען",
     "loading-subtext": "תיכף מגיע",
     "server-error": "שגיאת שרת",
+    "failed-to-load-pdf-file": "טעינת קובץ ה-PDF נכשלה",
     "not-found": "אופס!",
     "not-found-subtext": "אנחנו לא מצליחים למצוא את מה שאתה מחפש",
     "no-files": "לא נמצאו קבצים",

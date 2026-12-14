@@ -250,6 +250,7 @@
     "loading": "Nahrávání",
     "loading-subtext": "Přidržet pevně",
     "server-error": "Server Error",
+    "failed-to-load-pdf-file": "Soubor PDF se nepodařilo načíst",
     "not-found": "Oops!",
     "not-found-subtext": "Nemůžeme najít to, co hledáte",
     "no-files": "Žádné soubory",

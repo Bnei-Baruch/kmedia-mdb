@@ -2,12 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import ContentItemContainer from '../../shared/ContentItem/ContentItemContainer';
 import CollectionListTemplate from '../../shared/ContentItem/CollectionListTemplate';
-import { useSelector } from 'react-redux';
-import { tagsGetItemsSelector } from '../../../redux/selectors';
+import { useTopicDashboard } from './useTopicDashboard';
 
 const VideoList = () => {
   const { t }                      = useTranslation();
-  const { items: ids, mediaTotal } = useSelector(tagsGetItemsSelector);
+  const { items: ids, mediaTotal } = useTopicDashboard().dashboard;
 
   const items = ids?.filter(x => !x.isText).filter(x => !!x.cuID || !!x.cID) || [];
   const title = `${t('nav.sidebar.lessons')}, ${t('nav.sidebar.events')}, ${t('nav.sidebar.programs')} (${mediaTotal})`;

@@ -1,13 +1,13 @@
 import PropTypes from 'prop-types';
 import { Helmet } from './helmetESM';
 
-import { assetUrl, Requests } from '../../../helpers/Api';
+import { assetUrl, imaginary } from '../../../helpers/urls';
 import { isEmpty } from '../../../helpers/utils';
 import * as shapes from '../../shapes';
 
 const buildImage = (url, width, height) => {
   // TODO: enlarge is the most expensive op, use another one!
-  const imageUrl = Requests.imaginary('enlarge', { url, width, height, nocrop: true });
+  const imageUrl = imaginary('enlarge', { url, width, height, nocrop: true });
 
   // TODO: BUG !!!, when a new image overrides the old one,
   // it breaks the helmet structure (separate the image properties

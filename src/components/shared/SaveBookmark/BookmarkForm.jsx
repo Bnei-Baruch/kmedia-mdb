@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { actions } from '../../../redux/modules/my';
+import { addMy, editMy, loadMy } from '../../../redux/modules/my';
 import { MY_NAMESPACE_BOOKMARKS, MY_NAMESPACE_FOLDERS } from '../../../helpers/consts';
 import { getMyItemKey } from '../../../helpers/my';
 import NeedToLogin from '../../Sections/Personal/NeedToLogin';
@@ -30,7 +30,7 @@ const BookmarkForm = ({ onClose, bookmarkId, properties = {} }) => {
 
   useEffect(() => {
     if (items.length === 0)
-      dispatch(actions.fetch(MY_NAMESPACE_FOLDERS, { 'order_by': 'id DESC' }));
+      dispatch(loadMy(MY_NAMESPACE_FOLDERS, { 'order_by': 'id DESC' }));
     // eslint-disable-next-line  react-hooks/exhaustive-deps
   }, [dispatch]);
 
@@ -70,12 +70,12 @@ const BookmarkForm = ({ onClose, bookmarkId, properties = {} }) => {
     if (selected.length > 0)
       params.folder_ids = selected;
 
-    dispatch(actions.add(MY_NAMESPACE_BOOKMARKS, params));
+    dispatch(addMy(MY_NAMESPACE_BOOKMARKS, params));
     onClose();
   };
 
   const update = () => {
-    dispatch(actions.edit(MY_NAMESPACE_BOOKMARKS, { id: bookmarkId, name, folder_ids: selected }));
+    dispatch(editMy(MY_NAMESPACE_BOOKMARKS, { id: bookmarkId, name, folder_ids: selected }));
     onClose();
   };
 
@@ -99,7 +99,7 @@ const BookmarkForm = ({ onClose, bookmarkId, properties = {} }) => {
   };
 
   const handleSaveFolder = e => {
-    dispatch(actions.add(MY_NAMESPACE_FOLDERS, { name: e.target.value || t('personal.bookmark.newFolder') }));
+    dispatch(addMy(MY_NAMESPACE_FOLDERS, { name: e.target.value || t('personal.bookmark.newFolder') }));
     setEditFolder(false);
   };
 

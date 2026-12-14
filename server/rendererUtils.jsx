@@ -15,9 +15,6 @@ import i18next from 'i18next';
 import i18nextBackend from 'i18next-fs-backend';
 import { options, registerDateFormats } from '../src/helpers/i18nnext';
 import {
-  COOKIE_CONTENT_LANGS,
-  COOKIE_SHOW_ALL_CONTENT,
-  COOKIE_UI_LANG,
   KC_BOT_USER_NAME,
   LANG_UI_LANGUAGES,
 } from '../src/helpers/consts';
@@ -27,16 +24,13 @@ import { getUILangFromPath } from '../src/helpers/url';
 import { absoluteUrl, canonicalPath } from '../src/helpers/seo';
 import { isNotFoundError } from '../src/helpers/errors';
 import { backendApi } from '../src/redux/api/backendApi';
-import { wholeMusic } from '../src/redux/api/music';
-import { wholeSimpleMode } from '../src/redux/api/simpleMode';
+import { changeContentLanguages } from '../src/redux/api/contentLanguages';
 import { createStore } from '../src/redux/createStore';
-import {
-  onSetUrlLanguage,
-  actions as settings,
-  initialState as settingsInitialState,
-} from '../src/redux/modules/settings';
+import { actions as settings } from '../src/redux/modules/settings';
+import { ssrSettings } from './ssrSettings';
 import { actions as ssr } from '../src/redux/modules/ssr';
-import { fetchSQData } from '../src/sagas/mdb';
+import { loadSQData } from '../src/redux/modules/mdb';
+import { SETTLE_TIMEOUT_MS } from '../src/redux/middleware/trackPromises';
 import buildRoutes from '../src/route/routes';
 
 const initializeI18nBackend = async uiLang => {
@@ -141,6 +135,21 @@ export const getPromises = (store, originalUrl, { route, params }) => {
     : Promise.resolve(null);
 };
 
+// Queries started by other queries or thunks (e.g. a text page's labels,
+// started once its unit is in) are not in the first list: wait until none run.
+const settleQueries = async (store, rounds = 5) => {
+  for (let i = 0; i < rounds; i++) {
+    const running = store.dispatch(backendApi.util.getRunningQueriesThunk());
+    if (running.length === 0) {
+      return;
+    }
+
+    // Rounds are sequential by design.
+    // eslint-disable-next-line no-await-in-loop
+    await Promise.allSettled(running);
+  }
+};
+
 // Waits for all SSR data loaders. Returns true when one reported a missing entity (NotFoundError);
 // any other failure is rethrown (-> 500).
 const awaitDataPromises = async promises => {
@@ -179,27 +188,14 @@ export async function renderSSR(req, extraInitialState = {}) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const cookieUILang = cookies[COOKIE_UI_LANG] || uiLang;
-  let cookieContentLanguages = cookies[COOKIE_CONTENT_LANGS] || [uiLang];
-  if (typeof cookieContentLanguages === 'string' || cookieContentLanguages instanceof String) {
-    cookieContentLanguages = cookieContentLanguages.split(',');
-  }
-
-  const initialState = {
-    settings: {
-      ...settingsInitialState,
-      urlLanguage: [uiLang],
-      showAllContent: cookies[COOKIE_SHOW_ALL_CONTENT] === 'true' || false,
-    },
-    ...extraInitialState,
-  };
+  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  const initialState = { settings: initialSettings, ...extraInitialState };
 
   const store = createStore(initialState, history);
 
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
   store.dispatch(settings.setUILanguage({ uiLang: cookieUILang }));
-  store.dispatch(settings.setContentLanguages({ contentLanguages: cookieContentLanguages }));
-  store.dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+  store.dispatch(changeContentLanguages(cookieContentLanguages));
   t.mark('store + lang dispatch');
 
   const routes = buildRoutes(_Empty).map(r => ({ ...r, path: `${uiLang}/${r.path}` }));
@@ -207,28 +203,23 @@ export async function renderSSR(req, extraInitialState = {}) {
   const branch = matchRoutes(routes, reqPath) || [];
 
   logger.info(NAMESPACE, 'prepare RTK queries');
+  // Global sources/tags/publishers/persons, awaited so they land in window.__data.
+  // Started first: a loader that needs sources (library page) waits for this request.
+  store.sqData   = store.dispatch(loadSQData());
   const promises = branch.map(b => getPromises(store, req.originalUrl, b));
   const rtkPromises = store.dispatch(backendApi.util.getRunningQueriesThunk());
   logger.log(NAMESPACE, 'promises %d, RTK promises %d', promises.length, rtkPromises.length);
   rtkPromises.forEach(promise => promises.push(promise));
-  // Global sources/tags/publishers/persons — awaited so it lands in window.__data.
-  promises.push(store.sagaMiddleWare.run(fetchSQData).toPromise());
+  promises.push(store.sqData);
   t.mark(`dispatch data fetches (${promises.length})`);
 
   // A missing entity (NotFoundError) still renders the page, but with HTTP 404; the catch-all route is a 404 too.
   let status = branch.some(b => b.route.notFound) ? 404 : 200;
   if (await awaitDataPromises(promises)) status = 404;
+  await settleQueries(store);
+  // Thunks the loaders did not wait for (and what those started).
+  if (!await store.settled()) logger.error(NAMESPACE, 'data fetches still pending after %d ms, rendering anyway', SETTLE_TIMEOUT_MS);
   t.mark('await data fetches');
-
-  try {
-    await store.rootSagaPromise;
-    logger.info(NAMESPACE, 'root saga prepared');
-  } catch (error) {
-    logger.error(NAMESPACE, 'Root saga error', error);
-    throw error;
-  }
-
-  t.mark('root saga');
 
   const deviceInfo = prepareDeviceInfo(req);
   const helmetContext = {};
@@ -318,28 +309,13 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const cookieUILang = cookies[COOKIE_UI_LANG] || uiLang;
-  let cookieContentLanguages = cookies[COOKIE_CONTENT_LANGS] || [uiLang];
-  if (typeof cookieContentLanguages === 'string' || cookieContentLanguages instanceof String) {
-    cookieContentLanguages = cookieContentLanguages.split(',');
-  }
-
-  const initialState = {
-    settings: {
-      ...settingsInitialState,
-      showAllContent: cookies[COOKIE_SHOW_ALL_CONTENT] === 'true' || false,
-    },
-    ...extraInitialState,
-  };
-  if (uiLang !== cookieUILang) {
-    onSetUrlLanguage(initialState.settings, uiLang);
-  }
+  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  const initialState = { settings: initialSettings, ...extraInitialState };
 
   const store = createStore(initialState, history);
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
   store.dispatch(settings.setUILanguage({ uiLang: cookieUILang }));
-  store.dispatch(settings.setContentLanguages({ contentLanguages: cookieContentLanguages }));
-  store.dispatch(backendApi.util.invalidateTags([wholeSimpleMode, wholeMusic]));
+  store.dispatch(changeContentLanguages(cookieContentLanguages));
   t.mark('store + lang dispatch');
 
   const routes = buildRoutes(_Empty).map(r => ({ ...r, path: `${uiLang}/${r.path}` }));
@@ -347,26 +323,21 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   const branch = matchRoutes(routes, reqPath) || [];
 
   logger.info(NAMESPACE, 'prepare RTK queries');
+  // Global sources/tags/publishers/persons, awaited so they land in window.__data.
+  // Started first: a loader that needs sources (library page) waits for this request.
+  store.sqData   = store.dispatch(loadSQData());
   const promises = branch.map(b => getPromises(store, req.originalUrl, b));
   const rtkPromises = store.dispatch(backendApi.util.getRunningQueriesThunk());
   rtkPromises.forEach(promise => promises.push(promise));
-  // Global sources/tags/publishers/persons — awaited so it lands in window.__data.
-  promises.push(store.sagaMiddleWare.run(fetchSQData).toPromise());
+  promises.push(store.sqData);
   t.mark(`dispatch data fetches (${promises.length})`);
 
   // Headers are already sent: a missing entity can't change the status here, just keep rendering.
   await awaitDataPromises(promises);
+  await settleQueries(store);
+  // Thunks the loaders did not wait for (and what those started).
+  if (!await store.settled()) logger.error(NAMESPACE, 'data fetches still pending after %d ms, rendering anyway', SETTLE_TIMEOUT_MS);
   t.mark('await data fetches');
-
-  try {
-    await store.rootSagaPromise;
-    logger.info(NAMESPACE, 'root saga prepared');
-  } catch (error) {
-    logger.error(NAMESPACE, 'Root saga error', error);
-    throw error;
-  }
-
-  t.mark('root saga');
 
   // Phase 3: serialize store + i18n for client hydration
   const i18nData = serialize({

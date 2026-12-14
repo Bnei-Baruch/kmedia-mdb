@@ -250,6 +250,7 @@
     "loading": "جار التحميل",
     "loading-subtext": "تمسك بقوة",
     "server-error": "خطأ سيرفر",
+    "failed-to-load-pdf-file": "تعذر تحميل ملف PDF",
     "not-found": "أُووبس!",
     "not-found-subtext": "يبدو أننا لا نستطيع العثور على ما تبحث عنه",
     "no-files": "لا ملفات",
