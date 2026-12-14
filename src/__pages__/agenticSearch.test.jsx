@@ -7,6 +7,7 @@ import OmniBox from '../components/Search/OmniBox';
 import { timing } from '../redux/api/agenticSearch';
 import { getQuery } from '../helpers/url';
 import { ClientChroniclesContext } from '../helpers/app-contexts';
+import { actions as searchActions } from '../redux/modules/search';
 import { actions as sources } from '../redux/modules/sources';
 import { actions as tags } from '../redux/modules/tags';
 import { mockServer } from '../testing/server';
@@ -44,7 +45,7 @@ const commonRoutes = [
   [/stats/, {}]
 ];
 
-const chronicles = { autocompleteSelected: vi.fn(), searchSelected: vi.fn() };
+const chronicles = { autocompleteSelected: vi.fn(), searchSelected: vi.fn(), reasoningSearchSelected: vi.fn() };
 
 const renderSearch = (path, preloadedState = signedIn) => {
   const page = renderPage(
@@ -253,5 +254,67 @@ describe('Agentic search page', () => {
     await waitFor(() => expect(reasoningCalls('start')).toHaveLength(2));
     await waitFor(() => expect(urlQuery().session_id).toBe('s2'));
     await waitFor(() => expect(turnQueries()).toEqual(['love']));
+  });
+  describe('Chronicles', () => {
+    const source = (id, title) => ({
+      mdb_uid: id, result_type: 'sources', content_type: 'SOURCE', relevance: 'high', title, reason: 'r', highlights: []
+    });
+    const withResults = (sessionId, query) => answer(sessionId, query, {
+      no_results: false,
+      results   : [source('src00001', 'First'), source('src00002', 'Second')]
+    });
+    // clientChronicles reads the chronicles slice's last action.
+    const lastAction = store => store.getState().chronicles.lastAction;
+
+    beforeEach(() => chronicles.reasoningSearchSelected.mockClear());
+
+    it('logs the delivered run and a click on its result', async () => {
+      server = mockServer([
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, completed('s1')],
+        [/reasoning\/result/, withResults('s1', 'love')],
+        ...commonRoutes
+      ]);
+      const { store } = renderSearch('/en/search?q=love&search_type=agentic');
+
+      fireEvent.click(await screen.findByText('Second'));
+
+      expect(lastAction(store)).toMatchObject({
+        type   : searchActions.reasoningSearchSuccess.type,
+        payload: { requestKind: 'initial', restored: false, searchResults: { session_id: 's1' } }
+      });
+      expect(chronicles.reasoningSearchSelected).toHaveBeenLastCalledWith(expect.objectContaining({
+        session_id: 's1', mdb_uid: 'src00002', rank: 1, source: 'final', link: { pathname: '/sources/src00002', search: '' }
+      }));
+    });
+
+    it('logs a session restored from the url as restored', async () => {
+      server = mockServer([
+        [/reasoning\/status/, completed('shared')],
+        [/reasoning\/result/, withResults('shared', 'love')],
+        ...commonRoutes
+      ]);
+      const { store } = renderSearch('/en/search?q=love&search_type=agentic&session_id=shared');
+
+      await screen.findByText('First');
+      expect(lastAction(store)).toMatchObject({ type: searchActions.reasoningSearchSuccess.type, payload: { restored: true } });
+    });
+
+    it('logs a cancel with its session', async () => {
+      timing.statusPollIntervalMs = 10;
+      server = mockServer([
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, { session_id: 's1', state: 'running', phase: 'thinking', done: false }],
+        [/reasoning\/cancel/, { canceled: true }],
+        ...commonRoutes
+      ]);
+      const { store } = renderSearch('/en/search?q=love&search_type=agentic');
+
+      fireEvent.click(await screen.findByRole('button', { name: 'buttons.cancel' }));
+
+      await waitFor(() => expect(lastAction(store)).toMatchObject({
+        type: searchActions.reasoningCanceled.type, payload: { sessionId: 's1' }
+      }));
+    });
   });
 });
