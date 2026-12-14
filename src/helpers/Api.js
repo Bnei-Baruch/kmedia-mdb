@@ -1,15 +1,6 @@
 import logger from '../logger/logger.js';
-import { kcUpdateToken } from '../pkg/ksAdapter/adapter';
 import { request } from './http';
-import { MY_NAMESPACE_LABELS, MY_NAMESPACE_PLAYLIST_EDIT, MY_NAMESPACE_PLAYLISTS } from './consts';
-import {
-  assetUrl,
-  backendUrl,
-  cmsUrl,
-  makeParams,
-  MDB_REST_API_URL,
-  PERSONAL_API_BACKEND
-} from './urls';
+import { assetUrl, backendUrl, cmsUrl, makeParams } from './urls';
 
 const NAMESPACE = 'Api_Requests';
 
@@ -43,31 +34,6 @@ export class Requests {
     }
 
     return request({ url });
-  };
-
-  static auth = (params, url, token, method = 'GET', retry = true) => {
-    const config = {
-      url,
-      method,
-      headers: { 'Content-Type': 'application/json', 'Authorization': `bearer ${token}` }
-    };
-
-    if (method === 'GET') {
-      config.url = `${url}?${makeParams(params)}`;
-    } else {
-      config.data = JSON.stringify(params);
-    }
-
-    return request(config)
-      .catch(err => {
-        if (err.response?.status === 401 && retry) {
-          return kcUpdateToken()
-            .then(token => Requests.auth(params, url, token, method, false));
-        }
-
-        logger.error(NAMESPACE, 'auth request failed', err);
-        return err;
-      });
   };
 }
 
@@ -135,71 +101,6 @@ class Api {
   };
 
   static getCMS = (item, options) => Requests.getCMS(item, options);
-
-  static my = (namespace, params, token, method = 'GET') => {
-    let urlParam = namespace;
-    if (namespace === MY_NAMESPACE_PLAYLIST_EDIT)
-      urlParam = MY_NAMESPACE_PLAYLISTS;
-
-    if (params.id) {
-      urlParam = `${urlParam}/${params.id}`;
-      delete params.id;
-    }
-
-    if (namespace === MY_NAMESPACE_PLAYLISTS && params.changeItems) {
-      let p;
-      switch (method) {
-        case 'POST':
-          p = 'add_items';
-          break;
-        case 'PUT':
-          p = 'update_items';
-          break;
-        case 'DELETE':
-          p = 'remove_items';
-          break;
-        default:
-          p = '';
-      }
-
-      urlParam = `${urlParam}/${p}`;
-      delete params.changeItems;
-    }
-
-    let isNotREST = false;
-    if (namespace === MY_NAMESPACE_LABELS && method === 'GET') {
-      isNotREST = true;
-    }
-
-    const url = `${PERSONAL_API_BACKEND}${isNotREST ? '' : 'rest/'}${urlParam}`;
-    return Requests.auth(params, url, token, method);
-  };
-
-  static myNotes = (params, token, method = 'GET') => {
-    let url = `${PERSONAL_API_BACKEND}rest/notes`;
-    if (params.id) {
-      url = `${url}/${params.id}`;
-      delete params.id;
-    }
-
-    return Requests.auth(params, url, token, method);
-  };
-
-  static postLanguages = (data, token) => Requests.auth(data, `${PERSONAL_API_BACKEND}settings`, token, 'POST');
-  static getLanguages  = token => Requests.auth({}, `${PERSONAL_API_BACKEND}languages`, token, 'GET');
-
-  static reactionsCount = params => {
-    const url    = `${PERSONAL_API_BACKEND}reaction_count?${makeParams(params)}`;
-    const config = { url, method: 'GET' };
-    return request(config);
-  };
-
-  static mdbCreateLabel = (params, token) => {
-    const url     = `${MDB_REST_API_URL}labels/`;
-    const headers = { 'Content-Type': 'application/json', 'Authorization': `bearer ${token}` };
-    const config  = { url, headers, method: 'POST', data: JSON.stringify(params) };
-    return request(config);
-  };
 }
 
 export default Api;
