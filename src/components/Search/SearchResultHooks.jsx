@@ -1,12 +1,12 @@
 import { clsx } from 'clsx';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSwipeable } from 'react-swipeable';
 
 import { ClientChroniclesContext, DeviceInfoContext } from '../../helpers/app-contexts';
 import { canonicalCollection } from '../../helpers/utils';
-import { actions as listsActions } from '../../redux/modules/lists';
+import { unitListArgs, useUnitListQuery } from '../../redux/api/lists';
 import { toWipErr } from '../../redux/api/errors';
 import { useTweetsQuery } from '../../redux/api/publications';
 import TwitterFeed from '../Sections/Publications/tabs/Twitter/Feed';
@@ -15,8 +15,10 @@ import {
   CT_ARTICLE,
   CT_BLOG_POST,
   CT_SOURCE,
+  CT_LESSON_PART,
   CT_LESSONS_SERIES,
   CT_VIDEO_PROGRAM,
+  CT_VIDEO_PROGRAM_CHAPTER,
   SEARCH_GRAMMAR_LANDING_PAGES_SECTIONS_CONTENT_TYPE,
   SEARCH_GRAMMAR_LANDING_PAGES_SECTIONS_SUBTEXT,
   SEARCH_GRAMMAR_LANDING_PAGES_SECTIONS_TEXT,
@@ -38,7 +40,6 @@ import {
   lessonsGetSeriesBySourceIdSelector,
   lessonsGetSeriesByTagIdSelector,
   lessonsGetWipSelector,
-  listsGetNamespaceStateSelector,
   mdbGetDenormContentUnitSelector,
   mdbNestedDenormCollectionWUnitsSelector,
   recommendedGetViewsSelector,
@@ -358,18 +359,23 @@ export const SearchResultOneItem = props => {
 export const SearchResultIntent = ({ id, type, index, clickData }) => {
   const { t }      = useTranslation();
   const chronicles = useContext(ClientChroniclesContext);
-  const namespace  = `intents_${id}_${type}`;
-  const dispatch   = useDispatch();
-  useEffect(() => {
-    const params = {
-      content_type: type,
-      page_size: 3,
+  const dispatch         = useDispatch();
+  const uiLanguage       = useSelector(settingsGetUILangSelector);
+  const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
+  const { data, isFetching, error } = useUnitListQuery(unitListArgs({
+    params  : {
+      content_type: type === 'lessons' ? CT_LESSON_PART : CT_VIDEO_PROGRAM_CHAPTER,
+      with_files  : true,
       [index === SEARCH_INTENT_INDEX_SOURCE ? 'source' : 'tag']: id
-    };
-    dispatch(listsActions.fetchList(namespace, 1, params));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
-  const { items, wip, err, total } = useSelector(state => listsGetNamespaceStateSelector(state, namespace));
+    },
+    pageNo  : 1,
+    pageSize: 3,
+    uiLanguage,
+    contentLanguages
+  }));
+  const { ids: items, total } = data || {};
+  const wip                   = isFetching;
+  const err                   = toWipErr(error);
   // MAP items to SearchResultOneItem
   const cuItems                    = useSelector(state => (items || []).map(x => mdbGetDenormContentUnitSelector(state, x)));
 

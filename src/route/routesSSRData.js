@@ -25,12 +25,13 @@ import {
   PAGE_NS_EVENTS,
   PAGE_NS_LESSONS,
   PAGE_NS_PROGRAMS,
+  PAGE_NS_SKETCHES,
   RABASH_PERSON_UID,
   UNIT_PROGRAMS_TYPE,
 } from '../helpers/consts';
 import { selectSuitableLanguage } from '../helpers/language';
 import { getQuery } from '../helpers/url';
-import { filtersTransformer } from '../filters';
+import { filtersFromQuery, filtersTransformer } from '../filters';
 import { canonicalCollection, isEmpty } from '../helpers/utils';
 import { musicApi } from '../redux/api/music';
 import { simpleModeApi } from '../redux/api/simpleMode';
@@ -50,7 +51,6 @@ import {
 } from '../redux/selectors';
 import MediaHelper from './../helpers/media';
 import { actions as filtersActions } from './../redux/modules/filters';
-import { actions as listsActions } from './../redux/modules/lists';
 import { actions as mdbActions } from './../redux/modules/mdb';
 import { actions as prepareActions } from './../redux/modules/preparePage';
 import { actions as publicationsActions } from './../redux/modules/publications';
@@ -67,6 +67,10 @@ import { homeApi } from '../redux/api/home';
 import { searchApi } from '../redux/api/search';
 import { availableSearchType, isAgenticSearchType } from '../redux/modules/search';
 import { tagsApi } from '../redux/api/tags';
+import { lessonsListArgs, listsApi, programsListArgs } from '../redux/api/lists';
+import { unitListPageArgs } from '../components/Pages/UnitList/useUnitList';
+import { eventsListArgs } from '../components/Sections/Events/MainPage';
+import { sketchesListArgs } from '../components/Sections/Sketches/MainPage';
 import { publicationsApi } from '../redux/api/publications';
 import {
   BLOG_NAMESPACE,
@@ -182,7 +186,7 @@ const getExtraFetchParams = (ns, collectionID) => {
     case PAGE_NS_PROGRAMS:
       return { content_type: UNIT_PROGRAMS_TYPE };
     case 'publications-articles':
-      return { content_type: [CT_ARTICLE] };
+      return { content_type: CT_ARTICLE };
     case 'events-meals':
       return { content_type: [CT_MEAL] };
     case 'events-friends-gatherings':
@@ -196,6 +200,10 @@ const getExtraFetchParams = (ns, collectionID) => {
     case 'lessons-rabash':
       return { content_type: [CT_LESSON_PART], person: RABASH_PERSON_UID };
     default:
+      if (collectionID && ns.startsWith('publications-collection')) {
+        return { content_type: CT_ARTICLE, collection: collectionID };
+      }
+
       if (collectionID) {
         return { collection: collectionID };
       }
@@ -204,33 +212,31 @@ const getExtraFetchParams = (ns, collectionID) => {
   return {};
 };
 
-export const cuListPage =
-  (ns, collectionID = 0) =>
-    (store, match) => {
-    // hydrate filters
-      store.dispatch(filtersActions.hydrateFilters(ns));
+// A list page: same args as the page builds from the url (page, filters).
+// The filters go to redux too, for the filters UI (as FiltersHydrator would).
+const listPage = (ns, endpoint, buildArgs) => (store, match) => {
+  const query = getQuery(match.parsedURL);
+  store.dispatch(filtersActions.setHydratedFilterValues(ns, filtersTransformer.fromQueryParams(query)));
 
-      // hydrate page
-      const page = getPageFromLocation(match.parsedURL);
-      store.dispatch(listsActions.setPage(ns, page));
+  const state = store.getState();
+  return store.dispatch(endpoint.initiate(buildArgs({
+    filters         : filtersFromQuery(query),
+    pageNo          : getPageFromLocation(match.parsedURL),
+    pageSize        : settingsGetPageSizeSelector(state),
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state)
+  })));
+};
 
-      const pageSize = settingsGetPageSizeSelector(store.getState());
-
-      // extraFetchParams
-      const extraFetchParams = getExtraFetchParams(ns, collectionID);
-
-      // dispatch fetchList
-      store.dispatch(listsActions.fetchList(ns, page, { ...extraFetchParams, pageSize, withViews: true }));
-
-      return Promise.resolve(null);
-    };
+// UnitList pages (a collection, the articles tab).
+export const cuListPage = (ns, collectionID = 0) =>
+  listPage(ns, listsApi.endpoints.unitList, unitListPageArgs(getExtraFetchParams(ns, collectionID)));
 
 export const collectionPage = ns => (store, match) => {
   const cID = match.params.id;
   if (cID) ns = `${ns}_${cID}`;
-  return store.sagaMiddleWare.run(mdbSagas.fetchCollection, mdbActions.fetchCollection(cID)).toPromise().then(() => {
-    cuListPage(ns, cID)(store, match);
-  });
+  return store.sagaMiddleWare.run(mdbSagas.fetchCollection, mdbActions.fetchCollection(cID)).toPromise()
+    .then(() => cuListPage(ns, cID)(store, match));
 };
 
 export const playlistCollectionPage = (store, match) => {
@@ -266,21 +272,19 @@ export const musicPage = (store, match) => {
   return Promise.resolve(null);
 };
 
-export const eventsPage = store => {
-  // CollectionList
-  store.dispatch(filtersActions.hydrateFilters(PAGE_NS_EVENTS));
-  return Promise.resolve(null);
-};
+export const eventsPage = listPage(PAGE_NS_EVENTS, listsApi.endpoints.sectionList, eventsListArgs);
 
 export const lessonsPage = (store, match) => {
   store.dispatch(prepareActions.fetchCollections(PAGE_NS_LESSONS, { content_type: [CT_VIRTUAL_LESSONS] }));
-  cuListPage(PAGE_NS_LESSONS)(store, match);
+  return listPage(PAGE_NS_LESSONS, listsApi.endpoints.sectionList, lessonsListArgs)(store, match);
 };
 
 export const programsPage = (store, match) => {
   store.dispatch(prepareActions.fetchCollections(PAGE_NS_PROGRAMS, { content_type: COLLECTION_PROGRAMS_TYPE }));
-  cuListPage(PAGE_NS_PROGRAMS)(store, match);
+  return listPage(PAGE_NS_PROGRAMS, listsApi.endpoints.unitList, programsListArgs)(store, match);
 };
+
+export const sketchesPage = listPage(PAGE_NS_SKETCHES, listsApi.endpoints.sectionList, sketchesListArgs);
 
 export const aboutPage = (store, match) => {
   const { contentLanguages = ['en'] } = match;

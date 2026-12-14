@@ -2,7 +2,9 @@ import filtersTransformer from './transformer';
 
 export { filtersTransformer };
 
-/** Api params of the filters in a url query (the filters saga keeps them there). */
-export const apiParamsFromQuery = urlQuery => filtersTransformer.toApiParams(
-  Object.entries(filtersTransformer.fromQueryParams(urlQuery)).map(([name, values]) => ({ name, values }))
-);
+/** The filters in a url query (the filters saga keeps them there): [{ name, values }]. */
+export const filtersFromQuery = urlQuery => Object.entries(filtersTransformer.fromQueryParams(urlQuery))
+  .map(([name, values]) => ({ name, values }));
+
+/** Api params of the filters in a url query. */
+export const apiParamsFromQuery = urlQuery => filtersTransformer.toApiParams(filtersFromQuery(urlQuery));

@@ -178,7 +178,7 @@ const buildRoutes = playerContainer => ([
   { path: 'excerpt', component: <ExcerptContainer/> },
   { path: 'likutim', component: <LikutimMain/> },
   { path: 'likutim/:id', component: <Likut/>, ssrData: ssrDataLoaders.likutPage },
-  { path: 'sketches', component: <Sketches/>, ssrData: ssrDataLoaders.programsPage },
+  { path: 'sketches', component: <Sketches/>, ssrData: ssrDataLoaders.sketchesPage },
   { path: 'about', component: <AboutPage/>, ssrData: ssrDataLoaders.aboutPage },
   // must stay last: the server answers 404 when only this route matches (server/rendererUtils.jsx)
   { path: '*', component: <PageNotFound/>, notFound: true },
