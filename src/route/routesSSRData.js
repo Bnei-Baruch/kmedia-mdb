@@ -70,12 +70,12 @@ import { actions as playlistActions } from '../redux/modules/playlist';
 import * as filtersSagas from './../sagas/filters';
 import * as mdbSagas from './../sagas/mdb';
 import * as publicationsSagas from './../sagas/publications';
-import * as textPageSagas from './../sagas/textPage';
 import logger from '../logger/logger.js';
 import { homeApi } from '../redux/api/home';
 import { searchApi } from '../redux/api/search';
 import { availableSearchType, isAgenticSearchType } from '../redux/modules/search';
 import { tagsApi } from '../redux/api/tags';
+import { fetchSubject } from '../redux/api/textPage';
 import { topicDashboardArgs, topicFiltersNamespace } from '../components/Sections/Topics/useTopicDashboard';
 import { searchArgsFromUrl, SEARCH_NAMESPACE } from '../components/Search/searchArgs';
 
@@ -137,17 +137,17 @@ export const cuPage = async (store, match) => {
   switch (activeTab) {
     case 'transcription':
       store.dispatch(textPageActions.setFileFilter(transcriptionFileFilter));
-      await store.sagaMiddleWare.run(textPageSagas.fetchSubject, textPageActions.fetchSubject(id)).toPromise();
+      await store.dispatch(fetchSubject(id));
       file = textPageGetFileSelector(store.getState());
       break;
     case 'research':
       id = Object.values(unit.derived_units).find(x => x.content_type === CT_RESEARCH_MATERIAL)?.id;
-      await store.sagaMiddleWare.run(textPageSagas.fetchSubject, textPageActions.fetchSubject(id)).toPromise();
+      await store.dispatch(fetchSubject(id));
       file = textPageGetFileSelector(store.getState());
       break;
     case 'articles':
       id = Object.values(unit.derived_units).find(x => x.content_type === CT_ARTICLE)?.id;
-      await store.sagaMiddleWare.run(textPageSagas.fetchSubject, textPageActions.fetchSubject(id)).toPromise();
+      await store.dispatch(fetchSubject(id));
       file = textPageGetFileSelector(store.getState());
       break;
     case 'summary': {
@@ -366,8 +366,7 @@ export const libraryPage = async (store, match) => {
   const sourceID = firstLeafId(match.params.id, store.getState());
   logger.log(NAMESPACE, 'serverRender: libraryPage source was found', sourceID);
 
-  await store.sagaMiddleWare.run(textPageSagas.fetchSubject, textPageActions.fetchSubject(sourceID, sourceLanguage))
-    .toPromise();
+  await store.dispatch(fetchSubject(sourceID, sourceLanguage));
   const file = textPageGetFileSelector(store.getState()) || {};
 
   if (!file.isPdf) {
@@ -405,9 +404,7 @@ export const likutPage = async (store, match) => {
   const query = getQuery(location);
   const sourceLanguage = query.source_language;
 
-  return store.sagaMiddleWare
-    .run(textPageSagas.fetchSubject, textPageActions.fetchSubject(id, sourceLanguage))
-    .toPromise()
+  return store.dispatch(fetchSubject(id, sourceLanguage))
     .then(() => {
       const state = store.getState();
       const file = textPageGetFileSelector(state) || {};
@@ -547,9 +544,7 @@ export const articleCUPage = (store, match) => {
 
     // ContentHtml reads the file from textPage — select it there and await the html,
     // so the article text is in the SSR markup (SEO, browser reader mode).
-    return store.sagaMiddleWare
-      .run(textPageSagas.fetchSubject, textPageActions.fetchSubject(cuID, language))
-      .toPromise()
+    return store.dispatch(fetchSubject(cuID, language))
       .then(() => {
         const file = textPageGetFileSelector(store.getState()) || {};
         if (!file.id || file.isPdf) return null;
