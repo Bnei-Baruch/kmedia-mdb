@@ -1,7 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit';
 import mapValues from 'lodash/mapValues';
 
+import Api from '../../helpers/Api';
+import logger from '../../logger/logger.js';
+import { DEFAULT_CONTENT_LANGUAGE } from '../../helpers/consts';
 import { actions as ssrActions } from './ssr';
+import { selectors as settingsSelectors } from './settings';
+
+const NAMESPACE = 'assets';
 
 const initialState = {
   zipIndexById   : {},
@@ -239,3 +245,102 @@ export const types = Object.fromEntries(new Map(
 ));
 
 export const selectors = assetsSlice.getSelectors();
+
+/*
+ * Thunks (what the assets saga did). Each resolves when its result is in the
+ * store, so SSR loaders can wait for it.
+ */
+
+// A failed request keeps what WipErr reads (message and the response's
+// status, e.g. 404 shows "not found"), not the axios error: the store is
+// serialized for the client.
+const errText = err => (err?.response
+  ? {
+    message : err.message,
+    response: { status: err.response.status, statusText: err.response.statusText, data: err.response.data }
+  }
+  : err?.message || String(err));
+
+// The latest call of a kind wins: an earlier answer that comes later is dropped.
+const latest = () => {
+  let last = 0;
+  return () => {
+    const mine = ++last;
+    return () => mine === last;
+  };
+};
+
+// The html of a doc file, by file id.
+export const loadDoc2html = id => async dispatch => {
+  dispatch(actions.doc2html(id));
+  try {
+    const { data } = await Api.getAsset(`api/doc2html/${id}`);
+    dispatch(actions.doc2htmlSuccess('assets/doc2html', { id, data }));
+  } catch (err) {
+    dispatch(actions.doc2htmlFailure('assets/doc2html', { id, err: errText(err) }));
+  }
+};
+
+// The image lists of zip files (sketches), by file ids.
+export const loadZipIndexes = ids => async dispatch => {
+  dispatch(actions.unzipList(ids));
+  try {
+    const { data } = await Api.getUnzipUIDs({ path: 'api/unzip_uids', ids });
+    dispatch(actions.unzipListSuccess('assets/unzipList', { ids, data }));
+  } catch (err) {
+    dispatch(actions.unzipListFailure('assets/unzipList', ids.map(uid => ({ uid, err: errText(err) }))));
+  }
+};
+
+const personCall = latest();
+// Resolves with { status } of a failed request.
+export const loadPerson = ({ sourceId, contentLanguages }) => async dispatch => {
+  const isLatest = personCall();
+  dispatch(actions.fetchPerson());
+  try {
+    const { data } = await Api.getCMS('person', { contentLanguages, id: sourceId });
+    isLatest() && dispatch(actions.fetchPersonSuccess(data));
+  } catch (err) {
+    isLatest() && dispatch(actions.fetchPersonFailure(errText(err)));
+    // The state keeps the text; the SSR loader needs the status for a 404.
+    return { status: err?.response?.status };
+  }
+
+  return {};
+};
+
+const aboutCall = latest();
+export const loadAbout = () => async (dispatch, getState) => {
+  const isLatest = aboutCall();
+  const langs    = settingsSelectors.getContentLanguages(getState().settings);
+  dispatch(actions.fetchAbout());
+  try {
+    const { data } = await Api.getCMS('about', { contentLanguages: [...langs, DEFAULT_CONTENT_LANGUAGE] });
+    isLatest() && dispatch(actions.fetchAboutSuccess(data));
+  } catch (err) {
+    isLatest() && dispatch(actions.fetchAboutFailure(errText(err)));
+  }
+};
+
+// The text positions' times in a unit's audio (play from the text).
+const timeCodeCall = latest();
+export const loadTimeCode = (uid, language) => async dispatch => {
+  const isLatest = timeCodeCall();
+  try {
+    const { data } = await Api.getAsset(`api/time_code?uid=${uid}&language=${language}`);
+    isLatest() && dispatch(actions.fetchTimeCodeSuccess(data));
+  } catch (err) {
+    logger.error(NAMESPACE, 'fetch time code', err);
+  }
+};
+
+// Builds a likut's sources audio in a language.
+export const buildKiteiMakor = ({ id, language }) => async dispatch => {
+  dispatch(actions.mergeKiteiMakor({ id, language }));
+  try {
+    const { data } = await Api.getAsset(`api/km_audio/build/${id}?language=${language}`);
+    dispatch(actions.mergeKiteiMakorSuccess({ id, language, status: data.status }));
+  } catch (err) {
+    dispatch(actions.mergeKiteiMakorFailure({ id, language, status: err.message }));
+  }
+};

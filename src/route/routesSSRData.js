@@ -35,7 +35,7 @@ import { filtersFromQuery, filtersTransformer } from '../filters';
 import { canonicalCollection, isEmpty } from '../helpers/utils';
 import { musicApi } from '../redux/api/music';
 import { simpleModeApi } from '../redux/api/simpleMode';
-import { actions as assetsActions } from '../redux/modules/assets';
+import { loadAbout, loadDoc2html, loadPerson } from '../redux/modules/assets';
 import { actions as textPageActions } from '../redux/modules/textPage';
 import {
   mdbGetCollectionByIdSelector,
@@ -56,7 +56,6 @@ import { actions as publicationsActions } from './../redux/modules/publications'
 import { selectors as settings } from './../redux/modules/settings';
 import { actions as sources } from './../redux/modules/sources';
 import { actions as tagsActions } from './../redux/modules/tags';
-import * as assetsSagas from './../sagas/assets';
 import * as playlistSagas from './../sagas/playlist';
 import { actions as playlistActions } from '../redux/modules/playlist';
 import * as filtersSagas from './../sagas/filters';
@@ -169,7 +168,7 @@ export const cuPage = async (store, match) => {
   }
 
   if (file && file.id) {
-    await store.sagaMiddleWare.run(assetsSagas.doc2Html, assetsActions.doc2html(file.id)).toPromise();
+    await store.dispatch(loadDoc2html(file.id));
   }
 
   // TODO: fetches the whole canonical collection into SSR state — for big collections this bloats HTML
@@ -293,10 +292,7 @@ export const programsPage = sectionPage(COLLECTION_PROGRAMS_TYPE, listPage(PAGE_
 
 export const sketchesPage = listPage(PAGE_NS_SKETCHES, listsApi.endpoints.sectionList, sketchesListArgs);
 
-export const aboutPage = (store, match) => {
-  const { contentLanguages = ['en'] } = match;
-  store.dispatch(assetsActions.fetchAbout({ contentLanguages }));
-};
+export const aboutPage = store => store.dispatch(loadAbout());
 
 export const simpleMode = (store, match) => {
   const { uiLang = 'en', contentLanguages = ['en'] } = match;
@@ -382,19 +378,17 @@ export const libraryPage = async (store, match) => {
   const file = textPageGetFileSelector(store.getState()) || {};
 
   if (!file.isPdf) {
-    await store.sagaMiddleWare.run(assetsSagas.doc2Html, assetsActions.doc2html(file.id)).toPromise();
+    await store.dispatch(loadDoc2html(file.id));
   }
 };
 
 // Person (CMS) page: the content is the whole page, so it must be in the SSR html.
 export const personPage = async (store, match) => {
   const contentLanguages = settingsGetContentLanguagesSelector(store.getState());
-  await store.sagaMiddleWare
-    .run(assetsSagas.fetchPerson, assetsActions.fetchPerson({ sourceId: match.params.id, contentLanguages }))
-    .toPromise();
+  const { status } = await store.dispatch(loadPerson({ sourceId: match.params.id, contentLanguages }));
 
-  const { data, err } = assetsGetPersonSelector(store.getState());
-  if (!data && err?.response?.status === 404) {
+  const { data } = assetsGetPersonSelector(store.getState());
+  if (!data && status === 404) {
     return Promise.reject(new NotFoundError(`person ${match.params.id}`));
   }
 
@@ -413,7 +407,7 @@ export const likutPage = async (store, match) => {
       const state = store.getState();
       const file = textPageGetFileSelector(state) || {};
       if (!file.id || file.isPdf) return null;
-      return store.sagaMiddleWare.run(assetsSagas.doc2Html, assetsActions.doc2html(file.id)).toPromise();
+      return store.dispatch(loadDoc2html(file.id));
     });
 };
 
@@ -505,7 +499,7 @@ export const articleCUPage = (store, match) => {
       .then(() => {
         const file = textPageGetFileSelector(store.getState()) || {};
         if (!file.id || file.isPdf) return null;
-        return store.sagaMiddleWare.run(assetsSagas.doc2Html, assetsActions.doc2html(file.id)).toPromise();
+        return store.dispatch(loadDoc2html(file.id));
       });
   });
 };
