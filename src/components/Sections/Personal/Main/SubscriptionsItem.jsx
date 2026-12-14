@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import dayjs from '../../../../helpers/dayjs';
 import { Dialog } from '@headlessui/react';
 
-import { actions } from '../../../../redux/modules/my';
+import { removeMy } from '../../../../redux/modules/my';
 import { useUnitsStatsQuery } from '../../../../redux/api/stats';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import { MY_NAMESPACE_SUBSCRIPTIONS, SECTIONS_LINK_BY_CU_CONTENT_TYPE } from '../../../../helpers/consts';
@@ -55,7 +55,7 @@ export const SubscriptionsItem = ({ item, t }) => {
 
   const handleConfirmCancel = () => setConfirm(false);
 
-  const handleConfirmSuccess = () => dispatch(actions.remove(MY_NAMESPACE_SUBSCRIPTIONS, { id: item.id, key }));
+  const handleConfirmSuccess = () => dispatch(removeMy(MY_NAMESPACE_SUBSCRIPTIONS, { id: item.id, key }));
 
   let logo, title, to;
   if (item.collection_uid) {

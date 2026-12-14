@@ -1,4 +1,4 @@
-import { call, put, select, takeEvery, takeLatest } from 'redux-saga/effects';
+import { call, put, putResolve, select, takeEvery, takeLatest } from 'redux-saga/effects';
 
 import Api from '../helpers/Api';
 import { CT_DAILY_LESSON, CT_SPECIAL_LESSON, MY_NAMESPACE_HISTORY } from '../helpers/consts';
@@ -8,8 +8,8 @@ import { actions as mdbActions, selectors as mdbSelectors, types } from '../redu
 import { actions as publications } from '../redux/modules/publications';
 import { actions as sources } from '../redux/modules/sources';
 import { actions as tags } from '../redux/modules/tags';
+import { loadMy } from '../redux/modules/my';
 import { settingsGetContentLanguagesSelector, settingsGetUILangSelector } from '../redux/selectors';
-import { fetch as fetchMy } from './my';
 
 const NAMESPACE = 'mdb_sagas';
 
@@ -168,7 +168,7 @@ export function* fetchLatestLesson() {
       content_languages: contentLanguages
     });
     const cu_uids          = data.content_units.map(cu => cu.id);
-    yield fetchMy({ payload: { namespace: MY_NAMESPACE_HISTORY, cu_uids, page_size: cu_uids.length } });
+    yield putResolve(loadMy(MY_NAMESPACE_HISTORY, { cu_uids, page_size: cu_uids.length }));
     yield put(mdbActions.fetchLatestLessonSuccess({ id: cu_uids, data }));
   } catch (err) {
     yield put(mdbActions.fetchLatestLessonFailure(err));

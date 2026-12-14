@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
 
-import { actions } from '../../../../../redux/modules/my';
+import { removeMy } from '../../../../../redux/modules/my';
 import { MY_NAMESPACE_BOOKMARKS } from '../../../../../helpers/consts';
 import BookmarkForm, { BOOKMARK_MODAL_PANEL, BOOKMARK_MODAL_TITLE } from '../../../../shared/SaveBookmark/BookmarkForm';
 import { getMyItemKey } from '../../../../../helpers/my';
@@ -54,7 +54,7 @@ const Actions = ({ bookmark }) => {
   const handleConfirmCancel = () => setConfirm(false);
 
   const handleConfirmSuccess = () => {
-    dispatch(actions.remove(MY_NAMESPACE_BOOKMARKS, { id: bookmark.id, key }));
+    dispatch(removeMy(MY_NAMESPACE_BOOKMARKS, { id: bookmark.id, key }));
     setConfirm(false);
   };
 

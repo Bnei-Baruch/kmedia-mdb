@@ -1,7 +1,23 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import { MY_NAMESPACE_PLAYLISTS, MY_NAMESPACE_REACTIONS, MY_NAMESPACES } from '../../helpers/consts';
+import Api from '../../helpers/Api';
+import logger from '../../logger/logger.js';
+import {
+  IsCollectionContentType,
+  MY_NAMESPACE_BOOKMARKS,
+  MY_NAMESPACE_HISTORY,
+  MY_NAMESPACE_PLAYLISTS,
+  MY_NAMESPACE_REACTIONS,
+  MY_NAMESPACE_SUBSCRIPTIONS,
+  MY_NAMESPACES
+} from '../../helpers/consts';
 import { getMyItemKey } from '../../helpers/my';
+import { selectors as authSelectors } from './auth';
+import { actions as mdbActions, selectors as mdbSelectors } from './mdb';
+import { selectors as settingsSelectors } from './settings';
+import { loadViews } from '../api/helpers';
+
+const NAMESPACE = 'my';
 
 const newNamespace      = {
   keys   : [],
@@ -141,20 +157,8 @@ const mySlice = createSlice({
     },
     fetchOneSuccess: (state, { payload }) => void (onFetchOneSuccess(state, payload)),
 
-    add          : {
-      prepare: (namespace, params) => ({ payload: { namespace, ...params } }),
-      reducer: () => void ({})
-    },
     addSuccess   : (state, { payload }) => void (onAddSuccess(state, payload)),
-    edit         : {
-      prepare: (namespace, params) => ({ payload: { namespace, ...params } }),
-      reducer: () => void ({})
-    },
     editSuccess  : (state, { payload }) => void (onEditSuccess(state, payload)),
-    remove       : {
-      prepare: (namespace, params) => ({ payload: { namespace, ...params } }),
-      reducer: () => void ({})
-    },
     removeSuccess: (state, { payload }) => void (onRemoveSuccess(state, payload)),
 
     setDeleted: {
@@ -162,7 +166,6 @@ const mySlice = createSlice({
       reducer: (state, { payload }) => void (onSetDeleted(state, payload))
     },
 
-    reactionsCount       : () => void ({}),
     reactionsCountSuccess: (state, { payload }) => void (onReactionsCountSuccess(state, payload))
   },
 
@@ -189,8 +192,179 @@ export default mySlice.reducer;
 
 export const { actions } = mySlice;
 
-export const types = Object.fromEntries(new Map(
-  Object.values(mySlice.actions).map(a => [a.type, a.type])
-));
-
 export const selectors = mySlice.getSelectors();
+
+/*
+ * Thunks (what the my saga did). The personal API needs the user's token;
+ * the content units and collections the items point to come from mdb.
+ */
+
+const tokenOf = getState => authSelectors.getToken(getState().auth);
+
+// Requests.auth hands back a failed request instead of rejecting.
+const callMy = async (namespace, params, token, method) => {
+  const res = await Api.my(namespace, { ...params }, token, method);
+  if (res instanceof Error) {
+    throw res;
+  }
+
+  return res.data;
+};
+
+const languagesOf = getState => {
+  const { settings } = getState();
+  return {
+    ui_language      : settingsSelectors.getUILang(settings),
+    content_languages: settingsSelectors.getContentLanguages(settings)
+  };
+};
+
+const loadUnits = async (dispatch, getState, ids, params) => {
+  if (ids.length === 0) return;
+
+  const { data: { content_units } } = await Api.units({ id: ids, pageSize: ids.length, ...params, ...languagesOf(getState) });
+  dispatch(mdbActions.receiveContentUnits(content_units));
+};
+
+const loadCollections = async (dispatch, getState, ids) => {
+  if (ids.length === 0) return;
+
+  const { data: { collections } } = await Api.collections({ id: ids, pageSize: ids.length, ...languagesOf(getState) });
+  dispatch(mdbActions.receiveCollections(collections));
+};
+
+// The content units and collections a namespace's items point to (some items point to none).
+const referencedIds = (namespace, items) => {
+  switch (namespace) {
+    case MY_NAMESPACE_HISTORY:
+      return { cuIds: items.map(x => x.content_unit_uid) };
+    case MY_NAMESPACE_REACTIONS:
+      return { cuIds: items.filter(x => !IsCollectionContentType(x.subject_type)).map(x => x.subject_uid) };
+    case MY_NAMESPACE_PLAYLISTS:
+      return { cuIds: items.filter(p => p.items).flatMap(p => p.items.map(x => x.poster_unit_uid)) };
+    case MY_NAMESPACE_SUBSCRIPTIONS:
+      return {
+        cuIds: items.map(x => x.content_unit_uid),
+        coIds: items.filter(s => s.collection_uid).map(s => s.collection_uid)
+      };
+    case MY_NAMESPACE_BOOKMARKS:
+      return { cuIds: items.map(x => x.subject_uid), withDerivations: true };
+    default:
+      return {};
+  }
+};
+
+/**
+ * A page of a namespace's items, with the units and collections they point
+ * to. addToList: false keeps the list and only adds the items by key (to
+ * know if this unit is liked or subscribed to). Without a token the list is
+ * empty.
+ */
+export const loadMy = (namespace, params = {}) => async (dispatch, getState) => {
+  dispatch(actions.fetch(namespace, params));
+  const { with_files = false, addToList = true, ...query } = params;
+
+  const token = tokenOf(getState);
+  if (!token) {
+    dispatch(actions.fetchSuccess({ namespace, items: [] }));
+    return;
+  }
+
+  let cuIds;
+  try {
+    const data = await callMy(namespace, query, token);
+    if (!data?.items) {
+      dispatch(actions.fetchSuccess({ namespace, items: [] }));
+      return;
+    }
+
+    const refs    = referencedIds(namespace, data.items);
+    const { mdb } = getState();
+    const coIds   = mdbSelectors.skipFetchedCO(mdb, refs.coIds || []);
+    cuIds         = mdbSelectors.skipFetchedCU(mdb, (refs.cuIds || []).filter(Boolean), with_files);
+
+    await loadUnits(dispatch, getState, cuIds, { with_files, with_derivations: !!refs.withDerivations });
+    await loadCollections(dispatch, getState, coIds);
+
+    dispatch(actions.fetchSuccess({ namespace, addToList, ...data }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+    dispatch(actions.fetchFailure({ namespace }));
+    return;
+  }
+
+  try {
+    await dispatch(loadViews(cuIds));
+  } catch (err) {
+    logger.error(NAMESPACE, 'error on recommendation service', err);
+  }
+};
+
+// One item by id (a playlist with its units).
+export const loadMyOne = (namespace, params) => async (dispatch, getState) => {
+  dispatch(actions.fetchOne(namespace, params));
+  const token = tokenOf(getState);
+  if (!token || !params?.id) return;
+
+  try {
+    const item  = await callMy(namespace, params, token);
+    const cuIds = namespace === MY_NAMESPACE_PLAYLISTS ? (item.items?.map(x => x.content_unit_uid) || []) : [];
+    await loadUnits(dispatch, getState, cuIds, { with_files: true });
+    dispatch(actions.fetchOneSuccess({ namespace, item }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+    dispatch(actions.fetchFailure({ namespace }));
+  }
+};
+
+export const addMy = (namespace, params) => async (dispatch, getState) => {
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    const item = await callMy(namespace, params, token, 'POST');
+    dispatch(actions.addSuccess({ namespace, item }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};
+
+// changeItems: a playlist's items change, not its name.
+export const editMy = (namespace, params) => async (dispatch, getState) => {
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    const item = await callMy(namespace, params, token, 'PUT');
+    dispatch(actions.editSuccess({ namespace, item, changeItems: params.changeItems }));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};
+
+// key: the item's key in the list. Removing playlist items gives the playlist back.
+export const removeMy = (namespace, { key, ...params }) => async (dispatch, getState) => {
+  const token = tokenOf(getState);
+  if (!token) return;
+
+  try {
+    const data = await callMy(namespace, params, token, 'DELETE');
+    if (namespace === MY_NAMESPACE_PLAYLISTS && params.changeItems) {
+      dispatch(actions.fetchOneSuccess({ namespace, item: data }));
+    } else {
+      dispatch(actions.removeSuccess({ namespace, key }));
+    }
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};
+
+// How many reactions units have: { uids, type }. Needs no token.
+export const loadReactionsCount = params => async dispatch => {
+  try {
+    const { data } = await Api.reactionsCount(params);
+    dispatch(actions.reactionsCountSuccess(data));
+  } catch (err) {
+    logger.error(NAMESPACE, err);
+  }
+};

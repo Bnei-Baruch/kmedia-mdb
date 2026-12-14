@@ -2,13 +2,11 @@ import { all } from 'redux-saga/effects';
 
 import { sagas as mdb } from './mdb';
 import { sagas as filtersAside } from './filtersAside';
-import { sagas as my } from './my';
 import { sagas as playlist } from './playlist';
 
 const allSagas = [
   ...mdb,
   ...filtersAside,
-  ...my,
   ...playlist
 ];
 
