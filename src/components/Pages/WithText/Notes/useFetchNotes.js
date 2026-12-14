@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
-import { actions } from '../../../../redux/modules/myNotes';
+import { loadNotes } from '../../../../redux/modules/myNotes';
 import { textPageGetSubjectSelector, textPageGetFileSelector } from '../../../../redux/selectors';
 
 export const useFetchNotes = () => {
@@ -10,7 +10,7 @@ export const useFetchNotes = () => {
 
   const dispatch = useDispatch();
   useEffect(() => {
-    dispatch(actions.fetch({ subject_uid: subject.id, language }));
+    dispatch(loadNotes({ subject_uid: subject.id, language }));
   }, [subject.id, language, dispatch]);
 
   return null;
