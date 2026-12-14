@@ -218,7 +218,9 @@ const fetchReasoningResult = async (dispatch, getState, sessionId, query, search
     throw buildReasoningError('Failed to fetch reasoning search result');
   }
 
-  if (reasoningStatus(getState)?.session_id !== sessionId) {
+  // !wip: the result is already in (finish-now and the polling both fetch it),
+  // or the run was canceled or failed meanwhile.
+  if (reasoningStatus(getState)?.session_id !== sessionId || !reasoningState(getState).wip) {
     return;
   }
 
