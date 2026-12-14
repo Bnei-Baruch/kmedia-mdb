@@ -277,6 +277,23 @@
   }
 }
 
+// Tailwind Preflight drops list markers and indents: the footnotes (<ol>) of a
+// source lost their numbers. :where() keeps this weaker than a text's own classes.
+:where(#roodNodeOfShareText) {
+  ol,
+  ul {
+    padding-inline-start: 2em;
+  }
+
+  ol {
+    list-style-type: decimal;
+  }
+
+  ul {
+    list-style-type: disc;
+  }
+}
+
 #roodNodeOfShareText {
   font-size: 20px;
 
