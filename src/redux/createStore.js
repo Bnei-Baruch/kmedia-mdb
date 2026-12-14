@@ -41,7 +41,7 @@ const setupMiddleware = (history, sagaMiddleware, tracker) => getDefaultMiddlewa
     serializableCheck : false,
     immutableCheck    : false,
     actionCreatorCheck: false
-  }).prepend(tracker.middleware).concat(
+  }).prepend(tracker ? [tracker.middleware] : []).concat(
     createMultiLanguageRouterMiddleware(history),
     backendApi.middleware,
     chroniclesApi.middleware,
@@ -84,12 +84,13 @@ const setupReducers = history => ({
   textPage
 });
 
-export function createStore(preloadedState, history) {
+// trackPromises: keep dispatched promises for `store.settled()`; on by default on the server only.
+export function createStore(preloadedState, history, { trackPromises = typeof window === 'undefined' } = {}) {
   console.log('configureStore, apply middleware');
   const sagaMiddleware = createSagaMiddleware(
     verboseDebug ? { sagaMonitor: sagaMonitor(), logger: console.log } : {}
   );
-  const tracker = createPromiseTracker();
+  const tracker = trackPromises ? createPromiseTracker() : null;
   const store   = configureStore({
     preloadedState,
     reducer   : setupReducers(history),
@@ -99,7 +100,7 @@ export function createStore(preloadedState, history) {
   });
 
   // used server side
-  store.settled         = tracker.settled;
+  store.settled         = tracker?.settled;
   store.rootSagaPromise = sagaMiddleware.run(rootSaga).toPromise();
   store.stopSagas       = () => store.dispatch(END);
   store.sagaMiddleWare  = sagaMiddleware;

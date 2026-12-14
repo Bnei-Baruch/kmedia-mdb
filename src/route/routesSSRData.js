@@ -10,7 +10,6 @@ import { getPageFromLocation } from '../components/Pagination/withPagination';
 import { tabs as publicationsTabs } from '../components/Sections/Publications/MainPage';
 
 import { transcriptionFileFilter } from '../components/Pages/WithPlayer/widgets/UnitMaterials/Transcription/helper';
-import Api from '../helpers/Api';
 import {
   COLLECTION_PROGRAMS_TYPE,
   CT_ARTICLE,
@@ -51,11 +50,7 @@ import {
 } from '../redux/selectors';
 import MediaHelper from './../helpers/media';
 import { actions as filtersActions } from './../redux/modules/filters';
-import { actions as mdbActions, loadCollection, loadLatestLesson, loadUnit } from './../redux/modules/mdb';
-import { actions as publicationsActions } from './../redux/modules/publications';
-import { selectors as settings } from './../redux/modules/settings';
-import { actions as sources } from './../redux/modules/sources';
-import { actions as tagsActions } from './../redux/modules/tags';
+import { loadCollection, loadLatestLesson, loadSQData, loadUnit } from './../redux/modules/mdb';
 import * as playlistSagas from './../sagas/playlist';
 import { actions as playlistActions } from '../redux/modules/playlist';
 import logger from '../logger/logger.js';
@@ -104,10 +99,7 @@ export const cuPage = async (store, match) => {
     return Promise.resolve();
   }
 
-  const uiLang = settingsGetUILangSelector(store.getState());
   const contentLanguages = settingsGetContentLanguagesSelector(store.getState());
-  await fetchSQData(store, uiLang, contentLanguages);
-
   await store.dispatch(loadUnit(cuID));
 
   const state = store.getState();
@@ -340,32 +332,13 @@ function firstLeafId(sourceId, state) {
   return firstLeafId(source.children[0], state);
 }
 
-const fetchSQData = async (store, uiLang, contentLanguages) => {
-  let sourcesList;
-  return await Api.sqdata({
-    ui_language: uiLang,
-    content_languages: contentLanguages,
-  })
-    .then(({ data }) => {
-      sourcesList = data.sources;
-      store.dispatch(sources.receiveSources({ sources: sourcesList, uiLang }));
-      store.dispatch(tagsActions.receiveTags(data.tags));
-      store.dispatch(publicationsActions.receivePublishers(data.publishers));
-      store.dispatch(mdbActions.receivePersons(data.persons));
-      store.dispatch(mdbActions.fetchSQDataSuccess());
-      return sourcesList;
-    })
-    .catch(err => store.dispatch(mdbActions.fetchSQDataFailure(err)));
-};
-
 export const libraryPage = async (store, match) => {
   const state = store.getState();
   const location = state?.router.location ?? {};
   const query = getQuery(location);
-  const uiLang = query.language || settings.getUILang(state.settings);
   const sourceLanguage = query.source_language;
-  const contentLanguages = settingsGetContentLanguagesSelector(state);
-  await fetchSQData(store, uiLang, contentLanguages);
+  // Sources come from the renderer's sqdata request; a second one could land in another language.
+  await (store.sqData ?? store.dispatch(loadSQData()));
 
   logger.log(NAMESPACE, 'serverRender: libraryPage sources was fetched', match.params.id);
   const sourceID = firstLeafId(match.params.id, store.getState());

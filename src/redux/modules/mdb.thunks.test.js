@@ -23,7 +23,7 @@ import * as fx from '../../testing/fixtures';
 vi.mock('../../helpers/i18nnext', () => ({ default: { changeLanguage: vi.fn() } }));
 
 const store = () => {
-  const s = createStore(undefined, createMemoryHistory());
+  const s = createStore(undefined, createMemoryHistory(), { trackPromises: true });
   s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
   return s;
 };
@@ -173,7 +173,7 @@ describe('mdb thunks', () => {
   it('a UI language, then content languages: sqdata lands', async () => {
     document.body.innerHTML = '<div id="root"></div>';
     server  = mockServer([[/sqdata\?/, later(sqdata('P'))]]);
-    const s = createStore(undefined, createMemoryHistory());
+    const s = createStore(undefined, createMemoryHistory(), { trackPromises: true });
 
     s.dispatch(settingsActions.setUILanguage({ uiLang: 'en' }));
     s.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['en'] }));
@@ -213,6 +213,20 @@ describe('server waits for every fetch', () => {
 
     expect(mdb(s).cById.c1).toBeTruthy();
     expect(mdb(s).cuById.u1).toBeTruthy();
+  });
+
+  it('settled gives up on a request that never answers', async () => {
+    server  = mockServer([]);
+    const s = store();
+
+    s.dispatch(() => new Promise(() => {}));
+
+    expect(await s.settled(20)).toBe(false);
+  });
+
+  it('a browser store does not track promises', () => {
+    server = mockServer([]);
+    expect(createStore(undefined, createMemoryHistory()).settled).toBeUndefined();
   });
 
   it('the latest lesson loader resolves with the lesson and its first part', async () => {
