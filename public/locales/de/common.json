@@ -250,6 +250,7 @@
     "loading": "Laden...",
     "loading-subtext": "Warte...",
     "server-error": "Serverfehler",
+    "failed-to-load-pdf-file": "Die PDF-Datei konnte nicht geladen werden",
     "not-found": "Autsch!",
     "not-found-subtext": "Wir können nicht finden, wonach Sie suchen",
     "no-files": "Keine Dateien",

@@ -251,6 +251,7 @@
     "loading": "Зареждане",
     "loading-subtext": "Изчакайте",
     "server-error": "Грешка на сървъра",
+    "failed-to-load-pdf-file": "PDF файлът не можа да бъде зареден",
     "not-found": "Уупс!",
     "not-found-subtext": "Изглежда не можем да намерим това, което търсите",
     "no-files": "Няма файлове",
