@@ -91,8 +91,14 @@ const waitForDevice = async () => {
         capabilities: { alwaysMatch: { ...capabilities, pageLoadStrategy: 'none' } },
       });
       if (value?.sessionId) {
-        const reachable = await phoneReachesSite(value.sessionId);
-        await fetch(`${driverUrl}/session/${value.sessionId}`, { method: 'DELETE' });
+        let reachable = false;
+        try {
+          reachable = await phoneReachesSite(value.sessionId);
+        } finally {
+          // safaridriver allows one session per device: always close the probe's.
+          await fetch(`${driverUrl}/session/${value.sessionId}`, { method: 'DELETE' }).catch(() => {});
+        }
+
         if (!reachable) {
           throw new SetupError(
             `The iPhone can't open ${baseUrl}: put it on the same Wi-Fi as the Mac ` +
