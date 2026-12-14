@@ -7,7 +7,6 @@ import { sagas as assets } from './assets';
 import { sagas as my } from './my';
 import { sagas as myNotes } from './myNotes';
 import { sagas as playlist } from './playlist';
-import { sagas as fetchImage } from './fetchImage';
 
 const allSagas = [
   ...mdb,
@@ -16,8 +15,7 @@ const allSagas = [
   ...assets,
   ...my,
   ...myNotes,
-  ...playlist,
-  ...fetchImage
+  ...playlist
 ];
 
 export function* rootSaga() {
