@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { actions as mdbActions } from '../../../../redux/modules/mdb';
+import { loadLatestLesson } from '../../../../redux/modules/mdb';
 
 import { MY_NAMESPACE_HISTORY } from '../../../../helpers/consts';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -35,7 +35,7 @@ const BuildPlaylistLastDaily = () => {
 
   useEffect(() => {
     if (!wip && !err && !lastLessonId) {
-      dispatch(mdbActions.fetchLatestLesson());
+      dispatch(loadLatestLesson());
     }
   }, [lastLessonId, wip, err, dispatch]);
 

@@ -11,7 +11,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Dialog, DialogPanel } from '@headlessui/react';
 import { DeviceInfoContext } from '../../../helpers/app-contexts';
 import { getTree } from '../../../helpers/topicTree';
-import { actions } from '../../../redux/modules/mdb';
+import { addLabel } from '../../../redux/modules/mdb';
 import AlertModal from '../AlertModal';
 import NeedToLogin from '../../Sections/Personal/NeedToLogin';
 import TopicBranch from './TopicBranch';
@@ -49,7 +49,7 @@ const SelectTopicsModal = ({ open, onClose, label, trigger }) => {
       media_type
     };
 
-    dispatch(actions.createLabel(params));
+    dispatch(addLabel(params));
   };
 
   const clear = () => {
