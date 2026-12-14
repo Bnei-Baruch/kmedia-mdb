@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, nanoid } from '@reduxjs/toolkit';
 import mapValues from 'lodash/mapValues';
 
 import Api from '../../helpers/Api';
@@ -88,6 +88,8 @@ const onFetchListFailure = (state, action) => {
   }));
 };
 
+const withRequestId = () => ({ payload: { requestId: nanoid() } });
+
 const onSSRPrepare = state => {
   state.zipIndexById    = mapValues(state.zipIndexById, x => ({ ...x, err: x.err ? x.err.toString() : x.err }));
   state.doc2htmlById    = mapValues(state.doc2htmlById, x => ({ ...x, err: x.err ? x.err.toString() : x.err }));
@@ -153,7 +155,14 @@ const assetsSlice = createSlice({
       state.asset.err = action.payload;
     },
 
-    fetchPerson           : state => void (state.person.wip = true),
+    // Start actions keep their request's id: only the latest one's answer lands.
+    fetchPerson           : {
+      prepare: withRequestId,
+      reducer: (state, { payload }) => {
+        state.person.wip       = true;
+        state.person.requestId = payload.requestId;
+      }
+    },
     fetchPersonSuccess    : (state, action) => {
       state.person.data = action.payload;
       state.person.wip  = false;
@@ -163,7 +172,13 @@ const assetsSlice = createSlice({
       state.person.wip = false;
       state.person.err = action.payload;
     },
-    fetchAbout            : state => void (state.about.wip = true),
+    fetchAbout            : {
+      prepare: withRequestId,
+      reducer: (state, { payload }) => {
+        state.about.wip       = true;
+        state.about.requestId = payload.requestId;
+      }
+    },
     fetchAboutSuccess     : (state, action) => {
       state.about.data = action.payload;
       state.about.wip  = false;
@@ -174,8 +189,8 @@ const assetsSlice = createSlice({
       state.about.err = action.payload;
     },
     fetchTimeCode         : {
-      prepare: (uid, language) => ({ payload: { uid, language } }),
-      reducer: void (state => state.timeCode = {})
+      prepare: withRequestId,
+      reducer: (state, { payload }) => void (state.timeCodeRequestId = payload.requestId)
     },
     fetchTimeCodeSuccess  : (state, { payload }) => {
       state.timeCode = {};
@@ -261,13 +276,14 @@ const errText = err => (err?.response
   }
   : err?.message || String(err));
 
-// The latest call of a kind wins: an earlier answer that comes later is dropped.
-const latest = () => {
-  let last = 0;
-  return () => {
-    const mine = ++last;
-    return () => mine === last;
-  };
+/*
+ * The latest call of a kind wins: an earlier answer that comes later is
+ * dropped. The latest request's id is in the store (set by the start
+ * action), so concurrent server renders don't share it.
+ */
+const startLatest = (dispatch, getState, start, requestIdOf) => {
+  const { payload: { requestId } } = dispatch(start());
+  return () => requestIdOf(getState().assets) === requestId;
 };
 
 // The html of a doc file, by file id.
@@ -292,11 +308,9 @@ export const loadZipIndexes = ids => async dispatch => {
   }
 };
 
-const personCall = latest();
 // Resolves with { status } of a failed request.
-export const loadPerson = ({ sourceId, contentLanguages }) => async dispatch => {
-  const isLatest = personCall();
-  dispatch(actions.fetchPerson());
+export const loadPerson = ({ sourceId, contentLanguages }) => async (dispatch, getState) => {
+  const isLatest = startLatest(dispatch, getState, actions.fetchPerson, a => a.person.requestId);
   try {
     const { data } = await Api.getCMS('person', { contentLanguages, id: sourceId });
     isLatest() && dispatch(actions.fetchPersonSuccess(data));
@@ -309,11 +323,9 @@ export const loadPerson = ({ sourceId, contentLanguages }) => async dispatch => 
   return {};
 };
 
-const aboutCall = latest();
 export const loadAbout = () => async (dispatch, getState) => {
-  const isLatest = aboutCall();
+  const isLatest = startLatest(dispatch, getState, actions.fetchAbout, a => a.about.requestId);
   const langs    = settingsSelectors.getContentLanguages(getState().settings);
-  dispatch(actions.fetchAbout());
   try {
     const { data } = await Api.getCMS('about', { contentLanguages: [...langs, DEFAULT_CONTENT_LANGUAGE] });
     isLatest() && dispatch(actions.fetchAboutSuccess(data));
@@ -323,9 +335,8 @@ export const loadAbout = () => async (dispatch, getState) => {
 };
 
 // The text positions' times in a unit's audio (play from the text).
-const timeCodeCall = latest();
-export const loadTimeCode = (uid, language) => async dispatch => {
-  const isLatest = timeCodeCall();
+export const loadTimeCode = (uid, language) => async (dispatch, getState) => {
+  const isLatest = startLatest(dispatch, getState, actions.fetchTimeCode, a => a.timeCodeRequestId);
   try {
     const { data } = await Api.getAsset(`api/time_code?uid=${uid}&language=${language}`);
     isLatest() && dispatch(actions.fetchTimeCodeSuccess(data));
