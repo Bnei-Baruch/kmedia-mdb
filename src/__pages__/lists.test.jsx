@@ -2,7 +2,6 @@ import React from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { createMemoryHistory, createPath } from 'history';
-import { push } from '@lagunovsky/redux-react-router';
 
 import LessonsPage from '../components/Sections/Lessons/MainPage';
 import SketchesPage from '../components/Sections/Sketches/MainPage';
@@ -46,7 +45,6 @@ const lessons = (path, options) => renderPage(
 
 const ssrState = store => {
   const state = JSON.parse(JSON.stringify(store.getState()));
-  delete state.router;
   return state;
 };
 
@@ -76,11 +74,11 @@ describe('Lessons page', () => {
   // back to 1, and the old page is never asked with the new filters.
   it('a filter change goes back to page 1', async () => {
     server = mockServer(routes());
-    const { store, history } = lessons('/en/lessons?page=3');
+    const { history } = lessons('/en/lessons?page=3');
     await screen.findByText('Lesson part A');
 
     await act(async () => {
-      store.dispatch(push({ search: `?page=3&${DATES_A}` }));
+      history.push({ search: `?page=3&${DATES_A}` });
     });
 
     await waitFor(() => expect(createPath(history.location)).toBe(`/en/lessons?${DATES_A}`));
@@ -96,7 +94,7 @@ describe('Lessons page', () => {
     await screen.findByText('Lesson part A');
 
     await act(async () => {
-      store.dispatch(push({ search: `?${DATES_B}` }));
+      history.push({ search: `?${DATES_B}` });
     });
     await waitFor(() => expect(callsTo(server, 'lessons')).toHaveLength(2));
 

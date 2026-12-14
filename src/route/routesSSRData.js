@@ -332,8 +332,7 @@ function firstLeafId(sourceId, state) {
 }
 
 export const libraryPage = async (store, match) => {
-  const state = store.getState();
-  const location = state?.router.location ?? {};
+  const location = store.history?.location ?? {};
   const query = getQuery(location);
   const sourceLanguage = query.source_language;
   // Sources come from the renderer's sqdata request; a second one could land in another language.
@@ -367,7 +366,7 @@ export const personPage = async (store, match) => {
 export const likutPage = async (store, match) => {
   const { id } = match.params;
 
-  const location = store.getState()?.router.location ?? {};
+  const location = store.history?.location ?? {};
   const query = getQuery(location);
   const sourceLanguage = query.source_language;
 
