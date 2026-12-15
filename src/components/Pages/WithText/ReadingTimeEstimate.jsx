@@ -47,9 +47,10 @@ const ReadingTimeEstimate = () => {
   if (!mins) return null;
 
   return (
-    <div className="reading-time-estimate">
+    // <aside>: about the text, not part of it (Chrome's Reading mode skips it).
+    <aside className="reading-time-estimate">
       {t('page-with-text.reading-time', { mins })}
-    </div>
+    </aside>
   );
 };
 
