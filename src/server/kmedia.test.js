@@ -56,6 +56,8 @@ describe('kmedia redirects', () => {
     const { res, next } = await run(kmediaContainer, { params: { cnID: '123' } });
 
     expect(next).not.toHaveBeenCalled();
-    expect(res.redirect).toHaveBeenCalledWith(301, expect.stringMatching(/[^/]lessons\/cu\/u1$/));
+    // BASE_URL comes from the environment and may end with '/' or be unset: check only that no '//' appears before the path.
+    expect(res.redirect).toHaveBeenCalledWith(301, expect.stringMatching(/lessons\/cu\/u1$/));
+    expect(res.redirect).not.toHaveBeenCalledWith(301, expect.stringMatching(/\/\/lessons/));
   });
 });
