@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { HomePage } from '../pages/HomePage';
 
 // $tabletBreakpoint: 768px, $computerBreakpoint: 1200px,

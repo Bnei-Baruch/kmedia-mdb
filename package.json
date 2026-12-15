@@ -23,7 +23,8 @@
     "prepare": "husky install",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "e2e:update": "BASE_URL=https://kabbalahmedia.info playwright test --update-snapshots"
+    "e2e:update": "BASE_URL=https://kabbalahmedia.info playwright test --update-snapshots",
+    "e2e:android": "ANDROID_E2E=1 playwright test --project=android-en --project=android-he"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.0",

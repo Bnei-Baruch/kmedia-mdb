@@ -1,4 +1,5 @@
-import { test, expect, APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 // Server-side rendering for crawlers (see server/renderer.js isBot()).
 // Bots get fully rendered HTML, so content markers must be present in the raw response.

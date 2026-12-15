@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { PlayerPage } from '../pages/PlayerPage';
 
 async function setup(page: ConstructorParameters<typeof PlayerPage>[0]) {
