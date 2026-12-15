@@ -3,7 +3,6 @@ import { createSlice } from '@reduxjs/toolkit';
 import { tracePath, buildById } from '../../helpers/utils';
 import { TOPICS_FOR_DISPLAY } from '../../helpers/consts';
 import { actions as settings } from './settings';
-import { actions as ssrActions } from './ssr';
 
 const onReceiveTags = (state, { payload }) => {
   state.byId         = buildById(payload);
@@ -26,9 +25,9 @@ const tagsSlice = createSlice({
     receiveTags: onReceiveTags,
   },
   extraReducers: builder => {
-    builder
-      .addCase(ssrActions.prepare, state => void (state.loaded = false))
-      .addCase(settings.setUILanguage, state => void (state.loaded = false));
+    // No reset on ssrActions.prepare: the tree goes to the client with the
+    // state, and the search page renders its results only once it is loaded.
+    builder.addCase(settings.setUILanguage, state => void (state.loaded = false));
   },
 
   selectors: {
