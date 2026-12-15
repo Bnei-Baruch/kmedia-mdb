@@ -277,6 +277,52 @@
   }
 }
 
+// Tailwind Preflight drops list markers and indents: the footnotes (<ol>) of a
+// source lost their numbers. :where() keeps this weaker than a text's own classes.
+// Preflight also beats the type attribute (<ol type="a">), so map it here.
+:where(#roodNodeOfShareText) {
+  ol,
+  ul {
+    padding-inline-start: 2em;
+  }
+
+  ol:not([type]),
+  ol[type="1"] {
+    list-style-type: decimal;
+  }
+
+  // HTML matches type without case, so a/A and i/I differ only where the
+  // case-sensitive s flag works (Firefox); elsewhere both get the lower case.
+  ol[type="a"] {
+    list-style-type: lower-alpha;
+  }
+
+  ol[type="i"] {
+    list-style-type: lower-roman;
+  }
+
+  ol[type="A" s] {
+    list-style-type: upper-alpha;
+  }
+
+  ol[type="I" s] {
+    list-style-type: upper-roman;
+  }
+
+  ul:not([type]),
+  ul[type="disc"] {
+    list-style-type: disc;
+  }
+
+  ul[type="circle"] {
+    list-style-type: circle;
+  }
+
+  ul[type="square"] {
+    list-style-type: square;
+  }
+}
+
 #roodNodeOfShareText {
   font-size: 20px;
 
