@@ -17,7 +17,7 @@ const BuildPlaylistByUnit = ({ cts }) => {
   const { id }         = useParams();
   const [searchParams] = useSearchParams();
 
-  const { id: prevCuId, cId: prevCId, wip } = useSelector(playlistGetInfoSelector);
+  const { id: prevCuId, cId: prevCId, cuId: builtCuId, isSingleMedia, wip } = useSelector(playlistGetInfoSelector);
 
   const unit    = useSelector(state => mdbGetDenormContentUnitSelector(state, id));
   const fetched = useSelector(mdbGetFullUnitFetchedSelector)[id];
@@ -41,14 +41,19 @@ const BuildPlaylistByUnit = ({ cts }) => {
   useEffect(() => {
     if (wip || !fetched) return;
     if (!cId) {
-      dispatch(buildSingleMediaPlaylist(id));
+      // A unit without a collection of these types (or any at all): built
+      // once. Each build changes the info this effect depends on, so without
+      // the check it rebuilt forever and the page hung.
+      if (!isSingleMedia || builtCuId !== id) {
+        dispatch(buildSingleMediaPlaylist(id));
+      }
     } else if (cId !== prevCId) {
       dispatch(buildPlaylist(cId, id));
     } else if (id && prevCuId !== id) {
       dispatch(actions.select({ id, cuId: id }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cId, id, prevCuId, wip, fetched, dispatch]);
+  }, [cId, id, prevCuId, builtCuId, isSingleMedia, wip, fetched, dispatch]);
 
   return <Helmets.AVUnit id={id} />;
 };
