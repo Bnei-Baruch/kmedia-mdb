@@ -1,8 +1,10 @@
 name: Lighthouse
 
 on:
+  # Only PRs that carry the `lighthouse` label: runs when the label is added and on every push after that
   pull_request:
     branches: [master]
+    types: [labeled, synchronize, opened, reopened]
   workflow_dispatch:
     inputs:
       routes:
@@ -17,6 +19,11 @@ concurrency:
 
 jobs:
   lighthouse:
+    # Adding some other label to a PR that already has `lighthouse` must not start a new run
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'lighthouse') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'lighthouse'))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
