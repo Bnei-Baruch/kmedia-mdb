@@ -34,6 +34,21 @@ describe('settings listeners', () => {
     expect(server.calls.find(u => u.includes('sqdata?'))).toContain('ui_language=ru');
   });
 
+  it('on the server the global dates locale stays as it is', () => {
+    server = mockServer([[/sqdata\?/, sqdata]]);
+    const store = createStore(undefined, createMemoryHistory());
+
+    vi.stubGlobal('window', undefined);
+    try {
+      store.dispatch(settingsActions.setUILanguage({ uiLang: 'ru' }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(i18n.changeLanguage).not.toHaveBeenCalled();
+    expect(dayjs.locale()).toBe('en');
+  });
+
   it('a url language switches to it; no url language goes back to the UI language', () => {
     server = mockServer([[/sqdata\?/, sqdata]]);
     const store = createStore(undefined, createMemoryHistory());

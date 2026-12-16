@@ -20,8 +20,8 @@ const changeDirectionIfNeeded = language => {
 /**
  * A new UI language (from the settings or the url) switches i18n, the dates'
  * locale and the page direction, and reloads sources, tags and persons in it.
- * On the server the renderer loads those itself (and i18n per request), so
- * only the dates' locale changes there.
+ * On the server the renderer loads those itself and sets i18n and the dates'
+ * locale per request.
  */
 export const startSettingsListeners = startListening => startListening({
   predicate: action => settingsActions.setUILanguage.match(action) || settingsActions.setURLLanguage.match(action),
@@ -36,9 +36,9 @@ export const startSettingsListeners = startListening => startListening({
           logger.error(NAMESPACE, `Error switching to ${newUILang}: ${err}`);
         }
       });
+      setDayjsLocale(newUILang);
     }
 
-    setDayjsLocale(newUILang);
     changeDirectionIfNeeded(newUILang);
 
     if (isClient) {

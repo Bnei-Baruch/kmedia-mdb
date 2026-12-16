@@ -52,6 +52,15 @@ describe('a click made before hydration', () => {
     expect(count()).toBe('1');
   });
 
+  test('is repeated with the same modifier keys', async () => {
+    const onClick = vi.fn();
+    document.getElementById('icon').dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true, shiftKey: true }));
+    document.getElementById('root').addEventListener('click', onClick);
+    await hydrate();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick.mock.calls[0][0]).toMatchObject({ ctrlKey: true, shiftKey: true, metaKey: false, altKey: false, button: 0 });
+  });
+
   test('on a link is left to the browser', async () => {
     document.querySelector('a').click();
     await hydrate();
