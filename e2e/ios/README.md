@@ -44,6 +44,11 @@ The phone opens the site **over the network**, not over USB (iOS has no equivale
   in Safari on the phone.
 - If Wi-Fi doesn't work, turn on the iPhone's Personal Hotspot and connect the Mac to it by USB.
   The Mac gets an address like `172.20.10.x`; pass it with `IOS_HOST` if it isn't picked up.
+- **Keycloak must accept the Mac's IP.** Every page load runs Keycloak check-sso with the page as its
+  `redirect_uri`. The `kmedia-public` client accepts `localhost` and production, but not a LAN IP:
+  the phone then stops on Keycloak's "Invalid parameter: redirect_uri" page, and the run fails with
+  `Keycloak rejects http://<IP>:3001 as a redirect_uri`. A Keycloak admin has to add
+  `http://<Mac IP>:3001/*` to the client's Valid Redirect URIs; until then, run against a deployed site.
 - Note: `/` redirects to `REACT_APP_BASE_URL` from `.env` (`http://localhost:3000/`), which the phone
   can't open. The specs always open `/en/...` and `/he/...` directly.
 
@@ -80,5 +85,7 @@ The phone opens the site **over the network**, not over USB (iOS has no equivale
 | `device is not paired` | Unlock the phone and accept "Trust this computer". This also appears for other USB devices, such as an Android phone; ignore it there |
 | `iPhone is not available to safaridriver: …` | The phone is locked, offline in `xctrace`, or still applying settings: unlock it and retry |
 | `The iPhone can't open http://…` | The network: see "Local server" |
+| `Keycloak rejects http://… as a redirect_uri` | The Mac's IP isn't allowed by the Keycloak client: see "Local server" |
+| `the app did not get ready: …` | The page did not hydrate in 30 s: a JS error, or Keycloak did not answer. Open the url in Safari on the phone and check Web Inspector |
 | `signal-exit does not provide an export named 'onExit'` | Broken `node_modules` layout: `rm -rf node_modules/execa && yarn install` |
 | `Error getting context: unknown command` (WARN) | Harmless: WebdriverIO asks for a command `safaridriver` doesn't have |
