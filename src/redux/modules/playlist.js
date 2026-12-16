@@ -68,6 +68,20 @@ const onBuildSuccess = (state, payload) => {
   state.fetched  = fetched;
 };
 
+// Nothing to play: the list is empty, or it did not load (err). pId stays, so the page does not build it again and again.
+const onBuildFailure = (state, { pId, err = null }) => {
+  state.playlist = [];
+  state.itemById = {};
+  state.fetched  = {};
+  state.info     = { pId, err, isReady: false, wip: false };
+};
+
+// Lets a list that had nothing to play be built again.
+const onForgetFailure = state => {
+  const { isReady, wip, pId } = state.info;
+  if (pId && !isReady && !wip) state.info = { isReady: false };
+};
+
 const onComplete = state => {
   const idx     = state.playlist.findIndex(x => x.id === state.info.id);
   const lastIdx = state.playlist.length - 1;
@@ -128,6 +142,8 @@ const playlistSlice = createSlice(
         reducer: onBuild
       },
       buildSuccess    : (state, { payload }) => onBuildSuccess(state, payload),
+      buildFailure    : (state, { payload }) => onBuildFailure(state, payload),
+      forgetFailure   : state => onForgetFailure(state),
       singleMediaBuild: {
         prepare: cuId => ({ payload: { cuId, requestId: nanoid() } }),
         reducer: onBuild
@@ -301,20 +317,24 @@ export const buildSingleMediaPlaylist = cuId => async (dispatch, getState, { his
 const myPlaylistData = async (dispatch, getState, id) => {
   const { key } = getMyItemKey(MY_NAMESPACE_PLAYLISTS, { id });
   const item    = () => mySelectors.getItemByKey(getState().my, MY_NAMESPACE_PLAYLISTS, key);
-  if (!item()) {
+  // The list of playlists stores them without their items.
+  if (!item()?.items) {
     await dispatch(loadMyOne(MY_NAMESPACE_PLAYLISTS, { id }));
   }
 
-  return item();
+  return item()?.items ? item() : { err: mySelectors.getErr(getState().my, MY_NAMESPACE_PLAYLISTS) };
 };
 
 const myReactionsData = async (dispatch, getState) => {
   await dispatch(loadMy(MY_NAMESPACE_REACTIONS, { params: { page_no: 1, page_size: 100, with_files: true } }));
+  const err = mySelectors.getErr(getState().my, MY_NAMESPACE_REACTIONS);
+  if (err) return { err };
+
   const id = mySelectors.getList(getState().my, MY_NAMESPACE_REACTIONS)
     .filter(x => !IsCollectionContentType(x.subject_type))
     .map(x => x.subject_uid);
 
-  await dispatch(loadUnitsByIDs({ id, with_files: true }));
+  if (id.length > 0) await dispatch(loadUnitsByIDs({ id, with_files: true }));
   // eslint-disable-next-line import/no-named-as-default-member
   return { items: id.map(x => ({ content_unit_uid: x })), name: i18n.t('personal.reactions') };
 };
@@ -324,15 +344,20 @@ export const buildMyPlaylist = pId => async (dispatch, getState, { history }) =>
   const latest = startBuild(dispatch, getState, actions.myPlaylistBuild(pId));
   if (!authSelectors.getToken(getState().auth)) return;
 
-  const { items: data, name } = pId === MY_NAMESPACE_REACTIONS
+  const { items: data, name, err } = pId === MY_NAMESPACE_REACTIONS
     ? await myReactionsData(dispatch, getState)
     : await myPlaylistData(dispatch, getState, pId);
 
-  const content_units = data?.map(x => ({
+  if (!data?.length) {
+    latest() && dispatch(actions.buildFailure({ pId, err }));
+    return;
+  }
+
+  const content_units = data.map(x => ({
     ...denormUnit(getState, x.content_unit_uid),
     name      : x.name,
     properties: x.properties
-  })) || [];
+  }));
 
   const { location } = history;
   const items    = content_units
