@@ -2,6 +2,7 @@ import LocalDateTime from '../../../../../shared/LocalDateTime';
 
 import * as shapes from '../../../../../shapes';
 import Helmets from '../../../../../shared/Helmets/index';
+import { seoText } from '../../../../../../helpers/seo';
 import { getWipErr } from '../../../../../shared/WipErr/WipErr';
 import Share from '../../../../../Pages/WithText/Buttons/ShareTextBtn';
 import { getBlogLanguage, isLanguageRtl } from '../../../../../../helpers/i18n-utils';
@@ -26,6 +27,7 @@ export const BlogPostPage = ({ post = null, wip = false, err = null }) => {
 
   return (
     <div className="blog-post">
+      <Helmets.Basic title={seoText(title, 200)} description={content} />
       <Helmets.NoIndex />
       <div className="section-header">
         <div className="px-1 ">

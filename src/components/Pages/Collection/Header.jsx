@@ -6,11 +6,13 @@ import CollectionLogo from '../../shared/Logo/CollectionLogo';
 import Helmets from '../../shared/Helmets';
 import { getRSSLinkByTopic } from '../../../helpers/utils';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import ShareForm from './ShareForm';
 import SubscribeBtn from '../../shared/SubscribeBtn';
 import { settingsGetContentLanguagesSelector } from '../../../redux/selectors';
 
 const CollectionPageHeader = ({ collection = null }) => {
+  const { t }            = useTranslation();
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
 
   if (collection === null) {
@@ -19,7 +21,10 @@ const CollectionPageHeader = ({ collection = null }) => {
 
   return (
     <div className="collection-header">
-      <Helmets.Basic title={collection.name} description={collection.description} />
+      <Helmets.Basic
+        title={collection.name}
+        description={collection.description || t('pages.collection.description', { name: collection.name })}
+      />
       <Helmets.Image unitOrUrl={assetUrl(`logos/collections/${collection.id}.jpg`)} />
 
       <div className="p-[14px]">

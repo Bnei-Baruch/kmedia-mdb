@@ -44,12 +44,15 @@ const SiteHeader = ({ toggleSidebarBtnRef, toggleSidebar, sidebarActive }) => {
     <>
       <div className="flex items-center justify-between gap-4 max-md:gap-2 px-[15px] bg-brand-blue text-white">
         <div ref={toggleSidebarBtnRef} className={clsx({ '2xl:!hidden': !isFullscreen })}>
-          <a
+          <button
+            type="button"
             className="flex items-center justify-start cursor-pointer px-[15.5px]"
             onClick={toggleSidebar}
+            aria-label={t(sidebarActive ? 'buttons.close' : 'buttons.menu')}
+            aria-expanded={sidebarActive}
           >
             {sideBarIcon}
-          </a>
+          </button>
         </div>
         <Link
           className="flex-initial min-w-0 min-[1490px]:min-w-[300px] ps-0 pe-3 -ms-4 max-md:pe-1 max-md:-ms-2 max-md:me-auto leading-4 gap-2.5 flex items-center text-white no-underline hover:text-white"
@@ -73,9 +76,14 @@ const SiteHeader = ({ toggleSidebarBtnRef, toggleSidebar, sidebarActive }) => {
           {
             isNotHome && isMobile &&
             <div ref={toggleSearchBtnRef} className='flex items-center'>
-              <a className="flex items-center justify-center cursor-pointer text-white">
-                <Icon icon={faSearch} className="no-margin" onClick={openHeaderSearch} />
-              </a>
+              <button
+                type="button"
+                onClick={openHeaderSearch}
+                aria-label={t('buttons.search')}
+                className="flex items-center justify-center cursor-pointer text-white"
+              >
+                <Icon icon={faSearch} className="no-margin" />
+              </button>
             </div>
           }
           {

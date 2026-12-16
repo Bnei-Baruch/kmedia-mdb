@@ -10,10 +10,12 @@ const SectionHeader = ({ section, submenuItems }) => {
   const subText1 = t(`${section}.header.subtext`);
   const subText2 = i18n.exists(`${section}.header.subtext2`) ? t(`${section}.header.subtext2`) : '';
   const hasMenu  = Array.isArray(submenuItems) && submenuItems.length > 0;
+  // Meta-only text for sections whose visible subtext is empty (music, sketches).
+  const description = i18n.exists(`${section}.header.description`) ? t(`${section}.header.description`) : subText1;
 
   return (
     <div className="section-header">
-      <Helmets.Basic title={title} description={subText1} />
+      <Helmets.Basic title={title} description={description} />
       <div className={clsx('p-[14px]', { 'pb-0': hasMenu })}>
         <div className="flex flex-wrap">
           <div className="w-full min-[768px]:w-3/4 min-[992px]:w-[62.5%]">

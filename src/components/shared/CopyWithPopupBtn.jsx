@@ -1,5 +1,5 @@
 import CopyToClipboard from './CopyToClipboard';
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
+import { Popover, PopoverPanel } from '@headlessui/react';
 
 import useStateWithCallback from '../../helpers/use-state-with-callback';
 import { useTranslation } from 'react-i18next';
@@ -29,11 +29,11 @@ const CopyWithPopupBtn = ({ text, children }) => {
 
   return (
     <Popover className="relative inline-block">
-      <PopoverButton as="div">
+      <div>
         <CopyToClipboard text={text} onCopy={handleCopied}>
           {children}
         </CopyToClipboard>
-      </PopoverButton>
+      </div>
       {open && (
         <PopoverPanel
           static

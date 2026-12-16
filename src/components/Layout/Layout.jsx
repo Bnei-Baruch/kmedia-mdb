@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 
 import { faBars, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useMatch } from 'react-router-dom';
 import { getEmbedFromQuery } from '../../helpers/player';
 import { textPageGetIsFullscreenSelector } from '../../redux/selectors';
@@ -17,6 +18,7 @@ import MenuItems from './MenuItems';
 import SiteHeader from './SiteHeader';
 
 const Layout = ({ playerContainer }) => {
+  const { t } = useTranslation();
   const toggleSidebarBtnRef = useRef();
   const closeSidebarBtnRef  = useRef();
   const sidebarRef          = useRef();
@@ -57,12 +59,14 @@ const Layout = ({ playerContainer }) => {
       >
         <div className="layout__sidebar-header">
           <div ref={closeSidebarBtnRef} className="flex items-center justify-start">
-            <a
+            <button
+              type="button"
               className="cursor-pointer"
               onClick={closeSidebar}
+              aria-label={t('buttons.close')}
             >
               {sideBarIcon}
-            </a>
+            </button>
           </div>
         </div>
         <div className="layout__sidebar-menu">
@@ -70,10 +74,10 @@ const Layout = ({ playerContainer }) => {
         </div>
       </div>
       <div className="layout__main">
-        <div className="layout__content">
+        <main className="layout__content">
           <DownloadTrim />
           <KmediaRouters playerContainer={playerContainer} />
-        </div>
+        </main>
         <Footer />
       </div>
       <DonationPopup />
