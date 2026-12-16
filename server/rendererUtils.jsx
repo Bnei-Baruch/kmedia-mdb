@@ -2,7 +2,6 @@ import { parse as cookieParse } from 'cookie';
 import fs from 'fs';
 import { createMemoryHistory } from 'history';
 import pick from 'lodash/pick';
-import { setDayjsLocale } from '../src/helpers/dayjs';
 import path from 'path';
 import { PassThrough } from 'stream';
 import { renderToPipeableStream } from 'react-dom/server';
@@ -27,6 +26,7 @@ import { backendApi } from '../src/redux/api/backendApi';
 import { changeContentLanguages } from '../src/redux/api/contentLanguages';
 import { createStore } from '../src/redux/createStore';
 import { actions as settings } from '../src/redux/modules/settings';
+import { withDayjsLocale } from './dayjsRequestLocale';
 import { ssrSettings } from './ssrSettings';
 import { actions as ssr } from '../src/redux/modules/ssr';
 import { loadSQData } from '../src/redux/modules/mdb';
@@ -170,10 +170,12 @@ export const prepareDeviceInfo = req => getDeviceInfo(req.get('user-agent'));
 // Full SSR pipeline shared by bot and auth renderers.
 // extraInitialState is merged into the Redux initial state (e.g. { auth: { user: { name: KC_BOT_USER_NAME } } }).
 export async function renderSSR(req, extraInitialState = {}) {
-  const t = createSSRTimer(`renderSSR ${req.originalUrl}`);
   const { language: uiLang } = getUILangFromPath(req.originalUrl, req.headers, req.get('user-agent'));
+  return withDayjsLocale(getLanguageLocaleWORegion(uiLang), () => renderSSRInLanguage(uiLang, req, extraInitialState));
+}
 
-  setDayjsLocale(uiLang);
+async function renderSSRInLanguage(uiLang, req, extraInitialState) {
+  const t = createSSRTimer(`renderSSR ${req.originalUrl}`);
 
   let i18nServer;
   try {
@@ -273,9 +275,12 @@ export async function renderSSR(req, extraInitialState = {}) {
 // Streaming SSR: sends <head> (CSS) immediately, fetches data, then streams body.
 // Used for authenticated users. Bots still use blocking renderSSR.
 export async function renderSSRStream(req, res, extraInitialState = {}) {
-  const t = createSSRTimer(`renderSSRStream ${req.originalUrl}`);
   const { language: uiLang } = getUILangFromPath(req.originalUrl, req.headers, req.get('user-agent'));
-  setDayjsLocale(uiLang);
+  return withDayjsLocale(getLanguageLocaleWORegion(uiLang), () => renderSSRStreamInLanguage(uiLang, req, res, extraInitialState));
+}
+
+async function renderSSRStreamInLanguage(uiLang, req, res, extraInitialState) {
+  const t = createSSRTimer(`renderSSRStream ${req.originalUrl}`);
   const direction = getLanguageDirection(uiLang);
 
   // Phase 1: flush <head> so the browser starts loading CSS immediately
