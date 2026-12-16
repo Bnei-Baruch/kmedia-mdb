@@ -84,7 +84,7 @@ describe('my thunks', () => {
 
     const s = store();
     await s.dispatch(loadMy(MY_NAMESPACE_HISTORY, {}));
-    expect(my(s, MY_NAMESPACE_HISTORY)).toMatchObject({ wip: false, errors: true });
+    expect(my(s, MY_NAMESPACE_HISTORY)).toMatchObject({ wip: false, errors: { status: 500 } });
 
     const anon = store(null);
     await anon.dispatch(loadMy(MY_NAMESPACE_HISTORY, {}));
@@ -104,6 +104,24 @@ describe('my thunks', () => {
     expect(server.calls[1]).toContain('with_files=true');
     expect(my(s, MY_NAMESPACE_PLAYLISTS).byKey[5].name).toBe('p');
     expect(my(s, MY_NAMESPACE_PLAYLISTS).wip).toBe(false);
+  });
+
+  it('loadMyOne keeps the status of a failure', async () => {
+    server  = mockServer([[/rest\/playlists\/5\?/, () => reply(404, {})]]);
+    const s = store();
+
+    await s.dispatch(loadMyOne(MY_NAMESPACE_PLAYLISTS, { id: 5 }));
+
+    expect(my(s, MY_NAMESPACE_PLAYLISTS)).toMatchObject({ wip: false, errors: { status: 404 } });
+  });
+
+  it('an answer without a total counts as zero', async () => {
+    server  = mockServer([[/rest\/reactions\?/, {}]]);
+    const s = store();
+
+    await s.dispatch(loadMy(MY_NAMESPACE_REACTIONS, {}));
+
+    expect(my(s, MY_NAMESPACE_REACTIONS)).toMatchObject({ keys: [], total: 0, fetched: true });
   });
 
   it('add, edit and remove a folder', async () => {

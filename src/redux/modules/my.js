@@ -13,6 +13,7 @@ import {
   MY_NAMESPACES
 } from '../../helpers/consts';
 import { getMyItemKey } from '../../helpers/my';
+import { storedError } from '../../helpers/utils';
 import { selectors as authSelectors } from './auth';
 import { actions as mdbActions, selectors as mdbSelectors } from './mdb';
 import { selectors as settingsSelectors } from './settings';
@@ -43,7 +44,7 @@ const onFetch = (state, { namespace, addToList = true }) => {
   state[namespace].fetched = false;
 };
 
-const onFetchSuccess = (state, { namespace, addToList = true, items, total }) => {
+const onFetchSuccess = (state, { namespace, addToList = true, items, total = 0 }) => {
   state[namespace].total   = total;
   state[namespace].wip     = false;
   state[namespace].errors  = false;
@@ -59,9 +60,9 @@ const onFetchSuccess = (state, { namespace, addToList = true, items, total }) =>
   state[namespace].keys = keys;
 };
 
-const onFetchFailure = (state, { namespace }) => {
+const onFetchFailure = (state, { namespace, err }) => {
   state[namespace].wip     = false;
-  state[namespace].errors  = true;
+  state[namespace].errors  = err;
   state[namespace].fetched = true;
 };
 
@@ -287,7 +288,7 @@ export const loadMy = (namespace, params = {}) => async (dispatch, getState) => 
     dispatch(actions.fetchSuccess({ namespace, addToList, ...data }));
   } catch (err) {
     logger.error(NAMESPACE, err);
-    dispatch(actions.fetchFailure({ namespace }));
+    dispatch(actions.fetchFailure({ namespace, err: storedError(err) }));
     return;
   }
 
@@ -311,7 +312,7 @@ export const loadMyOne = (namespace, params) => async (dispatch, getState) => {
     dispatch(actions.fetchOneSuccess({ namespace, item }));
   } catch (err) {
     logger.error(NAMESPACE, err);
-    dispatch(actions.fetchFailure({ namespace }));
+    dispatch(actions.fetchFailure({ namespace, err: storedError(err) }));
   }
 };
 

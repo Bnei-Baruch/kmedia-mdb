@@ -72,6 +72,20 @@ export const randomizeArray = items => {
 // An RTK Query error: { status, data } or { status: 'FETCH_ERROR' | 'PARSING_ERROR' | ..., error }.
 export const isRtkError = error => error?.status !== undefined && !error.response && !(error instanceof Error);
 
+// What the store keeps of a failed request: what WipErr reads (e.g. status 404
+// shows "not found"), not the Error itself, as the store is serialized for the
+// client. An RTK Query error is a plain object already.
+export const storedError = err => {
+  if (isRtkError(err)) return err;
+
+  if (err?.response) {
+    const { status, statusText, data } = err.response;
+    return { message: err.message, response: { status, statusText, data } };
+  }
+
+  return err?.message || String(err);
+};
+
 /**
  * Format the given error into a user friendly string
  * Reads RTK Query errors ({ status, data } or { status: 'FETCH_ERROR', error }),
