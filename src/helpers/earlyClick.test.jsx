@@ -58,6 +58,19 @@ describe('a click made before hydration', () => {
     expect(count()).toBe('0');
   });
 
+  test('outside the app is not repeated, and does not replace one inside it', async () => {
+    const onBanner = vi.fn();
+    const banner   = document.createElement('button');
+    banner.addEventListener('click', onBanner);
+    document.body.append(banner);
+
+    document.getElementById('icon').click();
+    banner.click();
+    await hydrate();
+    expect(onBanner).toHaveBeenCalledTimes(1);
+    expect(count()).toBe('1');
+  });
+
   test('later clicks are not recorded', async () => {
     await hydrate();
     await act(() => document.getElementById('icon').click());
