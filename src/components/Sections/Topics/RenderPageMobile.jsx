@@ -29,7 +29,7 @@ const RenderPageMobile = () => {
 
   const tagPath = getPathByID(id);
 
-  const breadCrumbSections = [{ id: '', label: t('nav.sidebar.topics') }, ...tagPath].map(getBreadCrumbSection);
+  const breadCrumbSections = [{ id: '', label: t('nav.sidebar.topics') }, ...tagPath].map(getBreadCrumbSection).filter(Boolean);
   const breadCrumbIcon     = leftRight === 'right' ? 'chevron_right' : 'chevron_left';
   const closeFilters       = () => setOpenFilters(false);
 

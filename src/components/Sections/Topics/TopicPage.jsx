@@ -1,27 +1,25 @@
 import { useContext } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 
 import Pagination from '../../Pagination/Pagination';
+import PageNotFound from '../../shared/PageNotFound';
 import { DeviceInfoContext } from '../../../helpers/app-contexts';
 import RenderPage from './RenderPage';
 import RenderPageMobile from './RenderPageMobile';
 import { useTopicDashboard } from './useTopicDashboard';
 import { usePageInUrl } from '../../Pagination/usePageInUrl';
 import {
-  tagsGetPathByIDSelector,
-  tagsGetTagsSelector,
+  tagsAreLoadedSelector,
+  tagsGetTagByIdSelector,
   settingsGetPageSizeSelector
 } from '../../../redux/selectors';
 
 const TopicPage = () => {
   const { id } = useParams();
-  const { t } = useTranslation();
   const { isMobile } = useContext(DeviceInfoContext);
 
-  const getPathByID = useSelector(tagsGetPathByIDSelector);
-  const getTags = useSelector(tagsGetTagsSelector);
+  const isUnknown = useSelector(state => tagsAreLoadedSelector(state) && !tagsGetTagByIdSelector(state)(id));
 
   // Refetches on topic, page, filters or language change.
   const { mediaTotal, textTotal } = useTopicDashboard().dashboard;
@@ -32,19 +30,9 @@ const TopicPage = () => {
 
   const handleSetPage = page => setPage(page, { push: true });
 
-  if (!getPathByID) {
-    const tag = getTags ? getTags[id] : null;
-    return (
-      <div className="px-4">
-        <h3 className="text-2xl font-bold py-4 text-black">
-          {t('nav.sidebar.topic')}
-          {' "'}
-          {tag ? tag.label : id}
-          {'" '}
-          {t('nav.sidebar.not-found')}
-        </h3>
-      </div>
-    );
+  // The backend ignores an unknown tag and answers with unrelated items.
+  if (isUnknown) {
+    return <PageNotFound />;
   }
 
   return (
