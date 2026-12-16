@@ -1,5 +1,7 @@
 import { withDayjsLocale } from '../../server/dayjsRequestLocale';
+import { LANG_UI_LANGUAGES } from '../helpers/consts';
 import dayjs, { setDayjsLocale } from '../helpers/dayjs';
+import { getLanguageLocaleWORegion } from '../helpers/i18n-utils';
 
 const DATE = '2024-01-15';
 const tick = () => new Promise(resolve => setTimeout(resolve, 1));
@@ -35,6 +37,14 @@ describe('dayjs locale of a server request', () => {
       expect(dayjs.localeData().longDateFormat('L')).toBe('DD.MM.YYYY');
       expect(dayjs(DATE).locale('en').format('MMMM')).toBe('January');
     });
+  });
+
+  test.each(LANG_UI_LANGUAGES)('%s: dates are the same as in the browser', uiLang => {
+    const format = () => `${dayjs(DATE).format('DD MMMM YYYY')} ${dayjs.localeData().longDateFormat('L')}`;
+
+    const onServer = withDayjsLocale(getLanguageLocaleWORegion(uiLang), format);
+    setDayjsLocale(uiLang);
+    expect(onServer).toBe(format());
   });
 
   test('outside a request the global locale works as before', () => {

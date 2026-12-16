@@ -23,4 +23,6 @@ dayjs.extend((_, Dayjs) => {
   };
 });
 
-export const withDayjsLocale = (locale, fn) => requestLocale.run(locale, fn);
+// Some UI languages (ar, bg, pt) have no dayjs locale loaded. The browser then stays on English, so use it here too;
+// an unknown locale would make format() throw.
+export const withDayjsLocale = (locale, fn) => requestLocale.run(dayjs.Ls[locale] ? locale : 'en', fn);
