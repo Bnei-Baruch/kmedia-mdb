@@ -77,4 +77,5 @@ jobs:
         with:
           name: lighthouse-${{ matrix.preset }}
           path: .lighthouseci/
+          include-hidden-files: true
           retention-days: 14
