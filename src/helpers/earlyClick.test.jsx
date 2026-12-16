@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { EARLY_CLICK_SCRIPT, replayEarlyClick } from './earlyClick';
+import { EARLY_CLICK_JS, replayEarlyClick } from './earlyClick';
 
 const App = () => {
   const [count, setCount] = useState(0);
@@ -30,7 +30,7 @@ describe('a click made before hydration', () => {
     onRecoverableError.mockClear();
     document.body.innerHTML = `<div id="root">${renderToString(<App/>)}</div>`;
     // innerHTML does not run scripts
-    new Function(EARLY_CLICK_SCRIPT.replace(/<\/?script>/g, ''))();
+    new Function(EARLY_CLICK_JS)();
   });
 
   afterEach(async () => {

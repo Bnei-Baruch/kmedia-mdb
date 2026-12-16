@@ -1,11 +1,11 @@
 // A server-rendered page is visible before it works: the browser still loads scripts and asks Keycloak about the
 // user before hydrateRoot, and React knows nothing of a click made until then. So the server page carries a small
 // script that remembers the last click, and the client repeats it once React is in place.
-export const EARLY_CLICK_SCRIPT =
-  '<script>' +
+export const EARLY_CLICK_JS =
   'window.__onEarlyClick=function(e){window.__earlyClick=e};' +
-  'document.addEventListener("click",window.__onEarlyClick,true);' +
-  '</script>';
+  'document.addEventListener("click",window.__onEarlyClick,true);';
+
+export const EARLY_CLICK_SCRIPT = `<script>${EARLY_CLICK_JS}</script>`;
 
 // The browser handles these itself, without React: a repeated click would act twice.
 const NATIVE = 'a[href], input, textarea, select, label, summary, video, audio, form';
