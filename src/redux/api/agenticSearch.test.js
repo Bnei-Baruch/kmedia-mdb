@@ -313,6 +313,42 @@ describe('agentic search', () => {
     expect(reasoning(store).result.display_query).toBe('active follow-up');
   });
 
+  it('the result is delivered once when finish-now and the polling both fetch it', async () => {
+    server = mockServer([
+      [/reasoning\/finish-now/, { result_ready: true }],
+      [/reasoning\/result/, resultFor('s1', 'draft')]
+    ]);
+    const { store } = makeStore();
+    store.dispatch(actions.reasoningSearchStart({ sessionId: 's1', query: 'love' }));
+    // Chronicles logs every delivered result.
+    const delivered = () => store.getState().chronicles.actionsCount;
+    const before    = delivered();
+
+    await Promise.all([
+      store.dispatch(finishAgenticSearchNow(SEARCH_TYPES.AGENTIC)),
+      store.dispatch(finishAgenticSearchNow(SEARCH_TYPES.AGENTIC))
+    ]);
+
+    expect(requestsTo('result')).toHaveLength(2);
+    expect(delivered() - before).toBe(1);
+  });
+
+  it('a result that lands after cancel is dropped', async () => {
+    server = mockServer([
+      [/reasoning\/finish-now/, { result_ready: true }],
+      [/reasoning\/result/, resultFor('s1', 'draft')],
+      [/reasoning\/cancel/, { canceled: true }]
+    ]);
+    const { store } = makeStore();
+    store.dispatch(actions.reasoningSearchStart({ sessionId: 's1', query: 'love' }));
+
+    const finishing = store.dispatch(finishAgenticSearchNow(SEARCH_TYPES.AGENTIC));
+    store.dispatch(actions.reasoningCanceled({ sessionId: 's1' }));
+    await finishing;
+
+    expect(reasoning(store)).toMatchObject({ result: null, status: { state: 'canceled' } });
+  });
+
   it('cancel stops the session and drops it from the url', async () => {
     server = mockServer([[/reasoning\/cancel/, { canceled: true }]]);
     const { store, history } = makeStore('/en/search?q=love&search_type=agentic&session_id=s1');

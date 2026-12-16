@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useDispatch, useSelector, useStore } from 'react-redux';
@@ -22,6 +22,7 @@ import {
   SEARCH_INTENT_HIT_TYPE_SERIES_BY_TAG,
   iconByContentTypeMap
 } from '../../helpers/consts';
+import { ClientChroniclesContext } from '../../helpers/app-contexts';
 import { SectionLogo } from '../../helpers/images';
 import { canonicalLink } from '../../helpers/links';
 import { GenerateSearchId } from '../../helpers/search';
@@ -290,6 +291,7 @@ const SearchResults = () => {
 
   const pageNo = args?.pageNo || 1;
 
+  const chronicles = useContext(ClientChroniclesContext);
   const followupStatusRef = useRef(null);
   const followupInputRef = useRef(null);
   const currentTurnRef = useRef(null);
@@ -824,7 +826,7 @@ const SearchResults = () => {
     || IsCollectionContentType(linkContentType)
   );
 
-  const renderAgenticIcon = (type, label, to) => {
+  const renderAgenticIcon = (type, label, to, click) => {
     const icon = type === CT_TAG ? 'topics' : type === SCT_TWEET ? 'publications' : iconByContentTypeMap.get(type) || 'help';
     const content = (
       <div className="icon">
@@ -833,16 +835,16 @@ const SearchResults = () => {
       </div>
     );
 
-    return to ? <Link to={to}>{content}</Link> : content;
+    return to ? <Link to={to} onClick={() => click(to)}>{content}</Link> : content;
   };
 
-  const renderAgenticLogo = (result, contentType, contentTypeLabel, to) => {
+  const renderAgenticLogo = (result, contentType, contentTypeLabel, to, click) => {
     if (contentType === CT_LIKUTIM) {
-      return renderAgenticIcon(CT_SOURCE, contentTypeLabel, to);
+      return renderAgenticIcon(CT_SOURCE, contentTypeLabel, to, click);
     }
 
     if (contentType === CT_BLOG_POST) {
-      return renderAgenticIcon(contentType, contentTypeLabel, to);
+      return renderAgenticIcon(contentType, contentTypeLabel, to, click);
     }
 
     if (IsUnitContentType(contentType) && contentType !== CT_ARTICLE) {
@@ -858,7 +860,7 @@ const SearchResults = () => {
     }
 
     const iconType = contentType === CT_SOURCE ? 'sources' : contentType;
-    return renderAgenticIcon(iconType, contentTypeLabel, to);
+    return renderAgenticIcon(iconType, contentTypeLabel, to, click);
   };
 
   const renderAgenticHighlight = highlight => {
@@ -891,7 +893,7 @@ const SearchResults = () => {
   // Agentic highlight deep links should mirror the backend source: only transcript/source content snippets are clickable.
   const isAgenticHighlightLinkable = highlight => ['content', 'content.language', 'content_language'].includes(highlight?.field);
 
-  const renderAgenticHighlightLink = (highlight, index, to, linkContentType) => {
+  const renderAgenticHighlightLink = (highlight, index, to, linkContentType, click) => {
     if (!to || !supportsAgenticHighlightLinks(linkContentType) || !isAgenticHighlightLinkable(highlight)) {
       return renderAgenticHighlight(highlight);
     }
@@ -917,13 +919,14 @@ const SearchResults = () => {
         key={`agenticHighlightLink_${index}`}
         className="hover-under-line"
         to={highlightToInUILanguage}
+        onClick={() => click(highlightToInUILanguage)}
       >
         {renderAgenticHighlight(highlight)}
       </Link>
     );
   };
 
-  const renderAgenticContent = (result, highlights, to, linkContentType) => {
+  const renderAgenticContent = (result, highlights, to, linkContentType, click) => {
     if (!result.description && !result.reason && highlights.length === 0) {
       return null;
     }
@@ -939,7 +942,7 @@ const SearchResults = () => {
             {highlights.slice(0, 3).map((highlight, i) => (
               <Fragment key={i}>
                 {i > 0 && ' | '}
-                {renderAgenticHighlightLink(highlight, i, to, linkContentType)}
+                {renderAgenticHighlightLink(highlight, i, to, linkContentType, click)}
               </Fragment>
             ))}
           </div>
@@ -978,9 +981,24 @@ const SearchResults = () => {
       : []
   );
 
-  const renderAgenticHit = (result, rank) => {
+  // clickContext: { sessionId, followupsUsed, source } where source is final | rapid_preview | previous.
+  // followupsUsed ties the click to the answer it came from: follow-ups share the session.
+  const agenticResultClick = (result, rank, clickContext) => link => chronicles?.reasoningSearchSelected({
+    session_id    : clickContext?.sessionId || '',
+    followups_used: clickContext?.followupsUsed,
+    mdb_uid       : result.mdb_uid,
+    result_type   : result.result_type,
+    content_type  : result.content_type,
+    relevance     : result.relevance,
+    rank,
+    source        : clickContext?.source,
+    link
+  });
+
+  const renderAgenticHit = (result, rank, clickContext) => {
     const { contentType, linkContentType } = getAgenticResultMeta(result);
     const to = getAgenticLink(result, linkContentType);
+    const click = agenticResultClick(result, rank, clickContext);
     const contentTypeLabel = contentType
       ? t(`constants.content-types.${contentType}`, { defaultValue: contentType })
       : '';
@@ -993,15 +1011,15 @@ const SearchResults = () => {
       id={`${result.mdb_uid}_${rank}`}
       title={result.title || result.mdb_uid}
       link={to}
-      logo={renderAgenticLogo(result, contentType, contentTypeLabel, to)}
-      content={renderAgenticContent(result, highlights, to, linkContentType)}
+      logo={renderAgenticLogo(result, contentType, contentTypeLabel, to, click)}
+      content={renderAgenticContent(result, highlights, to, linkContentType, click)}
       collectionTitle={collectionTitle}
       date={result.date}
-      click={() => null}
+      click={click}
     />;
   };
 
-  const renderAgenticTweetGroup = (tweetResults, startRank) => {
+  const renderAgenticTweetGroup = (tweetResults, startRank, clickContext) => {
     const tweets = tweetResults.map(result => ({
       tweet: agenticTweetsById[result.mdb_uid],
       highlights: getAgenticHighlights(result),
@@ -1009,7 +1027,7 @@ const SearchResults = () => {
     }));
 
     if (tweets.some(item => !item.tweet)) {
-      return tweetResults.map((result, offset) => renderAgenticHit(result, startRank + offset));
+      return tweetResults.map((result, offset) => renderAgenticHit(result, startRank + offset, clickContext));
     }
 
     return (
@@ -1018,8 +1036,16 @@ const SearchResults = () => {
         className="agentic-search__tweet-result"
       >
         <div className="search__cards grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {tweets.map(({ tweet, highlights, result }) => (
-            <div key={result.mdb_uid} className="bg_hover_grey home-twitter rounded-lg border shadow-md">
+          {tweets.map(({ tweet, highlights, result }, offset) => (
+            <div
+              key={result.mdb_uid}
+              className="bg_hover_grey home-twitter rounded-lg border shadow-md"
+              // The tweet renders its own links.
+              onClickCapture={e => {
+                const link = e.target.closest?.('a[href]');
+                link && agenticResultClick(result, startRank + offset, clickContext)(link.getAttribute('href'));
+              }}
+            >
               <div className="p-4">
                 <div className="min-height-200">
                   <TwitterFeed snippetVersion withDivider={false} twitter={tweet} highlight={highlights[0]?.text} />
@@ -1032,13 +1058,13 @@ const SearchResults = () => {
     );
   };
 
-  const renderAgenticResultsList = results => {
+  const renderAgenticResultsList = (results, clickContext) => {
     const nodes = [];
 
     for (let index = 0; index < results.length; index += 1) {
       const result = results[index];
       if (!isAgenticTweetResult(result)) {
-        nodes.push(renderAgenticHit(result, index));
+        nodes.push(renderAgenticHit(result, index, clickContext));
         continue;
       }
 
@@ -1048,7 +1074,7 @@ const SearchResults = () => {
         index += 1;
       }
 
-      const groupNode = renderAgenticTweetGroup(tweetResults, index - tweetResults.length + 1);
+      const groupNode = renderAgenticTweetGroup(tweetResults, index - tweetResults.length + 1, clickContext);
       if (Array.isArray(groupNode)) {
         nodes.push(...groupNode);
       } else {
@@ -1272,8 +1298,16 @@ const SearchResults = () => {
       results: rapidAgenticResults
     };
 
-    const renderAgenticTurn = (searchResult, results, isCurrent = false, turnKey = 'current') => {
+    const renderAgenticTurn = (searchResult, results, isCurrent = false, turnKey = 'current', clickSource = 'final') => {
       const resultQuery = searchResult?.display_query || searchResult?.query || query;
+      // Rapid previews come from /status, before the session result exists.
+      // A rapid preview has no answer yet, so no followups_used.
+      const isPreview    = clickSource === 'rapid_preview';
+      const clickContext = {
+        sessionId    : isPreview ? reasoningStatus?.session_id : searchResult?.session_id,
+        followupsUsed: isPreview ? undefined : searchResult?.followups_used || 0,
+        source       : clickSource
+      };
       const shouldHideAgenticResults = !!searchResult?.no_results;
       const summaryMessage = getAgenticSummaryMessage(searchResult, results, resultQuery, !isCurrent);
       const isCompletedTurn = !isCurrent || reasoningStatus?.state === 'completed';
@@ -1297,7 +1331,7 @@ const SearchResults = () => {
             <div>{t('search.agentic.no-results', { query: resultQuery })}</div>
           )}
           {!shouldHideAgenticResults && results.length > 0 && (
-            <div className="agentic-search__results">{renderAgenticResultsList(results)}</div>
+            <div className="agentic-search__results">{renderAgenticResultsList(results, clickContext)}</div>
           )}
         </section>
       );
@@ -1326,16 +1360,17 @@ const SearchResults = () => {
             {t('search.agentic.warning')}
           </div>
           {!showRapidFollowupResults && rapidResultsBanner}
-          {previousAgenticSearches.map((search, index) => renderAgenticTurn(search, search?.results || [], false, `previous_${index}`))}
+          {previousAgenticSearches.map((search, index) => renderAgenticTurn(search, search?.results || [], false, `previous_${index}`, 'previous'))}
           {renderAgenticTurn(
             currentSearch,
             showRapidFollowupResults ? storedAgenticResults : currentAgenticResults,
             !isRunningFollowup,
-            isRunningFollowup ? 'active_previous' : 'current'
+            isRunningFollowup ? 'active_previous' : 'current',
+            isShowingRapidAgenticResults && !showRapidFollowupResults ? 'rapid_preview' : 'final'
           )}
           {isFollowupStatus && renderAgenticStatus(true)}
           {showRapidFollowupResults && rapidResultsBanner}
-          {showRapidFollowupResults && renderAgenticTurn(rapidFollowupSearch, rapidAgenticResults, true, 'rapid_followup')}
+          {showRapidFollowupResults && renderAgenticTurn(rapidFollowupSearch, rapidAgenticResults, true, 'rapid_followup', 'rapid_preview')}
           {renderAgenticFollowup()}
         </div>
       </>

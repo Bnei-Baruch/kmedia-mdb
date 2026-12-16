@@ -133,7 +133,9 @@ const Materials = () => {
     }
   }
 
-  return <TabsMenu items={items.filter(x => !!x)}/>;
+  const onTabSelect = tab => chroniclesAppend('tab-select', { unit_uid: unit.id, tab });
+
+  return <TabsMenu items={items.filter(x => !!x)} onSelect={onTabSelect}/>;
 };
 
 Materials.propTypes = {
