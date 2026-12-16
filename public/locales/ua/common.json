@@ -278,7 +278,8 @@
   "search": {
     "header": {
       "text": "Результати пошуку",
-      "subtext": ""
+      "subtext": "",
+      "description": "Результати пошуку «{{query}}» в архіві Kabbalah Media: уроки, програми, тексти й музика."
     },
     "topNote": {
       "tip": "Tip",
@@ -596,7 +597,8 @@
   "music": {
     "header": {
       "text": "Music",
-      "subtext": ""
+      "subtext": "",
+      "description": "Мелодії Бааль Сулама і Рабаша, пісні та музика Бней Барух: дивіться, слухайте й завантажуйте."
     }
   },
   "simple-mode": {
@@ -626,7 +628,8 @@
   "sketches": {
     "header": {
       "text": "Креслення",
-      "subtext": ""
+      "subtext": "",
+      "description": "Креслення та схеми з уроків каббали д-ра Міхаеля Лайтмана: переглядайте й завантажуйте."
     }
   },
   "pages": {
@@ -636,7 +639,8 @@
         "lessons-collection": "Частин",
         "publications-collection": "Статті(s)",
         "event": "Частина(ин)"
-      }
+      },
+      "description": "{{name}}: уся колекція на Kabbalah Media — дивіться, слухайте, читайте й завантажуйте."
     },
     "unit": {
       "info": {

@@ -280,7 +280,8 @@
   "search": {
     "header": {
       "text": "Výsledky hledání",
-      "subtext": ""
+      "subtext": "",
+      "description": "Výsledky hledání „{{query}}“ v archivu Kabbalah Media: lekce, pořady, texty a hudba."
     },
     "topNote": {
       "tip": "Tip",
@@ -605,7 +606,8 @@
   "music": {
     "header": {
       "text": "Music",
-      "subtext": ""
+      "subtext": "",
+      "description": "Melodie Baal HaSulama a Rabaše, písně a hudba Bnei Baruch: sledujte, poslouchejte a stahujte."
     }
   },
   "simple-mode": {
@@ -635,7 +637,8 @@
   "sketches": {
     "header": {
       "text": "Nákresy",
-      "subtext": ""
+      "subtext": "",
+      "description": "Nákresy a schémata z lekcí kabaly Dr. Michaela Laitmana k prohlížení a stažení."
     }
   },
   "pages": {
@@ -645,7 +648,8 @@
         "lessons-collection": "Položka(ky)",
         "publications-collection": "Článek(ky)",
         "event": "Položka(ky)"
-      }
+      },
+      "description": "{{name}}: celá kolekce na Kabbalah Media – sledujte, poslouchejte, čtěte a stahujte."
     },
     "unit": {
       "info": {

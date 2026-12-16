@@ -280,7 +280,8 @@
   "search": {
     "header": {
       "text": "תוצאות חיפוש",
-      "subtext": ""
+      "subtext": "",
+      "description": "תוצאות חיפוש עבור “{{query}}” בארכיון קבלה מדיה: שיעורים, תוכניות, טקסטים ומוזיקה."
     },
     "topNote": {
       "tip": "עצה",
@@ -597,7 +598,8 @@
   "music": {
     "header": {
       "text": "מוסיקה",
-      "subtext": ""
+      "subtext": "",
+      "description": "ניגוני בעל הסולם והרב\"ש, שירים ומוזיקה של בני ברוך: לצפייה, להאזנה ולהורדה."
     }
   },
   "simple-mode": {
@@ -627,7 +629,8 @@
   "sketches": {
     "header": {
       "text": "שרטוטים",
-      "subtext": ""
+      "subtext": "",
+      "description": "שרטוטים מתוך שיעורי הקבלה של הרב ד\"ר מיכאל לייטמן, לצפייה ולהורדה."
     }
   },
   "pages": {
@@ -637,7 +640,8 @@
         "lessons-collection": "חלקים",
         "publications-collection": "מאמרים",
         "event": "חלקים"
-      }
+      },
+      "description": "{{name}}: האוסף המלא בקבלה מדיה — לצפייה, להאזנה, לקריאה ולהורדה."
     },
     "unit": {
       "info": {

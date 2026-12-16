@@ -280,7 +280,8 @@
   "search": {
     "header": {
       "text": "Arama Sonuçları",
-      "subtext": ""
+      "subtext": "",
+      "description": "Kabbalah Media arşivinde “{{query}}” için arama sonuçları: dersler, programlar, metinler ve müzik."
     },
     "topNote": {
       "tip": "İpucu",
@@ -597,7 +598,8 @@
   "music": {
     "header": {
       "text": "Music",
-      "subtext": ""
+      "subtext": "",
+      "description": "Baal HaSulam ve Rabaş'ın melodileri, Bnei Baruh'un şarkıları ve müziği: izleyin, dinleyin ve indirin."
     }
   },
   "simple-mode": {
@@ -627,7 +629,8 @@
   "sketches": {
     "header": {
       "text": "Skeçler",
-      "subtext": ""
+      "subtext": "",
+      "description": "Dr. Michael Laitman'ın Kabala derslerinden çizimler ve şemalar: görüntüleyin ve indirin."
     }
   },
   "pages": {
@@ -637,7 +640,8 @@
         "lessons-collection": "Madde(ler)",
         "publications-collection": "Makale(ler)",
         "event": "Item(s)"
-      }
+      },
+      "description": "{{name}}: Kabbalah Media'daki tüm koleksiyon — izleyin, dinleyin, okuyun ve indirin."
     },
     "unit": {
       "info": {

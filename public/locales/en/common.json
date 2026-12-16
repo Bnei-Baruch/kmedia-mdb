@@ -281,7 +281,8 @@
   "search": {
     "header": {
       "text": "Search Results",
-      "subtext": ""
+      "subtext": "",
+      "description": "Search results for “{{query}}” in the Kabbalah Media archive: lessons, programs, texts and music."
     },
     "topNote": {
       "tip": "Tip",
@@ -598,7 +599,8 @@
   "music": {
     "header": {
       "text": "Music",
-      "subtext": ""
+      "subtext": "",
+      "description": "Melodies of Baal HaSulam and Rabash, songs and music of Bnei Baruch: watch, listen and download."
     }
   },
   "simple-mode": {
@@ -628,7 +630,8 @@
   "sketches": {
     "header": {
       "text": "Sketches",
-      "subtext": ""
+      "subtext": "",
+      "description": "Sketches and diagrams drawn during Kabbalah lessons with Dr. Michael Laitman, to view and download."
     }
   },
   "pages": {
@@ -638,7 +641,8 @@
         "lessons-collection": "Item(s)",
         "publications-collection": "Articles(s)",
         "event": "Item(s)"
-      }
+      },
+      "description": "{{name}}: the full collection on Kabbalah Media — watch, listen, read and download."
     },
     "unit": {
       "info": {
