@@ -1,0 +1,67 @@
+import { act, useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { EARLY_CLICK_SCRIPT, replayEarlyClick } from './earlyClick';
+
+const App = () => {
+  const [count, setCount] = useState(0);
+  return (
+    <div>
+      <button onClick={() => setCount(count + 1)}><span id="icon">search</span></button>
+      <a href="#x" onClick={() => setCount(count + 10)}>link</a>
+      <output>{count}</output>
+    </div>
+  );
+};
+
+const count = () => document.querySelector('output').textContent;
+
+describe('a click made before hydration', () => {
+  let root;
+  const onRecoverableError = vi.fn();
+
+  const hydrate = () => act(async () => {
+    root = hydrateRoot(document.getElementById('root'), <App/>, { onRecoverableError });
+    replayEarlyClick();
+  });
+
+  beforeEach(() => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    onRecoverableError.mockClear();
+    document.body.innerHTML = `<div id="root">${renderToString(<App/>)}</div>`;
+    // innerHTML does not run scripts
+    new Function(EARLY_CLICK_SCRIPT.replace(/<\/?script>/g, ''))();
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    // The server markup was hydrated, not thrown away.
+    expect(onRecoverableError).not.toHaveBeenCalled();
+  });
+
+  test('is repeated once the page works', async () => {
+    document.getElementById('icon').click();
+    await hydrate();
+    expect(count()).toBe('1');
+  });
+
+  test('is repeated once, however many times it was made', async () => {
+    document.getElementById('icon').click();
+    document.getElementById('icon').click();
+    await hydrate();
+    expect(count()).toBe('1');
+  });
+
+  test('on a link is left to the browser', async () => {
+    document.querySelector('a').click();
+    await hydrate();
+    expect(count()).toBe('0');
+  });
+
+  test('later clicks are not recorded', async () => {
+    await hydrate();
+    await act(() => document.getElementById('icon').click());
+    expect(count()).toBe('1');
+    expect(window.__earlyClick).toBeUndefined();
+  });
+});

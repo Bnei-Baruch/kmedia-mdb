@@ -19,6 +19,7 @@ import {
   LANG_UI_LANGUAGES,
 } from '../src/helpers/consts';
 import { getDeviceInfo } from '../src/helpers/deviceInfo';
+import { EARLY_CLICK_SCRIPT } from '../src/helpers/earlyClick';
 import { getLanguageDirection, getLanguageLocaleWORegion } from '../src/helpers/i18n-utils';
 import { getUILangFromPath } from '../src/helpers/url';
 import { absoluteUrl, canonicalPath } from '../src/helpers/seo';
@@ -247,6 +248,7 @@ export async function renderSSR(req, extraInitialState = {}) {
   logger.log(NAMESPACE, 'redux data before return', storeData.auth);
 
   const rootDiv = `
+    ${EARLY_CLICK_SCRIPT}
     <div id="root">${markup}</div>
     <script>
       window.__botKCInfo = ${storeData.auth?.user?.name === KC_BOT_USER_NAME ? serialize(storeData.auth) : false};
@@ -368,6 +370,7 @@ export async function renderSSRStream(req, res, extraInitialState = {}) {
   // Phase 4: stream React body into the open response
   t.mark('serialize + pre-stream');
   logger.info(NAMESPACE, 'renderToPipeableStream stream start');
+  res.write(EARLY_CLICK_SCRIPT);
   res.write(`<div id="root" class="${direction}" style="direction: ${direction}">`);
 
   return pipeToResponse(
