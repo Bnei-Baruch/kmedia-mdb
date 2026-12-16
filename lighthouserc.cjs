@@ -4,17 +4,18 @@
 //   yarn lighthouse:mobile          the same with mobile emulation (the site detects mobile by User-Agent)
 //
 // Env:
-//   LHCI_BASE_URL   site to measure (default http://localhost:3001 — a production build: `yarn build && yarn start:prod`;
-//                   the Vite dev server is meaningless for performance)
-//   LHCI_PRESET     desktop | mobile (default desktop)
-//   LHCI_ROUTES     core | all (default core). `all` = one URL per public route of src/route/routes.jsx
-//   LHCI_LANGS      comma-separated (default he,en)
-//   LHCI_RUNS       runs per URL (default 3; the median is asserted)
+//   LH_BASE_URL   site to measure (default http://localhost:3001 — a production build: `yarn build && yarn start:prod`;
+//                 the Vite dev server is meaningless for performance)
+//   LH_PRESET     desktop | mobile (default desktop)
+//   LH_ROUTES     core | all (default core). `all` = one URL per public route of src/route/routes.jsx
+//   LH_LANGS      comma-separated (default he,en)
+//   LH_RUNS       runs per URL (default 3; the median is asserted)
+//   (Not LHCI_*: lhci reads LHCI_<NAME> as its own --<name> option, and LHCI_PRESET broke `lhci assert`.)
 
-const BASE   = (process.env.LHCI_BASE_URL || 'http://localhost:3001').replace(/\/$/, '');
-const PRESET = process.env.LHCI_PRESET === 'mobile' ? 'mobile' : 'desktop';
-const LANGS  = (process.env.LHCI_LANGS || 'he,en').split(',').map(s => s.trim()).filter(Boolean);
-const RUNS   = Number(process.env.LHCI_RUNS || 3);
+const BASE   = (process.env.LH_BASE_URL || 'http://localhost:3001').replace(/\/$/, '');
+const PRESET = process.env.LH_PRESET === 'mobile' ? 'mobile' : 'desktop';
+const LANGS  = (process.env.LH_LANGS || 'he,en').split(',').map(s => s.trim()).filter(Boolean);
+const RUNS   = Number(process.env.LH_RUNS || 3);
 
 // Content IDs are the same ones the e2e tests rely on (e2e/**).
 const CORE_ROUTES = [
@@ -55,7 +56,7 @@ const ALL_ROUTES = [
   'about',
 ];
 
-const ALL    = process.env.LHCI_ROUTES === 'all';
+const ALL    = process.env.LH_ROUTES === 'all';
 const routes = ALL ? ALL_ROUTES : CORE_ROUTES;
 const url    = LANGS.flatMap(lang => routes.map(r => `${BASE}/${lang}/${r}`));
 
@@ -75,7 +76,7 @@ module.exports = {
     // Gates are set just below the Dec 2026 baseline (yarn lighthouse:all, prod and a local prod build):
     // they catch regressions, not the current state. Raise them as things get fixed.
     // `error` fails the run; `warn` only reports. Performance is machine/backend dependent — warn only.
-    // With LHCI_ROUTES=all (search, publications… have known SEO/a11y gaps) everything is a warning.
+    // With LH_ROUTES=all (search, publications… have known SEO/a11y gaps) everything is a warning.
     assert: {
       assertions: {
         'categories:performance'   : ['warn', { minScore: PRESET === 'desktop' ? 0.7 : 0.4, aggregationMethod: 'median-run' }],

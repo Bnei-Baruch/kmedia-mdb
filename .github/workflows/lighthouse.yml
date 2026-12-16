@@ -47,9 +47,9 @@ jobs:
       REACT_APP_CHRONICLES_BACKEND: https://chronicles.kli.one/
       REACT_APP_FILE_TRIMMER_API: https://trim.kab.sh/rest/trim
       REACT_APP_MDB_REST_API_URL: https://kabbalahmedia.info/mdb-api/
-      LHCI_BASE_URL: http://localhost:3001
-      LHCI_PRESET: ${{ matrix.preset }}
-      LHCI_ROUTES: ${{ inputs.routes || 'core' }}
+      LH_BASE_URL: http://localhost:3001
+      LH_PRESET: ${{ matrix.preset }}
+      LH_ROUTES: ${{ inputs.routes || 'core' }}
 
     steps:
       - uses: actions/checkout@v4
