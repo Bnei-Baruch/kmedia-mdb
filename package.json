@@ -24,11 +24,15 @@
     "preview": "vite preview",
     "e2e": "playwright test",
     "e2e:update": "BASE_URL=https://kabbalahmedia.info playwright test --update-snapshots",
-    "e2e:android": "ANDROID_E2E=1 playwright test --project=android-en --project=android-he"
+    "e2e:android": "ANDROID_E2E=1 playwright test --project=android-en --project=android-he",
+    "lighthouse": "lhci autorun",
+    "lighthouse:mobile": "LH_PRESET=mobile lhci autorun",
+    "lighthouse:all": "LH_ROUTES=all LH_RUNS=1 lhci collect && lhci upload"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^9.39.4",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/cli": "^4.3.0",
     "@tailwindcss/vite": "^4.3.0",
