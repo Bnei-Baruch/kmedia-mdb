@@ -13,6 +13,10 @@ on:
         type: choice
         options: [core, all]
 
+# Checkout only; the reports go to artifacts, nothing writes to the repo or the PR
+permissions:
+  contents: read
+
 concurrency:
   group: lighthouse-${{ github.ref }}
   cancel-in-progress: true
