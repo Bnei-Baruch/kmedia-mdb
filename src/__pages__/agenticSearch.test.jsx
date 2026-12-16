@@ -288,6 +288,60 @@ describe('Agentic search page', () => {
       }));
     });
 
+    it('logs a click on a tweet answer', async () => {
+      server = mockServer([
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, completed('s1')],
+        [/reasoning\/result/, answer('s1', 'love', {
+          no_results: false,
+          results   : [{ mdb_uid: 't1', result_type: 'tweets', relevance: 'high', title: 'A tweet', reason: 'r', highlights: [] }]
+        })],
+        [/api\.test\/tweets\?/, fx.tweets()],
+        ...commonRoutes
+      ]);
+      renderSearch('/en/search?q=love&search_type=agentic');
+
+      const link = await waitFor(() => {
+        const a = document.querySelector('.home-twitter a[href]');
+        expect(a).toBeTruthy();
+        return a;
+      });
+      fireEvent.click(link);
+
+      expect(chronicles.reasoningSearchSelected).toHaveBeenLastCalledWith(expect.objectContaining({
+        session_id: 's1', followups_used: 0, mdb_uid: 't1', rank: 0, source: 'final', link: link.getAttribute('href')
+      }));
+    });
+
+    it('a click tells which answer of the session it came from', async () => {
+      let results = 0;
+      server = mockServer([
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, completed('s1')],
+        [/reasoning\/result/, () => (++results === 1
+          ? answer('s1', 'love', { no_results: false, followups_used: 0, results: [source('src00001', 'First')] })
+          : answer('s1', 'and peace?', { no_results: false, followups_used: 1, results: [source('src00002', 'Second')] }))],
+        ...commonRoutes
+      ]);
+      renderSearch('/en/search?q=love&search_type=agentic');
+      await screen.findByText('First');
+
+      const input = screen.getByPlaceholderText('search.agentic.followupPlaceholder');
+      fireEvent.change(input, { target: { value: 'and peace?' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+
+      // ctrl: a new tab, the router stays on the search.
+      fireEvent.click(await screen.findByText('Second'), { ctrlKey: true });
+      expect(chronicles.reasoningSearchSelected).toHaveBeenLastCalledWith(expect.objectContaining({
+        session_id: 's1', followups_used: 1, mdb_uid: 'src00002', source: 'final'
+      }));
+
+      fireEvent.click(screen.getByText('First'));
+      expect(chronicles.reasoningSearchSelected).toHaveBeenLastCalledWith(expect.objectContaining({
+        session_id: 's1', followups_used: 0, mdb_uid: 'src00001', source: 'previous'
+      }));
+    });
+
     it('logs a session restored from the url as restored', async () => {
       server = mockServer([
         [/reasoning\/status/, completed('shared')],

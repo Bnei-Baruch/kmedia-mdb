@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { actions, SEARCH_TYPES } from '../../redux/modules/search';
 
-vi.mock('../Api', async importOriginal => ({
+vi.mock('../urls', async importOriginal => ({
   ...(await importOriginal()),
   CHRONICLES_BACKEND      : 'https://chronicles.test/',
   chroniclesBackendEnabled: true
@@ -89,6 +89,29 @@ describe('ClientChronicles', () => {
     expect(chronicles.sessionId).not.toBe(sessionId);
   });
 
+  test('a click on an AI answer joins the run it came from, not the latest one', () => {
+    const { chronicles } = setup('/en/search');
+    const run = (followups_used, query) => chronicles.onAction(actions.reasoningSearchSuccess({
+      query, searchResults: { session_id: 's1', followups_used, results: [] }
+    }));
+    const last  = () => chronicles.timestampedAppends.at(-1).append;
+    const click = data => {
+      chronicles.reasoningSearchSelected({ session_id: 's1', mdb_uid: 'abc12345', rank: 0, source: 'previous', ...data });
+      return last();
+    };
+
+    run(0, 'love');
+    const first = last().client_event_id;
+    run(1, 'and peace?');
+    const followup = last().client_event_id;
+    chronicles.onAction(actions.reasoningCanceled({ sessionId: 's1' }));
+
+    expect(click({ followups_used: 0 })).toMatchObject({ client_flow_id: first, client_flow_type: 'reasoning-search' });
+    expect(click({ followups_used: 1 })).toMatchObject({ client_flow_id: followup, client_flow_type: 'reasoning-search' });
+    // A rapid preview: its run isn't logged yet.
+    expect(click({ session_id: 's2', source: 'rapid_preview' })).toMatchObject({ client_flow_id: '', client_flow_type: '' });
+  });
+
   test('a regular page load does not enter twice', () => {
     const { types } = setup('/en/sources');
     window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }));
@@ -159,12 +182,5 @@ describe('clientChronicles reasoning search events', () => {
   test('ignores a cancel or failure without a run', () => {
     expect(onAction(actions.reasoningCanceled())).not.toHaveBeenCalled();
     expect(onAction(actions.reasoningFailure())).not.toHaveBeenCalled();
-  });
-
-  test('appends reasoning-search-selected clicks', () => {
-    const chronicles = { append: vi.fn() };
-    const data       = { session_id: 's', mdb_uid: 'abc12345', rank: 0, source: 'final', link: '/en/lessons/cu/abc12345' };
-    ClientChronicles.prototype.reasoningSearchSelected.call(chronicles, data);
-    expect(chronicles.append).toHaveBeenCalledWith('reasoning-search-selected', data);
   });
 });

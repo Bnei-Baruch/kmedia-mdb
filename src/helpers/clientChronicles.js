@@ -62,6 +62,9 @@ const SUBFLOWS     = new Map(Object.entries(FLOWS.reduce((acc, flow) => {
   return acc;
 }, {})));
 
+// A run is one answer: the first one of a session, or a follow-up on it.
+const reasoningRunKey = (sessionId, followupsUsed) => `${sessionId}:${followupsUsed}`;
+
 // Compact reasoning (AI) search result: no highlights, summary or reasons.
 // session_id joins this event with the backend run log and with reasoning-search-selected events.
 export const reduceReasoningSearch = ({ searchResults = {}, query, searchType, requestKind, restored }) => ({
@@ -255,7 +258,11 @@ export default class ClientChronicles {
     }
 
     if (searchActions.reasoningSearchSuccess.match(action)) {
-      this.append('reasoning-search', reduceReasoningSearch(action.payload));
+      const data    = reduceReasoningSearch(action.payload);
+      const eventId = this.append('reasoning-search', data);
+      // Clicks on this answer join it, even after a follow-up or a cancel (reasoningSearchSelected).
+      this.reasoningRuns ||= new Map();
+      this.reasoningRuns.set(reasoningRunKey(data.session_id, data.followups_used), eventId);
     }
 
     if (searchActions.reasoningCanceled.match(action) && action.payload?.sessionId) {
@@ -314,8 +321,14 @@ export default class ClientChronicles {
     this.append('search-selected', data);
   }
 
+  // The click's flow is the run whose answer was clicked, not the latest reasoning-search: earlier answers
+  // stay on screen after a follow-up. A rapid preview has no run yet (no followups_used): no flow, it joins
+  // by session_id.
   reasoningSearchSelected(data) {
-    this.append('reasoning-search-selected', data);
+    const runEventId = data.followups_used === undefined
+      ? ''
+      : this.reasoningRuns?.get(reasoningRunKey(data.session_id, data.followups_used)) || '';
+    this.append('reasoning-search-selected', data, false, undefined, runEventId);
   }
 
   autocompleteSelected(title, autocompleteId) {
@@ -425,7 +438,9 @@ export default class ClientChronicles {
     }
   }
 
-  append(eventType, data, sync = false, onBeforeUnloadClosure = undefined) {
+  // flowEventId: the flow start to join, instead of the latest one of this type ('' for none).
+  // Returns the event's id.
+  append(eventType, data, sync = false, onBeforeUnloadClosure = undefined, flowEventId = undefined) {
     data.ab               = this.abTesting;
     data.ui_language      = this.uiLanguage;
     data.contentLanguages = this.contentLanguages;
@@ -435,7 +450,10 @@ export default class ClientChronicles {
     let flowId            = '';
     let flowType          = '';
 
-    if (FLOWS_BY_END.has(eventType)) {
+    if (flowEventId !== undefined) {
+      flowId   = flowEventId;
+      flowType = flowEventId ? (SUBFLOWS.get(eventType) || [])[0] || '' : '';
+    } else if (FLOWS_BY_END.has(eventType)) {
       // Ending event of a flow.
       // 1. We don't set flowType for end, just for subflow (see else).
       // 2. We delete the start event so that other events won't use it as flow-event.
@@ -480,6 +498,8 @@ export default class ClientChronicles {
     if (sync) {
       this.flushAppends(sync);
     }
+
+    return eventId;
   }
 }
 

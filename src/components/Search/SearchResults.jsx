@@ -981,15 +981,17 @@ const SearchResults = () => {
       : []
   );
 
-  // clickContext: { sessionId, source } where source is final | rapid_preview | previous.
+  // clickContext: { sessionId, followupsUsed, source } where source is final | rapid_preview | previous.
+  // followupsUsed ties the click to the answer it came from: follow-ups share the session.
   const agenticResultClick = (result, rank, clickContext) => link => chronicles?.reasoningSearchSelected({
-    session_id  : clickContext?.sessionId || '',
-    mdb_uid     : result.mdb_uid,
-    result_type : result.result_type,
-    content_type: result.content_type,
-    relevance   : result.relevance,
+    session_id    : clickContext?.sessionId || '',
+    followups_used: clickContext?.followupsUsed,
+    mdb_uid       : result.mdb_uid,
+    result_type   : result.result_type,
+    content_type  : result.content_type,
+    relevance     : result.relevance,
     rank,
-    source      : clickContext?.source,
+    source        : clickContext?.source,
     link
   });
 
@@ -1034,8 +1036,16 @@ const SearchResults = () => {
         className="agentic-search__tweet-result"
       >
         <div className="search__cards grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {tweets.map(({ tweet, highlights, result }) => (
-            <div key={result.mdb_uid} className="bg_hover_grey home-twitter rounded-lg border shadow-md">
+          {tweets.map(({ tweet, highlights, result }, offset) => (
+            <div
+              key={result.mdb_uid}
+              className="bg_hover_grey home-twitter rounded-lg border shadow-md"
+              // The tweet renders its own links.
+              onClickCapture={e => {
+                const link = e.target.closest?.('a[href]');
+                link && agenticResultClick(result, startRank + offset, clickContext)(link.getAttribute('href'));
+              }}
+            >
               <div className="p-4">
                 <div className="min-height-200">
                   <TwitterFeed snippetVersion withDivider={false} twitter={tweet} highlight={highlights[0]?.text} />
@@ -1291,9 +1301,12 @@ const SearchResults = () => {
     const renderAgenticTurn = (searchResult, results, isCurrent = false, turnKey = 'current', clickSource = 'final') => {
       const resultQuery = searchResult?.display_query || searchResult?.query || query;
       // Rapid previews come from /status, before the session result exists.
+      // A rapid preview has no answer yet, so no followups_used.
+      const isPreview    = clickSource === 'rapid_preview';
       const clickContext = {
-        sessionId: clickSource === 'rapid_preview' ? reasoningStatus?.session_id : searchResult?.session_id,
-        source   : clickSource
+        sessionId    : isPreview ? reasoningStatus?.session_id : searchResult?.session_id,
+        followupsUsed: isPreview ? undefined : searchResult?.followups_used || 0,
+        source       : clickSource
       };
       const shouldHideAgenticResults = !!searchResult?.no_results;
       const summaryMessage = getAgenticSummaryMessage(searchResult, results, resultQuery, !isCurrent);
