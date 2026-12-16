@@ -4,6 +4,7 @@ import mapValues from 'lodash/mapValues';
 import Api from '../../helpers/Api';
 import logger from '../../logger/logger.js';
 import { DEFAULT_CONTENT_LANGUAGE } from '../../helpers/consts';
+import { storedError } from '../../helpers/utils';
 import { actions as ssrActions } from './ssr';
 import { selectors as settingsSelectors } from './settings';
 
@@ -266,16 +267,6 @@ export const selectors = assetsSlice.getSelectors();
  * store, so SSR loaders can wait for it.
  */
 
-// A failed request keeps what WipErr reads (message and the response's
-// status, e.g. 404 shows "not found"), not the Error itself: the store is
-// serialized for the client.
-const errText = err => (err?.response
-  ? {
-    message : err.message,
-    response: { status: err.response.status, statusText: err.response.statusText, data: err.response.data }
-  }
-  : err?.message || String(err));
-
 /*
  * The latest call of a kind wins: an earlier answer that comes later is
  * dropped. The latest request's id is in the store (set by the start
@@ -293,7 +284,7 @@ export const loadDoc2html = id => async dispatch => {
     const { data } = await Api.getAsset(`api/doc2html/${id}`);
     dispatch(actions.doc2htmlSuccess('assets/doc2html', { id, data }));
   } catch (err) {
-    dispatch(actions.doc2htmlFailure('assets/doc2html', { id, err: errText(err) }));
+    dispatch(actions.doc2htmlFailure('assets/doc2html', { id, err: storedError(err) }));
   }
 };
 
@@ -304,7 +295,7 @@ export const loadZipIndexes = ids => async dispatch => {
     const { data } = await Api.getUnzipUIDs({ path: 'api/unzip_uids', ids });
     dispatch(actions.unzipListSuccess('assets/unzipList', { ids, data }));
   } catch (err) {
-    dispatch(actions.unzipListFailure('assets/unzipList', ids.map(uid => ({ uid, err: errText(err) }))));
+    dispatch(actions.unzipListFailure('assets/unzipList', ids.map(uid => ({ uid, err: storedError(err) }))));
   }
 };
 
@@ -315,7 +306,7 @@ export const loadPerson = ({ sourceId, contentLanguages }) => async (dispatch, g
     const { data } = await Api.getCMS('person', { contentLanguages, id: sourceId });
     isLatest() && dispatch(actions.fetchPersonSuccess(data));
   } catch (err) {
-    isLatest() && dispatch(actions.fetchPersonFailure(errText(err)));
+    isLatest() && dispatch(actions.fetchPersonFailure(storedError(err)));
     // The state keeps the text; the SSR loader needs the status for a 404.
     return { status: err?.response?.status };
   }
@@ -330,7 +321,7 @@ export const loadAbout = () => async (dispatch, getState) => {
     const { data } = await Api.getCMS('about', { contentLanguages: [...langs, DEFAULT_CONTENT_LANGUAGE] });
     isLatest() && dispatch(actions.fetchAboutSuccess(data));
   } catch (err) {
-    isLatest() && dispatch(actions.fetchAboutFailure(errText(err)));
+    isLatest() && dispatch(actions.fetchAboutFailure(storedError(err)));
   }
 };
 
