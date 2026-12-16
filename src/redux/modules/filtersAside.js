@@ -193,11 +193,12 @@ const filtersAsideSlice = createSlice({
     },
 
     fetchStats       : {
-      prepare: (namespace, params, options = {}) => ({ payload: { namespace, params, options } }),
-      reducer: (state, { payload: { namespace } }) => {
+      prepare: (namespace, request) => ({ payload: { namespace, request } }),
+      reducer: (state, { payload: { namespace, request } }) => {
         const ns         = state[namespace] || {};
         ns.wip           = true;
         ns.err           = null;
+        ns.request       = request;
         state[namespace] = ns;
       }
     },
@@ -205,8 +206,9 @@ const filtersAsideSlice = createSlice({
     fetchStatsFailure: {
       prepare: (namespace, err) => ({ payload: { namespace, err } }),
       reducer: (state, { payload: { namespace, err } }) => {
-        state[namespace].wip = false;
-        state[namespace].err = err;
+        state[namespace].wip     = false;
+        state[namespace].err     = err;
+        state[namespace].request = null;
       }
     },
 
@@ -315,9 +317,10 @@ const loadLanguageStats = async (dispatch, params, namespace, dataL = {}, isPrep
  * Counts of units (and collections, labels with countC, countL) by filter
  * value. params: the page's base params (a topic, a content type...).
  * isPrepare: counts without the current filters, to build the filter lists.
+ * The counts for the current filters are not asked again when the latest
+ * request was the same: no filter selected, right after isPrepare.
  */
 export const loadStats = (namespace, params, options = {}) => async (dispatch, getState) => {
-  dispatch(actions.fetchStats(namespace, params, options));
   const { isPrepare }                   = options;
   let { countC = false, countL = false } = options;
 
@@ -345,14 +348,19 @@ export const loadStats = (namespace, params, options = {}) => async (dispatch, g
     }
   });
 
+  filterParams  = { ...defaultStatParams, ...filterParams, for_filter: true };
+  const countCU = !filterParams.location;
+  countC        = countC && !filterParams.person;
+  countL        = countL && !filterParams.person;
+
+  const request = JSON.stringify([filterParams, countC, countL, lessonAsCollection]);
+  if (!isPrepare && getState().filtersAside[namespace]?.request === request) {
+    return;
+  }
+
+  dispatch(actions.fetchStats(namespace, request));
+
   try {
-    filterParams.for_filter = true;
-
-    filterParams  = { ...defaultStatParams, ...filterParams };
-    const countCU = !filterParams.location;
-    countC        = countC && !filterParams.person;
-    countL        = countL && !filterParams.person;
-
     const requests = [];
     countCU && requests.push(Api.unitsStats({ ...filterParams, with_languages: false }));
     countC && requests.push(Api.collectionsStats({ id: filterParams.collection, ...filterParams, with_languages: false }));
