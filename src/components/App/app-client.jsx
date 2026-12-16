@@ -6,6 +6,7 @@ import { getDeviceInfo } from '../../helpers/deviceInfo';
 import { CreateAbTesting } from '../../helpers/ab-testing';
 import ClientChronicles from '../../helpers/clientChronicles';
 import { DEFAULT_UI_LANGUAGE } from '../../helpers/consts';
+import { replayEarlyClick } from '../../helpers/earlyClick';
 import { initializeI18n } from '../../helpers/i18nnext';
 import { initKC } from '../../pkg/ksAdapter/adapter';
 import logger from '../../logger/logger.js';
@@ -54,6 +55,7 @@ async function buildApp(kcInfo = null) {
       abTesting={abTesting}
     />
   );
+  replayEarlyClick();
 
   return store;
 }
