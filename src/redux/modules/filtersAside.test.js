@@ -57,6 +57,52 @@ describe('filtersAside thunks', () => {
     expect(selectors.getTree(aside(s), 'topics', FN_TOPICS_MULTI)).toEqual([]);
   });
 
+  describe('loadStats for the current filters', () => {
+    const params = { content_type: ['CLIP'] };
+    const select = (s, values) => s.dispatch(filtersActions.setFilterValueMulti('topics', FN_PERSON, values));
+    const load   = (s, isPrepare = false) => s.dispatch(loadStats('topics', params, { isPrepare, countC: true }));
+
+    it('asks nothing when no filter is selected: isPrepare got the same counts', async () => {
+      server = mockServer([[/stats\//, { tags: { t1: 3 }, languages: {} }]]);
+      const s = store();
+      await load(s, true);
+      const calls = server.calls.length;
+
+      await load(s);
+
+      expect(server.calls).toHaveLength(calls);
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(6);
+    });
+
+    it('asks again when a filter is selected, and when it is cleared', async () => {
+      server = mockServer([
+        [/stats\/.*person=p1/, { tags: { t1: 1 }, languages: {} }],
+        [/stats\//, { tags: { t1: 3 }, languages: {} }]
+      ]);
+      const s = store();
+      await load(s, true);
+
+      select(s, ['p1']);
+      await load(s);
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(1);
+
+      select(s, []);
+      await load(s);
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(6);
+    });
+
+    it('asks again after a failure', async () => {
+      server = mockServer([[/stats\//, () => Promise.reject(new TypeError('network'))]]);
+      const s = store();
+      await load(s, true);
+      const calls = server.calls.length;
+
+      await load(s);
+
+      expect(server.calls.length).toBeGreaterThan(calls);
+    });
+  });
+
   it('loadElasticStats keeps the latest request\'s answer', async () => {
     let releaseFirst;
     server = mockServer([
