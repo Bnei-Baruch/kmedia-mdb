@@ -317,11 +317,12 @@ export const buildSingleMediaPlaylist = cuId => async (dispatch, getState, { his
 const myPlaylistData = async (dispatch, getState, id) => {
   const { key } = getMyItemKey(MY_NAMESPACE_PLAYLISTS, { id });
   const item    = () => mySelectors.getItemByKey(getState().my, MY_NAMESPACE_PLAYLISTS, key);
-  if (!item()) {
+  // The list of playlists stores them without their items.
+  if (!item()?.items) {
     await dispatch(loadMyOne(MY_NAMESPACE_PLAYLISTS, { id }));
   }
 
-  return item() || { err: mySelectors.getErr(getState().my, MY_NAMESPACE_PLAYLISTS) };
+  return item()?.items ? item() : { err: mySelectors.getErr(getState().my, MY_NAMESPACE_PLAYLISTS) };
 };
 
 const myReactionsData = async (dispatch, getState) => {

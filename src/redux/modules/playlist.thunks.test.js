@@ -2,8 +2,10 @@ import { createMemoryHistory } from 'history';
 
 import { createStore } from '../createStore';
 import { actions as authActions } from './auth';
+import { loadMy } from './my';
 import { actions as settingsActions } from './settings';
 import { buildMyPlaylist, buildPlaylist, buildSingleMediaPlaylist, loadMoreItems } from './playlist';
+import { MY_NAMESPACE_PLAYLISTS } from '../../helpers/consts';
 import { mockServer, reply } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
 
@@ -138,6 +140,35 @@ describe('playlist thunks', () => {
 
     expect(playlist(s).playlist.map(x => x.id)).toEqual(['u1_0', 'u1_1']);
     expect(playlist(s).info).toMatchObject({ id: 'u1_1', cuId: 'u1', name: 'Mine', isMy: true, baseLink: '/playlists/5' });
+  });
+
+  describe('buildMyPlaylist of a playlist known from the list, which has no items', () => {
+    const build = async answer => {
+      server = mockServer([
+        [/rest\/playlists\?/, { total: 1, items: [{ id: 5, name: 'Mine', total_items: 1, items: null }] }],
+        [/rest\/playlists\/5\?/, answer],
+        [/content_units\?/, { content_units: [unit('u1')] }],
+        [/labels\?/, { labels: [] }]
+      ]);
+      const s = store('/en/playlists/5');
+      s.dispatch(authActions.updateToken('tkn'));
+      await s.dispatch(loadMy(MY_NAMESPACE_PLAYLISTS, {}));
+      await s.dispatch(buildMyPlaylist('5'));
+      return s;
+    };
+
+    it('loads its items', async () => {
+      const s = await build({ id: 5, name: 'Mine', items: [{ content_unit_uid: 'u1' }] });
+
+      expect(playlist(s).info).toMatchObject({ pId: '5', cuId: 'u1', isReady: true });
+      expect(playlist(s).playlist.map(x => x.id)).toEqual(['u1_0']);
+    });
+
+    it('a failure is an error, not an empty playlist', async () => {
+      const s = await build(reply(500, {}));
+
+      expect(playlist(s).info).toMatchObject({ pId: '5', isReady: false, wip: false, err: { status: 500 } });
+    });
   });
 
   it.each([
