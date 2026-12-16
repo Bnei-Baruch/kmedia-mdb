@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import CopyToClipboard from '../../../../shared/CopyToClipboard';
 import { Popover } from '@headlessui/react';
+import ToolbarPopoverButton from '../ToolbarPopoverButton';
 import { useSelector } from 'react-redux';
 
 import ShareBar from '../../../../Share/ShareBar';
@@ -45,12 +46,12 @@ const ShareScanBtn = () => {
 
   return (
     <Popover className="share-bar relative">
-      <Popover.Button as="div">
+      <ToolbarPopoverButton textKey="share">
         <ScanBtnTpl
           icon="share"
           textKey="share"
         />
-      </Popover.Button>
+      </ToolbarPopoverButton>
       <Popover.Panel className="absolute z-10 mt-2">
         <ShareBar
           url={url}

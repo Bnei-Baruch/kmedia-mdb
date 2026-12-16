@@ -19,7 +19,7 @@ const Login = () => {
 
   const renderAccount = () => (
     <Popover className="relative">
-      <PopoverButton as="div" className="auth-button">
+      <PopoverButton as="div" role="button" tabIndex={0} aria-label={user?.name} className="auth-button">
         {nameLetter}
       </PopoverButton>
       <PopoverPanel

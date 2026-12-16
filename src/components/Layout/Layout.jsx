@@ -70,10 +70,10 @@ const Layout = ({ playerContainer }) => {
         </div>
       </div>
       <div className="layout__main">
-        <div className="layout__content">
+        <main className="layout__content">
           <DownloadTrim />
           <KmediaRouters playerContainer={playerContainer} />
-        </div>
+        </main>
         <Footer />
       </div>
       <DonationPopup />
