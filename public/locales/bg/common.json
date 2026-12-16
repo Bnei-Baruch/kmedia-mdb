@@ -281,8 +281,7 @@
   "search": {
     "header": {
       "text": "Резултати от търсенето",
-      "subtext": "",
-      "description": "Резултати от търсенето за „{{query}}“ в архива на Kabbalah Media: уроци, програми, текстове и музика."
+      "subtext": ""
     },
     "topNote": {
       "tip": "Съвет",
@@ -599,8 +598,7 @@
   "music": {
     "header": {
       "text": "Музика",
-      "subtext": "",
-      "description": "Мелодии на Баал ХаСулам и Рабаш, песни и музика на Бней Барух: гледайте, слушайте и изтегляйте."
+      "subtext": ""
     }
   },
   "simple-mode": {
@@ -630,8 +628,7 @@
   "sketches": {
     "header": {
       "text": "Чертежи",
-      "subtext": "",
-      "description": "Чертежи и схеми от уроците по кабала на д-р Михаел Лайтман: разглеждайте и изтегляйте."
+      "subtext": ""
     }
   },
   "pages": {
@@ -641,8 +638,7 @@
         "lessons-collection": "Лекция(и)",
         "publications-collection": "Статия(и)",
         "event": "Събитие(я)"
-      },
-      "description": "{{name}}: цялата колекция в Kabbalah Media — гледайте, слушайте, четете и изтегляйте."
+      }
     },
     "unit": {
       "info": {
