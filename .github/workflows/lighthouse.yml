@@ -1,0 +1,73 @@
+name: Lighthouse
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: 'Pages to measure'
+        default: core
+        type: choice
+        options: [core, all]
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [desktop, mobile]
+
+    env:
+      # The build talks to the production backends, like a local `.env` (not committed)
+      REACT_APP_ENV: production
+      REACT_APP_BASE_URL: http://localhost:3001/
+      REACT_APP_LOCALES_BACKEND: http://localhost:3001/
+      REACT_APP_API_BACKEND: https://kabbalahmedia.info/backend/
+      REACT_APP_ASSETS_BACKEND: https://kabbalahmedia.info/assets/
+      REACT_APP_IMAGINARY_URL: https://kabbalahmedia.info/imaginary/
+      REACT_APP_CDN_URL: https://cdn.kabbalahmedia.info/
+      REACT_APP_CDN_HLS_URL: https://cdn.kab.info/
+      REACT_APP_PUBLIC_BASE: https://kabbalahmedia.info/
+      REACT_APP_PERSONAL_API_BACKEND: https://kabbalahmedia.info/backend/my/
+      REACT_APP_FEED: https://kabbalahmedia.info/feed_api/
+      REACT_APP_CHRONICLES_BACKEND: https://chronicles.kli.one/
+      REACT_APP_FILE_TRIMMER_API: https://trim.kab.sh/rest/trim
+      REACT_APP_MDB_REST_API_URL: https://kabbalahmedia.info/mdb-api/
+      LHCI_BASE_URL: http://localhost:3001
+      LHCI_PRESET: ${{ matrix.preset }}
+      LHCI_ROUTES: ${{ inputs.routes || 'core' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: corepack enable && yarn install --immutable
+
+      - run: yarn build
+
+      - name: Start production server
+        run: |
+          NODE_ENV=production node server/app-server.mjs > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3001/en/ && exit 0; sleep 2; done
+          cat server.log; exit 1
+
+      - name: Lighthouse CI
+        run: yarn lhci autorun
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ matrix.preset }}
+          path: .lighthouseci/
+          retention-days: 14

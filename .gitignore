@@ -58,3 +58,6 @@ e2e/snapshots/
 
 # the project uses yarn (yarn.lock); npm lockfiles are not used
 package-lock.json
+
+# Lighthouse CI results
+.lighthouseci/
