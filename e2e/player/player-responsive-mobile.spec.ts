@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { PlayerPage } from '../pages/PlayerPage';
 
 // Runs only on mobile-en and mobile-he (playwright.config.ts ignores *-desktop.spec.ts on mobile)

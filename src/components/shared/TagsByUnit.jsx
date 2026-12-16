@@ -45,7 +45,8 @@ const TagsByUnit = ({ id }) => {
   const scrollRight = () => nodeRef.current.scrollLeft -= 300;
 
   return (
-    <div className="unit-tags-bar print:hidden!">
+    // <nav>: links to topics, not part of the text (Chrome's Reading mode skips it).
+    <nav aria-label={t('messages.unit-tags')} className="unit-tags-bar print:hidden!">
       <div className="unit-tags-title">{t('messages.unit-tags')}:</div>
       {
         showArrow > 0 && (
@@ -74,7 +75,7 @@ const TagsByUnit = ({ id }) => {
           </div>
         )
       }
-    </div >
+    </nav>
   );
 };
 

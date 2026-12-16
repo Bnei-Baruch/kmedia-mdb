@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SectionListPage } from '../pages/SectionListPage';
 
 // World Kabbalah Convention "Gathering in Tens" (May 2026) — congress in production data

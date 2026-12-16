@@ -25,8 +25,9 @@ const StickyToolbar = ({ breadcrumb, toolbar }) => {
     );
   }
 
+  // <header>: page controls, not text. Chrome's Reading mode and other readers skip it.
   return (
-    <div className={
+    <header className={
       clsx('stick_toolbar no_print', {
         'stick_toolbar_unpinned': scrollDir === 1 || scrollDir === 2,
         'stick_toolbar_pinned': scrollDir === -1,
@@ -36,7 +37,7 @@ const StickyToolbar = ({ breadcrumb, toolbar }) => {
     }>
       {breadcrumb}
       {toolbar}
-    </div>
+    </header>
   );
 };
 

@@ -277,6 +277,52 @@
   }
 }
 
+// Tailwind Preflight drops list markers and indents: the footnotes (<ol>) of a
+// source lost their numbers. :where() keeps this weaker than a text's own classes.
+// Preflight also beats the type attribute (<ol type="a">), so map it here.
+:where(#roodNodeOfShareText) {
+  ol,
+  ul {
+    padding-inline-start: 2em;
+  }
+
+  ol:not([type]),
+  ol[type="1"] {
+    list-style-type: decimal;
+  }
+
+  // HTML matches type without case, so a/A and i/I differ only where the
+  // case-sensitive s flag works (Firefox); elsewhere both get the lower case.
+  ol[type="a"] {
+    list-style-type: lower-alpha;
+  }
+
+  ol[type="i"] {
+    list-style-type: lower-roman;
+  }
+
+  ol[type="A" s] {
+    list-style-type: upper-alpha;
+  }
+
+  ol[type="I" s] {
+    list-style-type: upper-roman;
+  }
+
+  ul:not([type]),
+  ul[type="disc"] {
+    list-style-type: disc;
+  }
+
+  ul[type="circle"] {
+    list-style-type: circle;
+  }
+
+  ul[type="square"] {
+    list-style-type: square;
+  }
+}
+
 #roodNodeOfShareText {
   font-size: 20px;
 
@@ -822,13 +868,26 @@
   }
 }
 
+// The popup follows the text theme: .sources-settings alone is white, and in
+// the dark theme the items inherited its light text.
+.text__language_popup .sources-settings {
+  @include theme_bg;
+  @include theme_color;
+  @include theme_stroke;
+
+  // The light shadow glows around the popup on a dark page.
+  .is-dark & {
+    box-shadow: none;
+  }
+}
+
 .text__language_popup .menu {
   max-height: 60VH;
   overflow: auto;
   margin: 14px 0;
 
   &>.item {
-    padding: 1.5em 1em;
+    padding: 10px 16px;
     border-bottom: 1px solid colors-helpers.$light-stroke;
     font-size: 16px;
 

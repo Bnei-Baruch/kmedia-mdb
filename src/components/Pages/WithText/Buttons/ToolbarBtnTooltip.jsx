@@ -53,7 +53,8 @@ const ToolbarBtnTooltip = ({ textKey, disabled, icon, className: extraClass, act
         {icon}
         {content}
       </As>
-      {!disabled && (
+      {/* Hidden while its popup is open, so it doesn't cover the popup. */}
+      {!disabled && !active && (
         <div
           className="absolute top-full left-1/2 -translate-x-1/2 mt-1 hidden group-hover:block rounded bg-gray-800 px-2 py-1 text-xs text-white whitespace-nowrap z-10 pointer-events-none"
           dir={dir}

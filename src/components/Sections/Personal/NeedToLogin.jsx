@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { login } from '../../../pkg/ksAdapter/adapter';
 import { settingsGetUIDirSelector, authGetUserSelector } from '../../../redux/selectors';
+import { LoadingSplash } from '../../shared/Splash/Splash';
 
 const ShowNeedToLogin = () => {
   const { t } = useTranslation();
@@ -29,9 +30,22 @@ const ShowNeedToLogin = () => {
   );
 };
 
+const LoginStatusLoading = () => {
+  const { t } = useTranslation();
+  return <LoadingSplash text={t('messages.loading')} subtext={t('messages.loading-subtext')}/>;
+};
+
+// The server does not know a visitor's login, while the browser does already when it
+// hydrates (initKC runs first). So the server and the hydrating render both show
+// a loading state: the markup matches, and a logged-in user sees no login prompt.
 const NeedToLogin = () => {
-  const user = useSelector(authGetUserSelector);
-  return useMemo(() => !user ? <ShowNeedToLogin/> : null, [user]);
+  const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const user     = useSelector(authGetUserSelector);
+
+  return useMemo(() => {
+    if (!isClient) return <LoginStatusLoading/>;
+    return !user ? <ShowNeedToLogin/> : null;
+  }, [isClient, user]);
 };
 
 export default NeedToLogin;

@@ -10,10 +10,15 @@ const useBuildMyPlaylist = () => {
   const { id }   = useParams();
   const location = useLocation();
 
-  const { pId, id: itemId, wip } = useSelector(playlistGetInfoSelector);
-  const items                    = useSelector(playlistGetPlaylistSelector);
+  const { pId, id: itemId, wip, err } = useSelector(playlistGetInfoSelector);
+  const items                         = useSelector(playlistGetPlaylistSelector);
 
   const dispatch = useDispatch();
+
+  // Coming back to a list that had nothing to play tries again.
+  useEffect(() => {
+    dispatch(actions.forgetFailure());
+  }, [dispatch]);
 
   useEffect(() => {
     if (id !== pId && !wip) {
@@ -32,7 +37,7 @@ const useBuildMyPlaylist = () => {
     }
   }, [items, itemId, location, dispatch]);
 
-  return items.length === 0;
+  return { isEmpty: items.length === 0, err };
 };
 
 export default useBuildMyPlaylist;

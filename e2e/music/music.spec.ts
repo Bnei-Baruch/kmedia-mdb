@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { SectionListPage } from '../pages/SectionListPage';
 
 // "Songs - World Kabbalah Convention" — songs collection in production data

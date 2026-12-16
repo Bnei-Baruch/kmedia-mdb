@@ -26,31 +26,30 @@ const DownloadTrimItem = ({ item, pos }) => {
         {`${pos}. ${name}`}
       </div>
       <div className={`${isMobile ? 'flex-[5]' : 'flex-[3]'} flex items-center justify-end gap-2`}>
-        <Popover className="relative inline-block">
-          <PopoverButton
-            as="div"
-            className="inline-block cursor-default"
-            onMouseEnter={() => setShowTooltip(true)}
-            onMouseLeave={() => setShowTooltip(false)}
+        {/* Not a Headless UI PopoverButton: its onClick calls preventDefault(),
+            which cancels the link navigation and breaks the download. */}
+        <div
+          className="relative inline-block"
+          onMouseEnter={() => setShowTooltip(true)}
+          onMouseLeave={() => setShowTooltip(false)}
+        >
+          <a
+            href={download}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center px-2 py-1 border border-blue-500 text-blue-500 rounded hover:bg-blue-50"
           >
-            <a
-              href={download}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center px-2 py-1 border border-blue-500 text-blue-500 rounded hover:bg-blue-50"
-            >
-              <Icon icon={faDownload} />
-            </a>
-          </PopoverButton>
+            <Icon icon={faDownload} />
+          </a>
           {showTooltip && (
-            <PopoverPanel
-              static
+            <div
+              role="tooltip"
               className="absolute z-50 bottom-full mb-1 left-1/2 -translate-x-1/2 rounded bg-gray-800 text-white shadow-lg px-2 py-1 text-xs whitespace-nowrap"
             >
               {t('player.download.download-button')}
-            </PopoverPanel>
+            </div>
           )}
-        </Popover>
+        </div>
         <Popover className="relative inline-block">
           <PopoverButton as="div" className="inline-block">
             <CopyToClipboard text={link} onCopy={handleCopy}>

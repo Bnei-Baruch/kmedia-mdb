@@ -27,7 +27,7 @@ const BreadcrumbTextPage = () => {
   );
 
   return (
-    <div className="text_toolbar__breadcrumb no_print">
+    <nav aria-label="breadcrumb" className="text_toolbar__breadcrumb no_print">
       <Link to={'sources/'}>
         {t('nav.sidebar.sources')}
       </Link>
@@ -39,7 +39,7 @@ const BreadcrumbTextPage = () => {
       <div>
         {current?.name}
       </div>
-    </div>
+    </nav>
   );
 };
 

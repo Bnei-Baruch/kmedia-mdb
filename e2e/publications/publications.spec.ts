@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { PublicationsPage, PUBLICATIONS_TABS } from '../pages/PublicationsPage';
 
 test.describe('Publications main page', () => {
