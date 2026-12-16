@@ -4,7 +4,7 @@ import { createStore } from '../createStore';
 import { actions as authActions } from './auth';
 import { actions as settingsActions } from './settings';
 import { buildMyPlaylist, buildPlaylist, buildSingleMediaPlaylist, loadMoreItems } from './playlist';
-import { mockServer } from '../../testing/server';
+import { mockServer, reply } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
 
 const store = (path = '/en/lessons/cu/u0') => {
@@ -138,5 +138,24 @@ describe('playlist thunks', () => {
 
     expect(playlist(s).playlist.map(x => x.id)).toEqual(['u1_0', 'u1_1']);
     expect(playlist(s).info).toMatchObject({ id: 'u1_1', cuId: 'u1', name: 'Mine', isMy: true, baseLink: '/playlists/5' });
+  });
+
+  it.each([
+    ['a missing playlist', '5', [/rest\/playlists\/5\?/, reply(404, {})], { status: 404 }],
+    ['an empty playlist', '5', [/rest\/playlists\/5\?/, { id: 5, name: 'Mine' }], null],
+    ['no likes', 'reactions', [/rest\/reactions\?/, {}], null],
+    ['likes that did not load', 'reactions', [/rest\/reactions\?/, reply(500, {})], { status: 500 }]
+  ])('buildMyPlaylist ends with nothing to play: %s', async (_, pId, route, err) => {
+    server  = mockServer([route]);
+    const s = store(`/en/playlists/${pId}`);
+    s.dispatch(authActions.updateToken('tkn'));
+
+    await s.dispatch(buildMyPlaylist(pId));
+
+    expect(playlist(s).info).toMatchObject({ pId, isReady: false, wip: false });
+    if (err) expect(playlist(s).info.err).toMatchObject(err);
+    else expect(playlist(s).info.err).toBeNull();
+    expect(playlist(s).playlist).toEqual([]);
+    expect(server.calls).toHaveLength(1);
   });
 });
