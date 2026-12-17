@@ -42,6 +42,10 @@ const sortSources = items => {
   });
 };
 
+// TODO: don't keep byIdAZ in the store. It is a second full copy of the sources tree
+// (~660 KB of the ~1.4 MB window.__data on every SSR page) that only reorders children.
+// Derive it from byId when sortBy === 'AZ' (memoized selector), so it is never serialized:
+// pages get ~2x lighter for bots/agents. Check getSourceById/getPath and the sources pages.
 const prepareById = payload => {
   const book = JSON.parse(JSON.stringify(payload)); // Deep copy
   const byId = buildById(book);
