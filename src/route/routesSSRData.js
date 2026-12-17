@@ -32,6 +32,7 @@ import { selectSuitableLanguage } from '../helpers/language';
 import { getQuery } from '../helpers/url';
 import { filtersFromQuery, filtersTransformer } from '../filters';
 import { canonicalCollection, isEmpty } from '../helpers/utils';
+import { canonicalLink, getCuByCcuSkipPreparation } from '../helpers/links';
 import { musicApi } from '../redux/api/music';
 import { simpleModeApi } from '../redux/api/simpleMode';
 import { loadAbout, loadDoc2html, loadPerson } from '../redux/modules/assets';
@@ -247,12 +248,21 @@ export const playlistCollectionPage = (store, match) => {
   });
 };
 
+// The page only redirects (in the browser) to a part of today's lesson. A part chosen
+// without the viewer's history, the one the browser would pick, is offered as
+// store.ssrRedirect: the bot render answers with it as a 302 (see renderSSR).
 export const latestLesson = store =>
   store.dispatch(loadLatestLesson()).then(() => {
     const state = store.getState();
     const cID = mdbGetLastLessonIdSelector(state);
     const [c] = mdbGetCollectionByIdSelector(state, [cID]);
     if (!c?.cuIDs?.length) return null;
+
+    if (getCuByCcuSkipPreparation(c)) {
+      const { pathname, search } = canonicalLink(c);
+      store.ssrRedirect = `/${settingsGetUILangSelector(state)}${pathname}${search ? `?${search}` : ''}`;
+    }
+
     return store.dispatch(loadUnit(c.cuIDs[0]));
   });
 

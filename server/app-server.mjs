@@ -72,7 +72,13 @@ async function createServer() {
         ? await import(path.resolve(__dirname, '..', 'build/server/renderer.js'))
         : await vite.ssrLoadModule('/server/renderer.js');
 
-      const { html, status = 200, skipTransform } = await render(req);
+      const { html, status = 200, skipTransform, redirect } = await render(req);
+      if (redirect) {
+        // The target changes (today's lesson): never cache it, and never 301.
+        res.set('Cache-Control', 'no-store').redirect(302, redirect);
+        return;
+      }
+
       const appHtml = !isProd && !skipTransform
         ? await vite.transformIndexHtml(url, html)
         : html;
