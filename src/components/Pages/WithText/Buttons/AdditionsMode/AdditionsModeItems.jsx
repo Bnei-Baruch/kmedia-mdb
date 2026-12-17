@@ -41,7 +41,7 @@ const AdditionsModeItems = () => {
               key={key}
             >
               {t(`page-with-text.buttons.web.additions.${key}`)}
-              <span className="material-symbols-outlined">{iconsByMode[val]}</span>
+              <span className="material-symbols-outlined" data-icon={iconsByMode[val]} aria-hidden="true" />
             </button>
           )
           )

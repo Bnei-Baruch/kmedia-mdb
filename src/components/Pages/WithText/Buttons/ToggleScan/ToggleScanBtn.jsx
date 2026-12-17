@@ -40,7 +40,7 @@ const ToggleScanBtn = () => {
     <ScanZoomContext.Provider value={{ zoom, setZoom }}>
       <ToolbarBtnTooltip
         textKey="scan"
-        icon={<span className="material-symbols-outlined">image</span>}
+        icon={<span className="material-symbols-outlined" data-icon="image" aria-hidden="true" />}
         onClick={toggleOpen}
       />
       {open && container &&

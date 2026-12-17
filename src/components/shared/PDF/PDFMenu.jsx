@@ -72,7 +72,7 @@ const PDFMenu = ({ pageNumber, startsFrom, numPages, setPage, isTaas }) => {
   return (
     <div className="pdf_pagination">
       <button onClick={prevPage} disabled={pageNumber < 2 || !numPages}>
-        <span className="material-symbols-outlined">{`chevron_${isLtr ? 'left' : 'right'}`}</span>
+        <span className="material-symbols-outlined" data-icon={`chevron_${isLtr ? 'left' : 'right'}`} aria-hidden="true" />
         <span>{t('simple-mode.prev')}</span>
       </button>
       <div className="pdf_input_wrapper">
@@ -82,7 +82,7 @@ const PDFMenu = ({ pageNumber, startsFrom, numPages, setPage, isTaas }) => {
           onKeyDown={onKeyDown}
           placeholder={`${pageNumber}/${lastPage}`}
         />
-        <span onClick={handleSubmit} className="material-symbols-outlined cursor-pointer">search</span>
+        <span onClick={handleSubmit} className="material-symbols-outlined cursor-pointer" data-icon="search" />
       </div>
 
       <button
@@ -90,7 +90,7 @@ const PDFMenu = ({ pageNumber, startsFrom, numPages, setPage, isTaas }) => {
         disabled={pageNumber >= lastPage || !numPages}
       >
         <span>{t('simple-mode.next')}</span>
-        <span className="material-symbols-outlined">{`chevron_${isLtr ? 'right' : 'left'}`}</span>
+        <span className="material-symbols-outlined" data-icon={`chevron_${isLtr ? 'right' : 'left'}`} aria-hidden="true" />
       </button>
     </div>
   );

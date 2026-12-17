@@ -21,7 +21,7 @@ const NeedToLoginModal = () => {
             className="absolute top-2 end-2"
             onClick={handleClose}
           >
-            <span className="material-symbols-outlined">close</span>
+            <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
           </button>
           <NeedToLogin/>
         </Dialog.Panel>

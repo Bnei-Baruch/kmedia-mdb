@@ -9,9 +9,7 @@ const FilterHeader = ({ filterName, children }) => {
     <div className="filter_aside">
       <div className="title flex items-center justify-between">
         <span>{t(`filters.aside-filter.${filterName}`)}</span>
-        <span className="material-symbols-outlined text-[#2185d0] cursor-pointer text-[28px]! leading-[20px]! h-5" onClick={toggleOpen}>
-          {`arrow_drop_${open ? 'up' : 'down'}`}
-        </span>
+        <span className="material-symbols-outlined text-[#2185d0] cursor-pointer text-[28px]! leading-[20px]! h-5" onClick={toggleOpen} data-icon={`arrow_drop_${open ? 'up' : 'down'}`} />
       </div>
       {open && children}
     </div>

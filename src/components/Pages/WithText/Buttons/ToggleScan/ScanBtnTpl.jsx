@@ -15,7 +15,7 @@ const ScanBtnTpl = ({ onClick, icon, textKey, text }) => {
       className="scan_btn"
       onClick={handleClick}
     >
-      <span className="material-symbols-outlined">{icon}</span>
+      <span className="material-symbols-outlined" data-icon={icon} aria-hidden="true" />
       {text && text}
     </div>
   );

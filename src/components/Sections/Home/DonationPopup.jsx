@@ -101,7 +101,7 @@ function DonationPopup() {
               onClick={() => setOpen(false)}
               className="donate-button inline-flex items-center gap-2 px-6 py-2 rounded bg-brand-blue text-white hover:bg-blue-dark transition-colors"
             >
-              <span className="material-symbols-outlined text-base">favorite</span>
+              <span className="material-symbols-outlined text-base" data-icon="favorite" aria-hidden="true" />
               {` ${t('home.donate')} `}
             </a>
           </div>

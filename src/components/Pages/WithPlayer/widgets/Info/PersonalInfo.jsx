@@ -78,7 +78,7 @@ const PersonalInfo = ({ collection }) => {
               className="absolute top-2 end-2 cursor-pointer"
               onClick={() => setIsNeedLogin(false)}
             >
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </div>
             <NeedToLogin />
           </Dialog.Panel>
@@ -93,7 +93,7 @@ const PersonalInfo = ({ collection }) => {
             className="cursor-pointer flex items-center gap-1"
             onClick={() => toggleReaction(reaction)}
           >
-            <span className="material-symbols-outlined">{reaction ? 'favorite' : 'favorite_border'}</span>
+            <span className="material-symbols-outlined" data-icon={reaction ? 'favorite' : 'favorite_border'} aria-hidden="true" />
             <span>{reactionsCount}</span>
           </div>
         </div>

@@ -11,7 +11,7 @@ import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import ToolbarBtnTooltip, { ToolbarMenuContext } from './ToolbarBtnTooltip';
 import { isEmpty } from '../../../../helpers/utils';
 
-const icon = <span className="material-symbols-outlined">Translate</span>;
+const icon = <span className="material-symbols-outlined" data-icon="Translate" aria-hidden="true" />;
 
 const LanguageTextBtn = () => {
   const { t }    = useTranslation();

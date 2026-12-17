@@ -38,7 +38,7 @@ export const PlaylistItem = ({ item, t, asList = false }) => {
       <div className="my_playlist_item">
         <div className="over_layer">
           <h3>{item.total_items || 0}</h3>
-          <span className="material-symbols-outlined text-2xl">list</span>
+          <span className="material-symbols-outlined text-2xl" data-icon="list" aria-hidden="true" />
         </div>
         <UnitLogo unitId={item.poster_unit_uid || 'null'} width={165}/>
       </div>

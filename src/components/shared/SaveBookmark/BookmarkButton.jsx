@@ -35,7 +35,7 @@ const BookmarkButton = ({ source, disabled }) => {
         onClick={handleOpen}
         disabled={disabled}
       >
-        <span className="material-symbols-outlined text-base">bookmark</span>
+        <span className="material-symbols-outlined text-base" data-icon="bookmark" aria-hidden="true" />
       </button>
       <Dialog open={!!open} onClose={handleClose} className="relative" dir={dir}>
         <div className="fixed inset-0 bg-black/30" aria-hidden="true" />

@@ -131,14 +131,14 @@ const SearchOnPageBar = () => {
         disabled={noResults}
         onClick={handlePrev}
       >
-        <span className="material-symbols-outlined">keyboard_arrow_up</span>
+        <span className="material-symbols-outlined" data-icon="keyboard_arrow_up" aria-hidden="true" />
       </button>
       <button
         className="clear_button"
         disabled={noResults}
         onClick={handleNext}
       >
-        <span className="material-symbols-outlined">keyboard_arrow_down</span>
+        <span className="material-symbols-outlined" data-icon="keyboard_arrow_down" aria-hidden="true" />
       </button>
     </div>
   );

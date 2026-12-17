@@ -64,9 +64,7 @@ const PartOfDayFilterModal = ({ namespace, ct }) => {
             />
             {t(`filters.content-types.${CT_DAILY_LESSON}`)}
           </label>
-          <span className="filters-aside-ct__caret material-symbols-outlined text-[#2185d0]" onClick={toggleOpen}>
-            {caretIcon}
-          </span>
+          <span className="filters-aside-ct__caret material-symbols-outlined text-[#2185d0]" onClick={toggleOpen} data-icon={caretIcon} />
         </div>
         <span className="stat">
           {`(${stat})`}
@@ -97,7 +95,7 @@ const PartOfDayFilterModal = ({ namespace, ct }) => {
               className="absolute top-2 end-2 text-gray-400 hover:text-gray-600"
               onClick={toggleOpen}
             >
-              <span className="material-symbols-outlined">cancel</span>
+              <span className="material-symbols-outlined" data-icon="cancel" aria-hidden="true" />
             </button>
           </DialogPanel>
         </div>

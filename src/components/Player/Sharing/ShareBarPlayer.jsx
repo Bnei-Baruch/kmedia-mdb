@@ -85,7 +85,7 @@ const ShareBarPlayer = () => {
           trigger={
             <EmailShareButton url={url} subject={title} body={url}>
               <SocialBtn className="bg-gray-600">
-                <span className="material-symbols-outlined text-base">email</span>
+                <span className="material-symbols-outlined text-base" data-icon="email" aria-hidden="true" />
               </SocialBtn>
             </EmailShareButton>
           }

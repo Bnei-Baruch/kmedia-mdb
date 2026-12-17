@@ -29,7 +29,7 @@ const ZipFileModal = ({ id, path }) => {
       disabled={disabled}
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">chevron_left</span>
+      <span className="material-symbols-outlined" data-icon="chevron_left" aria-hidden="true" />
     </button>
   );
 
@@ -39,7 +39,7 @@ const ZipFileModal = ({ id, path }) => {
       disabled={disabled}
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">chevron_right</span>
+      <span className="material-symbols-outlined" data-icon="chevron_right" aria-hidden="true" />
     </button>
   );
 
@@ -48,7 +48,7 @@ const ZipFileModal = ({ id, path }) => {
       className="image-gallery-fullscreen-button bg-black text-white small px-3 py-1 rounded"
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">{isFullscreen ? 'compress' : 'expand'}</span>
+      <span className="material-symbols-outlined" data-icon={isFullscreen ? 'compress' : 'expand'} aria-hidden="true" />
     </button>
   );
 
@@ -68,7 +68,7 @@ const ZipFileModal = ({ id, path }) => {
               className="absolute top-2 end-2 text-gray-500 hover:text-black"
               onClick={() => setOpen(false)}
             >
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </button>
             <ImageGallery
               startIndex={items.length - 1}

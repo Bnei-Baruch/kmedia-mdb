@@ -60,7 +60,7 @@ const ShareTextBtn = () => {
           textKey="share"
           className="text_mark_on_select_btn"
           disabled={noFile}
-          icon={<span className="material-symbols-outlined">share</span>}
+          icon={<span className="material-symbols-outlined" data-icon="share" aria-hidden="true" />}
         />
       </Popover.Button>
       <Popover.Panel className="absolute z-10 end-0 mt-[10px] w-max bg-white rounded py-[11.66px] px-[14px] shadow-[0_2px_4px_0_rgba(34,36,38,.12),0_2px_10px_0_rgba(34,36,38,.15)]">

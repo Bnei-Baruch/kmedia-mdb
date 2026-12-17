@@ -19,7 +19,7 @@ const SearchOnPageBtn = () => {
       textKey="search"
       active={isSearch}
       onClick={handle}
-      icon={<span className="material-symbols-outlined">search</span>}
+      icon={<span className="material-symbols-outlined" data-icon="search" aria-hidden="true" />}
     />
   );
 };

@@ -43,7 +43,7 @@ const CopyLinkBtn = () => {
           textKey="copy-link"
           className="text_mark_on_select_btn"
           disabled={noFile}
-          icon={<span className="material-symbols-outlined">link</span>}
+          icon={<span className="material-symbols-outlined" data-icon="link" aria-hidden="true" />}
         />
       </CopyToClipboard>
       {open && (

@@ -40,7 +40,7 @@ const OriginalLanguage = ({ namespace }) => {
               className="clear_button text-[#2185d0] leading-[14px] inline-flex items-center"
               onClick={toggleShowAll}
             >
-              <span className="material-symbols-outlined text-[14px]! leading-[14px]! -ms-[3px] me-[6px] [font-variation-settings:'wght'_700]">{showAll ? 'remove' : 'add'}</span>
+              <span className="material-symbols-outlined text-[14px]! leading-[14px]! -ms-[3px] me-[6px] [font-variation-settings:'wght'_700]" data-icon={showAll ? 'remove' : 'add'} aria-hidden="true" />
               {t(`topics.show-${showAll ? 'less' : 'more'}`)}
             </button>
           }

@@ -19,6 +19,7 @@ import {
   textPageGetAdditionsModeSelector
 } from '../../../../redux/selectors';
 import NotFound from '../../../shared/NotFound';
+import Helmets from '../../../shared/Helmets';
 import { TEXT_PAGE_ADDITIONS_MODS } from '../../../../helpers/consts';
 
 const TextContentWeb = ({ playerPage }) => {
@@ -65,6 +66,7 @@ const TextContentWeb = ({ playerPage }) => {
 
   return (
     <div className={`text__content-wrapper is-${fontType} zoom_size_${!pdf ? zoomSize : 2}`}>
+      <Helmets.TextFile file={file}/>
       {
         additionsMode !== TEXT_PAGE_ADDITIONS_MODS.hideAll && (
           <div className="text__content-markers no_print">

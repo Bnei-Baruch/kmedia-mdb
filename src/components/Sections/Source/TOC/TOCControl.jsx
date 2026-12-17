@@ -13,7 +13,7 @@ const TocControl = ({ textKey }) => {
         className="toc_close p-1"
         onClick={handleClose}
       >
-        <span className="material-symbols-outlined">close</span>
+        <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
       </button>
     </div>
 

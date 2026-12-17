@@ -30,10 +30,10 @@ import { isLanguageRtl } from '../../helpers/i18n-utils';
 import { settingsGetUILangSelector } from '../../redux/selectors';
 
 const TITLES = {
-  first: <span className="material-symbols-outlined">keyboard_double_arrow_left</span>,
-  prev : <span className="material-symbols-outlined">chevron_left</span>,
-  next : <span className="material-symbols-outlined">chevron_right</span>,
-  last : <span className="material-symbols-outlined">keyboard_double_arrow_right</span>
+  first: <span className="material-symbols-outlined" data-icon="keyboard_double_arrow_left" aria-hidden="true" />,
+  prev : <span className="material-symbols-outlined" data-icon="chevron_left" aria-hidden="true" />,
+  next : <span className="material-symbols-outlined" data-icon="chevron_right" aria-hidden="true" />,
+  last : <span className="material-symbols-outlined" data-icon="keyboard_double_arrow_right" aria-hidden="true" />
 };
 
 const getTitle = titles => key => titles[key] || TITLES[key];

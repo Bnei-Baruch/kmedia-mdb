@@ -21,9 +21,7 @@ export const Splash = props => {
   return (
     <div className="splash">
       <h2 className="text-center">
-        <span className={`material-symbols-outlined ${colorClass} ${isLoading ? 'animate-spin' : ''}`}>
-          {mappedIcon}
-        </span>
+        <span className={`material-symbols-outlined ${colorClass} ${isLoading ? 'animate-spin' : ''}`} data-icon={mappedIcon} aria-hidden="true" />
         <div>
           {text}
           {subtext ? <div className="small text-gray-500" data-testid="header.subHeader">{subtext}</div> : null}

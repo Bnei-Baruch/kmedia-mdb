@@ -446,7 +446,7 @@ export const SearchResultManyItems = (
           </div>)
         }
         <div className="no-border  text-right w-full">
-          <span className="material-symbols-outlined text-base" style={{ display: 'inline' }}>task_alt</span>
+          <span className="material-symbols-outlined text-base" style={{ display: 'inline' }} data-icon="task_alt" aria-hidden="true" />
           <Link to={link} onClick={() => click(link)}><span>{`${t('search.showAll')} ${parts} ${t(`search.${resultsType}`)}`}</span></Link>
         </div>
       </div>
@@ -477,7 +477,7 @@ const renderSerie = (s, click, link, t) =>
       {s.name}
       &nbsp;
       <span className="margin-right-8 margin-left-8">
-        <span className="material-symbols-outlined text-base" style={{ display: 'inline-block' }}>task_alt</span>
+        <span className="material-symbols-outlined text-base" style={{ display: 'inline-block' }} data-icon="task_alt" aria-hidden="true" />
         {`${t('search.showAll')} ${s.cuIDs.length} ${t('pages.collection.items.lessons-collection')}`}
       </span>
     </Link>
@@ -595,9 +595,7 @@ export const SearchResultTweets = ({ source }) => {
     const pages         = new Array(numberOfPages).fill('a');
     const content       = pages.map((p, i) => (
       <button onClick={() => onScrollChange(i)} key={i} className="bg_transparent border-0 p-1 cursor-pointer">
-        <span className={`material-symbols-outlined text-blue-500 small`}>
-          {pageNo === i ? 'radio_button_checked' : 'radio_button_unchecked'}
-        </span>
+        <span className={`material-symbols-outlined text-blue-500 small`} data-icon={pageNo === i ? 'radio_button_checked' : 'radio_button_unchecked'} aria-hidden="true" />
       </button>
     ));
 
@@ -612,9 +610,7 @@ export const SearchResultTweets = ({ source }) => {
         className="scroll_tweets rounded-full border large px-2 py-1"
         style={{ [dir]: '5px' }}
       >
-        <span className="material-symbols-outlined">
-          {dir === 'left' ? 'chevron_left' : 'chevron_right'}
-        </span>
+        <span className="material-symbols-outlined" data-icon={dir === 'left' ? 'chevron_left' : 'chevron_right'} aria-hidden="true" />
       </button>
     );
   };
@@ -628,9 +624,7 @@ export const SearchResultTweets = ({ source }) => {
         className="scroll_tweets rounded-full border large px-2 py-1"
         style={{ [leftRight]: '5px' }}
       >
-        <span className="material-symbols-outlined">
-          {leftRight === 'left' ? 'chevron_left' : 'chevron_right'}
-        </span>
+        <span className="material-symbols-outlined" data-icon={leftRight === 'left' ? 'chevron_left' : 'chevron_right'} aria-hidden="true" />
       </button>
     );
   };

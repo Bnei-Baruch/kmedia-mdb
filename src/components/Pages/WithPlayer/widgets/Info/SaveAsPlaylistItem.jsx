@@ -91,7 +91,7 @@ const SaveAsPlaylistItem = ({ setModalMode, label, cuId: propCuId }) => {
               className="absolute top-2 end-2"
               onClick={handleCancel}
             >
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </button>
             <div className="p-4 pt-6 border-b border-gray-300 font-bold">{t('personal.addToPlaylist')}</div>
             <div className="p-4">
@@ -110,7 +110,7 @@ const SaveAsPlaylistItem = ({ setModalMode, label, cuId: propCuId }) => {
                     <AddPlaylistForm close={toggleNewPlaylist}/>
                   ) : (
                     <li key="add_playlist" className="flex items-center gap-2 py-1 cursor-pointer" onClick={toggleNewPlaylist}>
-                      <span className="material-symbols-outlined">add</span>
+                      <span className="material-symbols-outlined" data-icon="add" aria-hidden="true" />
                       <span>{t('personal.newPlaylist')}</span>
                     </li>
                   )

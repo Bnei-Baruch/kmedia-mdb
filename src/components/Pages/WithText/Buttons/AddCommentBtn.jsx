@@ -42,7 +42,7 @@ const AddCommentBtn = () => {
       className="text_mark_on_select_btn"
       onClick={handleOpen}
       active={status !== NOTE_STATUS.none}
-      icon={<span className="material-symbols-outlined">add_comment</span>}
+      icon={<span className="material-symbols-outlined" data-icon="add_comment" aria-hidden="true" />}
     />
   );
 };

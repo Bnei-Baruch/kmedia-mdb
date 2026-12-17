@@ -9,6 +9,7 @@ import ArticleUnit from './ArticleUnit';
 import NoIndex from './NoIndex';
 import JsonLd from './JsonLd';
 import WebSite from './WebSite';
+import TextFile from './TextFile';
 
 const Helmets = {
   TopMost,
@@ -22,6 +23,7 @@ const Helmets = {
   NoIndex,
   JsonLd,
   WebSite,
+  TextFile,
 };
 
 export default Helmets;

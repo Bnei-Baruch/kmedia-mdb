@@ -18,7 +18,7 @@ const ImageFileModal = ({ file }) => {
       className="image-gallery-fullscreen-button bg-black text-white small px-3 py-1 rounded"
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">{isFullscreen ? 'compress' : 'expand'}</span>
+      <span className="material-symbols-outlined" data-icon={isFullscreen ? 'compress' : 'expand'} aria-hidden="true" />
     </button>
   );
 
@@ -38,7 +38,7 @@ const ImageFileModal = ({ file }) => {
               className="absolute top-2 end-2 text-gray-500 hover:text-black"
               onClick={() => setOpen(false)}
             >
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </button>
             <ImageGallery
               ref={ref}

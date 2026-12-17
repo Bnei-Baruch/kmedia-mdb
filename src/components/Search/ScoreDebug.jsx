@@ -47,9 +47,8 @@ class ScoreDebug extends Component {
                   open[key].open = true;
                   this.updateOpen();
                 }}
-              >
-                add
-              </span>
+                data-icon="add"
+              />
             )
             : (
               <span
@@ -58,9 +57,8 @@ class ScoreDebug extends Component {
                   open[key].open = false;
                   this.updateOpen();
                 }}
-              >
-                remove
-              </span>
+                data-icon="remove"
+              />
             ))
         }
         <span>
@@ -93,12 +91,12 @@ class ScoreDebug extends Component {
           className="inline-flex items-center gap-1 bg-red-500 text-white px-3 py-1 rounded"
           onClick={() => this.setState({ open: true })}
         >
-          <span className="material-symbols-outlined text-base">science</span>
+          <span className="material-symbols-outlined text-base" data-icon="science" aria-hidden="true" />
           {score}
         </button>
         {explanation ? null : (
           <span data-tooltip="Explanations are null.">
-            <span className="material-symbols-outlined text-yellow-500 text-3xl">warning</span>
+            <span className="material-symbols-outlined text-yellow-500 text-3xl" data-icon="warning" aria-hidden="true" />
           </span>
         )}
         <Dialog open={open} onClose={() => this.setState({ open: false })} className="relative">
