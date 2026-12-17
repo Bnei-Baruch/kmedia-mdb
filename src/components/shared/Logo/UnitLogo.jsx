@@ -27,7 +27,7 @@ const makeImaginary = (cuId, cId, width, height) => {
     return { src, fallbacks };
   }
 
-  return { src: '/fake_image_url_for_show_fallback', fallbacks: [] };
+  return null;
 };
 
 const UnitLogo = props => {
@@ -46,11 +46,11 @@ const UnitLogo = props => {
 
   const sourcePath = useSelector(sourcesGetPathByIDSelector)(sourceId);
 
-  const { src, fallbacks } = showImg ?
-    makeImaginary(unitId, collectionId, width, height)
-    : { src: 'default', fallbacks: [] };
+  const fallback = (sourceId !== null && sourcePath?.length ? portraits[sourcePath[0].id] : fallbackImg) || 'default';
 
-  const fallback  = sourceId !== null && sourcePath && sourcePath.length ? portraits[sourcePath[0].id] : fallbackImg;
+  // Without an id there is nothing to ask imaginary for: show the fallback right away.
+  const { src, fallbacks } = (showImg && makeImaginary(unitId, collectionId, width, height))
+    || { src: fallback, fallbacks: ['default'] };
   const force16x9 = sourceId !== null ? 'true' : undefined;
 
   return (
@@ -60,7 +60,7 @@ const UnitLogo = props => {
       width={width}
       height={height}
       className={`unit-logo ${className} image`}
-      fallbackImage={[...fallbacks, fallback]}
+      fallbackImage={src === fallback ? fallbacks : [...fallbacks, fallback]}
       force16x9={force16x9}
     />
   );
