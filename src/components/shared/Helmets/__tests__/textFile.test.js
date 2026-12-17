@@ -3,16 +3,17 @@ import { textFileLinks } from '../TextFile';
 
 describe('textFileLinks', () => {
   it('links the clean html and the original docx', () => {
-    const file  = { id: 'JUV08Vhm', language: 'en', name: 'a.docx', mimetype: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+    // The text page keeps ext, not mimetype.
+    const file  = { id: 'JUV08Vhm', language: 'en', name: 'a.docx', ext: 'docx' };
     const links = textFileLinks(file);
-    expect(links.map(l => l.type)).toEqual(['text/html', file.mimetype]);
+    expect(links.map(l => l.type)).toEqual(['text/html', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
     expect(links[0].href).toMatch(/api\/doc2html\/JUV08Vhm$/);
     expect(links[1].href).toMatch(/JUV08Vhm\.docx$/);
     expect(links[0].hreflang).toBe('en');
   });
 
   it('links only the pdf when the text is a pdf', () => {
-    const links = textFileLinks({ id: 'vXsQGaXi', language: 'he', name: 'a.pdf', mimetype: 'application/pdf', isPdf: true });
+    const links = textFileLinks({ id: 'vXsQGaXi', language: 'he', name: 'a.pdf', ext: 'pdf', isPdf: true });
     expect(links).toHaveLength(1);
     expect(links[0]).toMatchObject({ type: 'application/pdf', hreflang: 'he' });
     expect(links[0].href).toMatch(/vXsQGaXi\.pdf$/);
