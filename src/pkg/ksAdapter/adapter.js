@@ -181,7 +181,9 @@ const healthCheckKC = async () => {
         throw new Error('keycloak server return bad response');
       }
 
-      return resp;
+      // Read the body: an unread one leaves the request open in Chrome, so the page
+      // never reaches network idle (Lighthouse: "page loaded too slowly").
+      return resp.text().then(() => resp);
     })
     .catch(err => {
       console.error('KC health check failed:', err.message || err);
