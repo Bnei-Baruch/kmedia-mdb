@@ -6,6 +6,7 @@ import { physicalFile } from '../../../../helpers/utils';
 import PDF from '../../../shared/PDF/PDF';
 import { startsFrom } from '../../../shared/PDF/helper';
 import NotFound from '../../../shared/NotFound';
+import Helmets from '../../../shared/Helmets';
 
 const TextContentMobile = ({ playerPage }) => {
   const { fontType, zoomSize } = useSelector(textPageGetSettings);
@@ -21,6 +22,7 @@ const TextContentMobile = ({ playerPage }) => {
 
   return (
     <div className={`is-${fontType} zoom_size_${isPdf ? 2 : zoomSize} webkit_text_size`}>
+      <Helmets.TextFile file={file}/>
       <div className="font_settings text__content">
         {
           !isPdf ? (
