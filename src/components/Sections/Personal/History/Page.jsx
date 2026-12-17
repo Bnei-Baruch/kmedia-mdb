@@ -86,7 +86,7 @@ const Page = ({ location }) => {
     <div className={'w-full md:p-4'}>
       <h2 className="my_header">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="material-symbols-outlined display-iblock">history</span>
+          <span className="material-symbols-outlined display-iblock" data-icon="history" aria-hidden="true" />
           {t('personal.history')}
         </div>
       </h2>

@@ -33,7 +33,7 @@ const NoteEditBtn = () => {
       className={`clear_button ${active ? 'active' : ''}`}
       onClick={handleEdit}
     >
-      <span className="material-symbols-outlined">edit</span>
+      <span className="material-symbols-outlined" data-icon="edit" aria-hidden="true" />
     </button>
   );
 };

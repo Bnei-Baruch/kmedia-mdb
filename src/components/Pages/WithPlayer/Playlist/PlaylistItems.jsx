@@ -57,7 +57,7 @@ const PlaylistItems               = () => {
               className="w-full flex items-center justify-center"
               onClick={() => handleLoadMore(-1)}
             >
-              <span className="material-symbols-outlined">arrow_upward</span>
+              <span className="material-symbols-outlined" data-icon="arrow_upward" aria-hidden="true" />
             </button>
           </div>
         )
@@ -88,7 +88,7 @@ const PlaylistItems               = () => {
               className="w-full flex items-center justify-center"
               onClick={() => handleLoadMore(1)}
             >
-              <span className="material-symbols-outlined">arrow_downward</span>
+              <span className="material-symbols-outlined" data-icon="arrow_downward" aria-hidden="true" />
             </button>
           </div>
         )

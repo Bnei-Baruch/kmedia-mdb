@@ -76,7 +76,7 @@ export const FullscreenBtn = ({ fullscreenRef }) => {
         position="top right"
         trigger={
           <div onClick={handleClick}>
-            <div className="material-symbols-outlined">{isFullScreen ? 'fullscreen_exit' : 'fullscreen'}</div>
+            <div className="material-symbols-outlined" data-icon={isFullScreen ? 'fullscreen_exit' : 'fullscreen'} aria-hidden="true" />
           </div>
         }/>
     </div>
@@ -103,7 +103,7 @@ export const ShareBtn = () => {
         content={t('player.controls.share')}
         trigger={
           <div onClick={handleOpen}>
-            <div className="material-symbols-outlined">share</div>
+            <div className="material-symbols-outlined" data-icon="share" aria-hidden="true" />
           </div>
         }
       />
@@ -128,7 +128,7 @@ export const SettingsBtn = () => {
         content={t('player.controls.settings')}
         trigger={
           <div onClick={handleOpen}>
-            <div className="material-symbols-outlined">settings</div>
+            <div className="material-symbols-outlined" data-icon="settings" aria-hidden="true" />
           </div>
         }
       />

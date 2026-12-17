@@ -72,7 +72,7 @@ const Download = props => {
       disabled={!path}
       onClick={() => downloadAsset(path, mimeType, downloadAllowed, filename)}
     >
-      <span className="material-symbols-outlined text-base">download</span>
+      <span className="material-symbols-outlined text-base" data-icon="download" aria-hidden="true" />
       {children}
     </button>,
     mountPoint,

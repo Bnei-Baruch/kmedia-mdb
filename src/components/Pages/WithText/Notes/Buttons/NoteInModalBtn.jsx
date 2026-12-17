@@ -31,7 +31,7 @@ const NoteInModalBtn = () => {
       className={`clear_button ${active ? 'active' : ''}`}
       onClick={handle}
     >
-      <span className="material-symbols-outlined">open_in_full</span>
+      <span className="material-symbols-outlined" data-icon="open_in_full" aria-hidden="true" />
     </button>
   );
 };

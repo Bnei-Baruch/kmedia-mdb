@@ -19,7 +19,7 @@ const LanguagesDropdown = ({ disabled, trigger, language, selected, asLink }) =>
       >
         {trigger || (
           <button disabled={disabled} className="flex items-center gap-1 px-2 py-1">
-            <span className="material-symbols-outlined small">arrow_drop_down</span>
+            <span className="material-symbols-outlined small" data-icon="arrow_drop_down" aria-hidden="true" />
           </button>
         )}
       </div>

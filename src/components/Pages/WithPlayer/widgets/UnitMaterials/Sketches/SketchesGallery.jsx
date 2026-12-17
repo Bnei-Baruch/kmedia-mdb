@@ -16,7 +16,7 @@ const SketchesGallery = ({ items }) => {
       disabled={disabled}
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">chevron_left</span>
+      <span className="material-symbols-outlined" data-icon="chevron_left" aria-hidden="true" />
     </button>
   );
 
@@ -26,7 +26,7 @@ const SketchesGallery = ({ items }) => {
       disabled={disabled}
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">chevron_right</span>
+      <span className="material-symbols-outlined" data-icon="chevron_right" aria-hidden="true" />
     </button>
   );
 
@@ -35,7 +35,7 @@ const SketchesGallery = ({ items }) => {
       className="image-gallery-fullscreen-button bg-black text-white px-2 py-1 rounded small"
       onClick={onClick}
     >
-      <span className="material-symbols-outlined">{isFullscreen ? 'fullscreen_exit' : 'fullscreen'}</span>
+      <span className="material-symbols-outlined" data-icon={isFullscreen ? 'fullscreen_exit' : 'fullscreen'} aria-hidden="true" />
     </button>
   );
 

@@ -17,7 +17,7 @@ const TocToggleBtn = ({ withText = true, textKey = 'toc' }) => {
 
   const handleTocIsActive = () => dispatch(actions.setTocIsActive());
 
-  const iconEl = <span className="material-symbols-outlined">view_list</span>;
+  const iconEl = <span className="material-symbols-outlined" data-icon="view_list" aria-hidden="true" />;
   if (isMobile) {
     const triggerProps = {
       className: 'clear_button',
@@ -52,7 +52,7 @@ const TocToggleBtn = ({ withText = true, textKey = 'toc' }) => {
       className={clsx('toc_trigger  bg-white p-1 inline-flex items-center gap-1', { 'flex_basis_150': !isMobile })}
       onClick={handleTocIsActive}
     >
-      <span className="material-symbols-outlined">view_list</span>
+      <span className="material-symbols-outlined" data-icon="view_list" aria-hidden="true" />
       <span>{t(`page-with-text.buttons.web.${textKey}`)}</span>
     </button>
   );

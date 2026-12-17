@@ -63,13 +63,13 @@ export class PlayerPage extends LessonItemPage {
   // Both use .controls__settings class — filter by icon text
   get settingsBtn() {
     return this.page.locator('.controls__settings').filter({
-      has: this.page.locator('.material-symbols-outlined', { hasText: 'settings' }),
+      has: this.page.locator('.material-symbols-outlined[data-icon="settings"]'),
     });
   }
 
   get shareBtn() {
     return this.page.locator('.controls__settings').filter({
-      has: this.page.locator('.material-symbols-outlined', { hasText: 'share' }),
+      has: this.page.locator('.material-symbols-outlined[data-icon="share"]'),
     });
   }
 

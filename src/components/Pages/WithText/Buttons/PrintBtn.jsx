@@ -7,7 +7,7 @@ const PrintBtn = () => {
   return (
     <ToolbarBtnTooltip
       textKey="print"
-      icon={<span className="material-symbols-outlined">print</span>}
+      icon={<span className="material-symbols-outlined" data-icon="print" aria-hidden="true" />}
       onClick={handlePrint}
       className="hidden xl:block"
     />

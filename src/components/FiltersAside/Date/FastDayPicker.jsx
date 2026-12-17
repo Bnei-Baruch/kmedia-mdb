@@ -162,9 +162,7 @@ class FastDayPicker extends Component {
               onKeyDown={this.handleKeyDown}
               onFocus={this.openPopup}
             />
-            <span className="material-symbols-outlined absolute ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none large">
-              calendar_month
-            </span>
+            <span className="material-symbols-outlined absolute ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none large" data-icon="calendar_month" aria-hidden="true" />
           </div>
         </div>
         {isOpen && (

@@ -70,7 +70,7 @@ const PrevBtn = ({ id }) => {
       className="prev-next-btn inline-flex items-center border border-gray-300 rounded p-1.5 bg-white hover:bg-gray-50"
     >
       <div className={btnContentClassName}>
-        <span className="material-symbols-outlined prev-next-btn-icon">{icon}</span>
+        <span className="material-symbols-outlined prev-next-btn-icon" data-icon={icon} aria-hidden="true" />
         {isMobile ? ('') : (<span>{t('buttons.previous-article')}</span>)}
       </div>
     </Link>
@@ -97,7 +97,7 @@ const NextBtn = ({ id }) => {
     >
       <div className={btnContentClassName}>
         {isMobile ? ('') : (<span>{t('buttons.next-article')}</span>)}
-        <span className="material-symbols-outlined prev-next-btn-icon">{icon}</span>
+        <span className="material-symbols-outlined prev-next-btn-icon" data-icon={icon} aria-hidden="true" />
       </div>
     </Link>
   );

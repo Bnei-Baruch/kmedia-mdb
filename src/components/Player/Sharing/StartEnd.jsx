@@ -45,7 +45,7 @@ const StartEnd = ({ action }) => {
             title={t('player.share.start-position')}
           >
             {isMobile
-              ? <span className="material-symbols-outlined text-base align-middle">horizontal_align_left</span>
+              ? <span className="material-symbols-outlined text-base align-middle" data-icon="horizontal_align_left" aria-hidden="true" />
               : t('player.share.start-position')}
           </button>
           <input
@@ -64,7 +64,7 @@ const StartEnd = ({ action }) => {
             title={t('player.share.end-position')}
           >
             {isMobile
-              ? <span className="material-symbols-outlined text-base align-middle">horizontal_align_right</span>
+              ? <span className="material-symbols-outlined text-base align-middle" data-icon="horizontal_align_right" aria-hidden="true" />
               : t('player.share.end-position')}
           </button>
           <input

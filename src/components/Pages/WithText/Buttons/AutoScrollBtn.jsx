@@ -77,7 +77,7 @@ const AutoScrollBtn = () => {
       <ToolbarBtnTooltip
         textKey="auto-scroll"
         active={isOpen || isScrolling}
-        icon={<span className="material-symbols-outlined auto-scroll-icon">slow_motion_video</span>}
+        icon={<span className="material-symbols-outlined auto-scroll-icon" data-icon="slow_motion_video" aria-hidden="true" />}
         onClick={() => {
           setIsOpen(true); calcNow();
         }}
@@ -88,26 +88,24 @@ const AutoScrollBtn = () => {
         <div className={`auto-scroll-panel${isRTL ? ' auto-scroll-panel--rtl' : ''}`}>
           <Tip isMobile={isMobileDevice} textKey="auto-scroll-close">
             <button className="auto-scroll-close" onClick={handleClose}>
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </button>
           </Tip>
 
           <div className="auto-scroll-player">
             <Tip isMobile={isMobileDevice} textKey="auto-scroll-skip-back">
               <button type="button" className="auto-scroll-skip" onClick={skipBackward}>
-                <span className="material-symbols-outlined">skip_previous</span>
+                <span className="material-symbols-outlined" data-icon="skip_previous" aria-hidden="true" />
               </button>
             </Tip>
             <Tip isMobile={isMobileDevice} textKey={isScrolling ? 'auto-scroll-pause' : 'auto-scroll-play'}>
               <button type="button" className="auto-scroll-play-btn" onClick={() => isScrolling ? pause() : start()}>
-                <span className="material-symbols-outlined">
-                  {isScrolling ? 'pause' : 'play_arrow'}
-                </span>
+                <span className="material-symbols-outlined" data-icon={isScrolling ? 'pause' : 'play_arrow'} aria-hidden="true" />
               </button>
             </Tip>
             <Tip isMobile={isMobileDevice} textKey="auto-scroll-skip-fwd">
               <button type="button" className="auto-scroll-skip" onClick={skipForward}>
-                <span className="material-symbols-outlined">skip_next</span>
+                <span className="material-symbols-outlined" data-icon="skip_next" aria-hidden="true" />
               </button>
             </Tip>
           </div>
@@ -123,7 +121,7 @@ const AutoScrollBtn = () => {
             <div className="auto-scroll-speed-controls">
               <Tip isMobile={isMobileDevice} textKey="auto-scroll-slower">
                 <button type="button" onClick={speedDown} disabled={wpm <= MIN_WPM}>
-                  <span className="material-symbols-outlined">remove</span>
+                  <span className="material-symbols-outlined" data-icon="remove" aria-hidden="true" />
                 </button>
               </Tip>
               <input
@@ -138,7 +136,7 @@ const AutoScrollBtn = () => {
               />
               <Tip isMobile={isMobileDevice} textKey="auto-scroll-faster">
                 <button type="button" onClick={speedUp} disabled={wpm >= MAX_WPM}>
-                  <span className="material-symbols-outlined">add</span>
+                  <span className="material-symbols-outlined" data-icon="add" aria-hidden="true" />
                 </button>
               </Tip>
             </div>

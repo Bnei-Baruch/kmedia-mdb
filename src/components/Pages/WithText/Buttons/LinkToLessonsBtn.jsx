@@ -20,7 +20,7 @@ const LinkToLessonsBtn = () => {
       textKey="lessons"
       as={Link}
       to={{ pathname: '/lessons', search: stringify({ [linkByCT[subject.type]]: subject.id }) }}
-      icon={<span className="material-symbols-outlined">subscriptions</span>}
+      icon={<span className="material-symbols-outlined" data-icon="subscriptions" aria-hidden="true" />}
     />
   );
 };

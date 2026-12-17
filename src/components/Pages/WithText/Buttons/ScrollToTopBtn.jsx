@@ -13,7 +13,7 @@ const ScrollToTopBtn = () => {
       onClick={handleScroll}
       className="text__scroll-top bg-blue-600 text-white rounded hover:bg-blue-700"
     >
-      <span className="material-symbols-outlined">arrow_upward</span>
+      <span className="material-symbols-outlined" data-icon="arrow_upward" aria-hidden="true" />
     </button>
   );
 };

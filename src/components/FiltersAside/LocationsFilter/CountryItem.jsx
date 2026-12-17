@@ -62,9 +62,7 @@ const CountryItem = ({ namespace, loc }) => {
             />
             <span className="tree_item_title">{desc}</span>
           </label>
-          <span className="filters-aside-ct__caret material-symbols-outlined text-blue-600" onClick={toggleOpen}>
-            {arrowIcon}
-          </span>
+          <span className="filters-aside-ct__caret material-symbols-outlined text-blue-600" onClick={toggleOpen} data-icon={arrowIcon} />
         </div>
         <span className="stat">{`(${stat})`}</span>
       </div>

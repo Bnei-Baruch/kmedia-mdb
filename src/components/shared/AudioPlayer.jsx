@@ -33,7 +33,7 @@ const AudioPlayer = ({ url }) => {
           <div>
             <div onClick={play} className="text_page__audio_btn">
               <span>{t(titleKey)}</span>
-              <span className="material-symbols-outlined">volume_up</span>
+              <span className="material-symbols-outlined" data-icon="volume_up" aria-hidden="true" />
             </div>
           </div>
         )

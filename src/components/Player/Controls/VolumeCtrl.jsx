@@ -45,7 +45,7 @@ const VolumeCtrl = () => {
           content={t('player.controls.mute')}
           trigger={
             <div onClick={handleMute}>
-              <div className="material-symbols-outlined">{`volume_${icon}`}</div>
+              <div className="material-symbols-outlined" data-icon={`volume_${icon}`} aria-hidden="true" />
             </div>
           }
         />

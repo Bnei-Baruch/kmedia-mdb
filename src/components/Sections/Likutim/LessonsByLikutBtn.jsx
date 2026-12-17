@@ -24,7 +24,7 @@ const LessonsByLikutBtn = () => {
     <ToolbarBtnTooltip
       textKey="lessons"
       disabled={isEmpty(lessons)}
-      icon={<span className="material-symbols-outlined">subscriptions</span>}
+      icon={<span className="material-symbols-outlined" data-icon="subscriptions" aria-hidden="true" />}
     />
   );
 

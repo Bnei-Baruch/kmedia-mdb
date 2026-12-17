@@ -51,7 +51,7 @@ const TagsByUnit = ({ id }) => {
       {
         showArrow > 0 && (
           <div onClick={scrollLeft}          >
-            <span className="material-symbols-outlined  text-blue-600">chevron_right</span>
+            <span className="material-symbols-outlined  text-blue-600" data-icon="chevron_right" aria-hidden="true" />
           </div>
         )
       }
@@ -71,7 +71,7 @@ const TagsByUnit = ({ id }) => {
       {
         showArrow > 0 && (
           <div onClick={scrollRight}>
-            <span className="material-symbols-outlined text-blue-600">chevron_left</span>
+            <span className="material-symbols-outlined text-blue-600" data-icon="chevron_left" aria-hidden="true" />
           </div>
         )
       }

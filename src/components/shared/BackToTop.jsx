@@ -39,7 +39,7 @@ const BackToTop = ({ isRTL }) => {
           onClick={handleBackToTop}
           style={style}
         >
-          <span className="material-symbols-outlined">arrow_upward</span>
+          <span className="material-symbols-outlined" data-icon="arrow_upward" aria-hidden="true" />
         </button>
       )}
     </>

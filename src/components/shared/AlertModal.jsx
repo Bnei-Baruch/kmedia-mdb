@@ -15,7 +15,7 @@ const AlertModal = ({ message, open, onClose }) => {
             className="absolute top-2 end-2 text-gray-400 hover:text-gray-600"
             aria-label="Close"
           >
-            <span className="material-symbols-outlined">close</span>
+            <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
           </button>
           <p>{message}</p>
         </DialogPanel>

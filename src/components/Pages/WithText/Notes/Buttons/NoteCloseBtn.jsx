@@ -14,7 +14,7 @@ const NoteCloseBtn = () => {
       className="clear_button"
       onClick={handleClose}
     >
-      <span className="material-symbols-outlined">close</span>
+      <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
     </button>
   );
 };

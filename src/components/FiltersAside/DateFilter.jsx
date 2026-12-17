@@ -139,7 +139,7 @@ const DateFilter = ({ namespace }) => {
           <div className="pb-[2px]">
             <div className="cursor-pointer flex items-center gap-1 leading-5" onClick={toggleDay}>
               {t('filters.date-filter.presets.CUSTOM_DAY')}
-              <span className="material-symbols-outlined text-[#2185d0] text-[20px]! leading-5! h-5">{iconName}</span>
+              <span className="material-symbols-outlined text-[#2185d0] text-[20px]! leading-5! h-5" data-icon={iconName} aria-hidden="true" />
             </div>
             {showDay && (
               <div className="mt-2">
@@ -155,7 +155,7 @@ const DateFilter = ({ namespace }) => {
           <div className="pt-[2px]">
             <div className="cursor-pointer flex items-center gap-1 leading-5" onClick={toggleRange}>
               {t('filters.date-filter.presets.CUSTOM_RANGE')}
-              <span className="material-symbols-outlined text-[#2185d0] text-[20px]! leading-5! h-5">{iconName}</span>
+              <span className="material-symbols-outlined text-[#2185d0] text-[20px]! leading-5! h-5" data-icon={iconName} aria-hidden="true" />
             </div>
             {showRange && (
               <div className="mt-2 flex flex-col gap-2">

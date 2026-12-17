@@ -12,7 +12,7 @@ const NoteRemoveBtn = () => {
       className="clear_button"
       onClick={handleRemove}
     >
-      <span className="material-symbols-outlined">delete</span>
+      <span className="material-symbols-outlined" data-icon="delete" aria-hidden="true" />
     </button>
   );
 };

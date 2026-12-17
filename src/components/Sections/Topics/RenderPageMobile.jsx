@@ -42,7 +42,7 @@ const RenderPageMobile = () => {
             className="absolute top-2 end-2 p-1"
             onClick={closeFilters}
           >
-            <span className="material-symbols-outlined">close</span>
+            <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
           </button>
           <div className="filters-aside-wrapper overflow-y-auto flex-1 p-4">
             <Filters
@@ -72,7 +72,7 @@ const RenderPageMobile = () => {
             <Fragment key={section.key}>
               {i > 0 && (
                 <li className="mx-1">
-                  <span className="material-symbols-outlined text-base">{breadCrumbIcon}</span>
+                  <span className="material-symbols-outlined text-base" data-icon={breadCrumbIcon} aria-hidden="true" />
                 </li>
               )}
               <li>
@@ -89,7 +89,7 @@ const RenderPageMobile = () => {
         className="float-right border border-gray-300 rounded px-3 py-1.5 bg-white hover:bg-gray-50"
         onClick={() => setOpenFilters(true)}
       >
-        <span className="material-symbols-outlined">filter_list</span>
+        <span className="material-symbols-outlined" data-icon="filter_list" aria-hidden="true" />
       </button>
       <hr />
       <FilterLabels namespace={`topics_${id}`} />

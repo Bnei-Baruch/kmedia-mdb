@@ -36,7 +36,7 @@ const CollectionPageHeader = ({ collection = null }) => {
                 className="inline-flex items-center justify-center w-[26px] h-[24px] bg-[#f2711c] rounded-[4px] hover:bg-[#f26202]"
                 href={getRSSLinkByTopic(collection.id, contentLanguages)}
               >
-                <span className="material-symbols-outlined text-white text-[14px]!">rss_feed</span>
+                <span className="material-symbols-outlined text-white text-[14px]!" data-icon="rss_feed" aria-hidden="true" />
               </a>
               <ShareForm collection={collection} />
               <div className="display-iblock">

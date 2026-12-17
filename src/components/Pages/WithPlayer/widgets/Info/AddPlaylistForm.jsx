@@ -47,13 +47,13 @@ const AddPlaylistForm = ({ close }) => {
             onClick={handleSaveNewPlaylist}
             disabled={!name}
           >
-            <span className="material-symbols-outlined small">check</span>
+            <span className="material-symbols-outlined small" data-icon="check" aria-hidden="true" />
           </button>
           <button
             className="px-2 py-1 rounded text-xl bg-gray-300"
             onClick={close}
           >
-            <span className="material-symbols-outlined small">close</span>
+            <span className="material-symbols-outlined small" data-icon="close" aria-hidden="true" />
           </button>
         </div>
       </li>

@@ -33,7 +33,7 @@ const ItemTemplate = ({ children, namespace, withSeeAll = false }) => {
     icon = iconByNamespace[namespace];
     marginClass = 'ms-2';
   } else {
-    icon = <span className="material-symbols-outlined">{iconByNamespace[namespace]}</span>;
+    icon = <span className="material-symbols-outlined" data-icon={iconByNamespace[namespace]} aria-hidden="true" />;
   }
 
   return (

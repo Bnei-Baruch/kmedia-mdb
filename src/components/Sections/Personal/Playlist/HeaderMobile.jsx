@@ -46,13 +46,13 @@ const PlaylistHeaderMobile = ({ confirmSuccess, save, playlist }) => {
         className="margin-right-8 margin-left-8 rounded bg-green-500 px-2 py-1 text-white"
         onClick={handleSave}
       >
-        <span className="material-symbols-outlined text-base">check</span>
+        <span className="material-symbols-outlined text-base" data-icon="check" aria-hidden="true" />
       </button>
       <button
         className="rounded border border-gray-300 px-2 py-1"
         onClick={toggleEditName}
       >
-        <span className="material-symbols-outlined text-base">close</span>
+        <span className="material-symbols-outlined text-base" data-icon="close" aria-hidden="true" />
       </button>
     </div>
   ) : <span className="vertical_bottom">{playlist.name}</span>;
@@ -69,7 +69,7 @@ const PlaylistHeaderMobile = ({ confirmSuccess, save, playlist }) => {
       <div className="summary-container">
         <div>
           <button className="clear_button margin-right-8 margin-left-8 border-none bg-transparent" onClick={toggleEditName}>
-            <span className="material-symbols-outlined text-2xl">edit</span>
+            <span className="material-symbols-outlined text-2xl" data-icon="edit" aria-hidden="true" />
           </button>
           <Dialog open={!!confirm} onClose={handleConfirmCancel} className="relative">
             <div className="fixed inset-0 bg-black/30" aria-hidden="true"/>
@@ -94,7 +94,7 @@ const PlaylistHeaderMobile = ({ confirmSuccess, save, playlist }) => {
             </div>
           </Dialog>
           <button className="clear_button border-none bg-transparent" onClick={remove}>
-            <span className="material-symbols-outlined text-2xl">delete</span>
+            <span className="material-symbols-outlined text-2xl" data-icon="delete" aria-hidden="true" />
           </button>
         </div>
         {
@@ -102,7 +102,9 @@ const PlaylistHeaderMobile = ({ confirmSuccess, save, playlist }) => {
             <button className="clear_button inline-flex items-center border-none bg-transparent">
               <span
                 className="material-symbols-outlined text-3xl margin-left-8 margin-right-8"
-              >play_circle</span>
+                data-icon="play_circle"
+                aria-hidden="true"
+              />
               {t('personal.playAll')}
             </button>
           </Link>

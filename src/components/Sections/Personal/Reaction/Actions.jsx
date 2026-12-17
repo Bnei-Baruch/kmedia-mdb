@@ -37,7 +37,7 @@ const Actions = ({ cuId, reaction }) => {
   return (
     <div className="relative inline-block cu_item_dropdown" ref={menuRef}>
       <button className="p-1" onClick={open ? handleClose : handleOpen}>
-        <span className="material-symbols-outlined">more_vert</span>
+        <span className="material-symbols-outlined" data-icon="more_vert" aria-hidden="true" />
       </button>
       {/* keep mounted when closed: the save-to-playlist modal lives inside */}
       <div className={`absolute end-0 z-10 mt-1 w-48 rounded border border-gray-200 bg-white shadow-lg ${open ? '' : 'hidden'}`}>
@@ -48,7 +48,7 @@ const Actions = ({ cuId, reaction }) => {
           className="flex w-full items-center gap-2 px-4 py-2 text-left small hover:bg-gray-100"
           onClick={removeItem}
         >
-          <span className="material-symbols-outlined text-base">cancel</span>
+          <span className="material-symbols-outlined text-base" data-icon="cancel" aria-hidden="true" />
           {t('personal.removeLike')}
         </button>
       </div>
