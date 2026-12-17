@@ -961,6 +961,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} دقيقة قراءة",
+    "updated-at": "تم التحديث: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "To all lessons on the article",

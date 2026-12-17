@@ -28,7 +28,8 @@ export function cuToSubject(cu, fileFilter = () => true) {
         id         : f.id,
         language   : f.language,
         type       : f.type,
-        insert_type: f.insert_type
+        insert_type: f.insert_type,
+        updated_at : f.updated_at
       };
 
       if (fileFilter(file)) {

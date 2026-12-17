@@ -966,6 +966,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} min de leitura",
+    "updated-at": "Atualizado: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "Para todas as lições do artigo",
