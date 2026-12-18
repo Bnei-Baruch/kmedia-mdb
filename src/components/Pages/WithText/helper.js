@@ -29,7 +29,7 @@ export function cuToSubject(cu, fileFilter = () => true) {
         language   : f.language,
         type       : f.type,
         insert_type: f.insert_type,
-        updated_at : f.updated_at
+        added_at : f.added_at
       };
 
       if (fileFilter(file)) {
