@@ -16,6 +16,7 @@ import {
 } from '../../../redux/selectors';
 import TagsByUnit from '../../shared/TagsByUnit';
 import AudioPlayer from '../../shared/AudioPlayer';
+import TextFileUpdatedAt from './TextFileUpdatedAt';
 import { LANGUAGE_LONG_TRANSLATION } from '../../../helpers/consts';
 
 const TextLayoutMobile = props => {
@@ -58,6 +59,9 @@ const TextLayoutMobile = props => {
         <StickyBreadcrumbMobile breadcrumb={breadcrumb} />
         <TagsByUnit id={subject.id}></TagsByUnit>
         <AudioPlayer />
+        <div className="text-file-meta">
+          <TextFileUpdatedAt />
+        </div>
         <TextContentMobile playerPage={playerPage} />
         {prevNext}
       </div>

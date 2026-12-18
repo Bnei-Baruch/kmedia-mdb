@@ -917,7 +917,14 @@
   min-width: 220px;
 }
 
-.reading-time-estimate {
+.text-file-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+
+.reading-time-estimate,
+.text-file-updated-at {
   color: #888;
   font-size: 16px;
   margin-top: 16px;
