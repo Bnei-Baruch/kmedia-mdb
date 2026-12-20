@@ -22,7 +22,8 @@ const NAMESPACE = 'app-client';
 async function buildApp(kcInfo = null) {
   const initialState = window.__data ? { ...window.__data } : {};
   if (kcInfo) {
-    initialState.auth = kcInfo;
+    // Keeps the server's likelyLoggedIn: the hydrating render must match the server's.
+    initialState.auth = { ...initialState.auth, ...kcInfo };
   }
 
   const history = createBrowserHistory();

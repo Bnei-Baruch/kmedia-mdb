@@ -191,8 +191,8 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
-  const initialState = { settings: initialSettings, ...extraInitialState };
+  const { settings: initialSettings, auth, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  const initialState = { settings: initialSettings, auth, ...extraInitialState };
 
   const store = createStore(initialState, history);
 
@@ -316,8 +316,8 @@ async function renderSSRStreamInLanguage(uiLang, req, res, extraInitialState) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
-  const initialState = { settings: initialSettings, ...extraInitialState };
+  const { settings: initialSettings, auth, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  const initialState = { settings: initialSettings, auth, ...extraInitialState };
 
   const store = createStore(initialState, history);
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);
