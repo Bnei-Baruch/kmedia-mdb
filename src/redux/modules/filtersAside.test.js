@@ -149,11 +149,12 @@ describe('filtersAside thunks', () => {
   // The data has a city named Turkey in the country Turkey.
   it('counts a city named as its country apart from the country, on every load', async () => {
     let antalya = 1;
+    let turkey  = 1;
     server = mockServer([
       [/stats\/c_class\?/, () => ({
         locations: {
           Antalya: { count: antalya, city: 'Antalya', country: 'Turkey' },
-          Turkey : { count: 1, city: 'Turkey', country: 'Turkey' },
+          Turkey : { count: turkey, city: 'Turkey', country: 'Turkey' },
           Haifa  : { count: 5, city: 'Haifa', country: 'Israel' }
         }
       })],
@@ -168,10 +169,13 @@ describe('filtersAside thunks', () => {
     expect([city('Turkey'), country('Turkey'), country('Israel')]).toEqual([1, 2, 5]);
 
     antalya = 3;
+    turkey  = 4;
     await s.dispatch(loadStats('events', { ...params, x: 1 }, { countC: true }));
-    await s.dispatch(loadStats('events', { ...params, x: 2 }, { countC: true }));
+    expect([city('Antalya'), city('Turkey'), country('Turkey'), country('Israel')]).toEqual([3, 4, 7, 5]);
 
-    expect([city('Antalya'), city('Turkey'), country('Turkey'), country('Israel')]).toEqual([3, 1, 4, 5]);
+    turkey = 0;
+    await s.dispatch(loadStats('events', { ...params, x: 2 }, { countC: true }));
+    expect([city('Antalya'), city('Turkey'), country('Turkey'), country('Israel')]).toEqual([3, 0, 3, 5]);
     expect(selectors.citiesByCountry(aside(s), 'events')('Turkey')).toEqual(['Antalya', 'Turkey']);
   });
 
