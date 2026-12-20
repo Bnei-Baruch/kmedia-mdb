@@ -292,13 +292,17 @@ const languagesOf = getState => {
   };
 };
 
-// Requests.get hands back an error answer too. Its body has no counts: every filter value would
-// show 0 and be disabled. Throw instead, so the counts on the page stay.
+// Requests.get hands back an error answer too, and undefined when there was no answer at all (a
+// network error). Neither has counts: every filter value would show 0 and be disabled. Throw
+// instead, so the counts on the page stay. null stands for a request that was not made.
 const assertAnswered = responses => {
-  const failed = responses.find(r => r && r.status >= 400);
-  if (failed) {
-    throw new Error(`Request failed with status code ${failed.status}`);
+  const failed = responses.findIndex(r => r === undefined || r?.status >= 400);
+  if (failed === -1) {
+    return;
   }
+
+  const { status } = responses[failed] ?? {};
+  throw new Error(status ? `Request failed with status code ${status}` : 'Request got no answer');
 };
 
 /*
