@@ -134,6 +134,45 @@ describe('filtersAside thunks', () => {
       expect(statsOf(s, 'topics', FN_LANGUAGES, 'he')).toBe(4);
     });
 
+    // A network error: Requests.get hands back undefined, not a response.
+    it('keeps the counts when a request gets no answer', async () => {
+      let down = false;
+      server = mockServer([
+        [/stats\/cu_class\?.*with_languages=false/, () => (down ? Promise.reject(new TypeError('network')) : { tags: { t1: 3 } })],
+        [/stats\//, { languages: { he: 2 } }]
+      ]);
+      const s = store();
+      await load(s, true);
+      const before = statsOf(s, 'topics', FN_TOPICS_MULTI, 't1');
+
+      down = true;
+      select(s, ['p1']);
+      await load(s);
+
+      expect(before).toBeGreaterThan(0);
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(before);
+      expect(selectors.getWipErr(aside(s), 'topics').err.message).toBe('Request got no answer');
+    });
+
+    it('keeps the languages counts when only their request gets no answer', async () => {
+      let down = false;
+      server = mockServer([
+        [/with_languages=true/, () => (down ? Promise.reject(new TypeError('network')) : { languages: { he: 2 } })],
+        [/person=p1/, { tags: { t1: 1 } }],
+        [/stats\//, { tags: { t1: 3 } }]
+      ]);
+      const s = store();
+      await load(s, true);
+
+      down = true;
+      select(s, ['p1']);
+      await load(s);
+
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(1);
+      expect(statsOf(s, 'topics', FN_LANGUAGES, 'he')).toBe(4);
+      expect(selectors.getWipErr(aside(s), 'topics').err.message).toBe('Request got no answer');
+    });
+
     it('asks again after a failure', async () => {
       server = mockServer([[/stats\//, () => Promise.reject(new TypeError('network'))]]);
       const s = store();
@@ -176,6 +215,20 @@ describe('filtersAside thunks', () => {
 
     expect(JSON.stringify(aside(s).search)).toContain('"a"');
     expect(selectors.getWipErr(aside(s), 'search').err).toBeTruthy();
+  });
+
+  it('loadElasticStats keeps the counts when the request gets no answer', async () => {
+    server = mockServer([
+      [/q=first/, { content_types: { a: 1 } }],
+      [/q=second/, () => Promise.reject(new TypeError('network'))]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadElasticStats('search', 'first'));
+    await s.dispatch(loadElasticStats('search', 'second'));
+
+    expect(JSON.stringify(aside(s).search)).toContain('"a"');
+    expect(selectors.getWipErr(aside(s), 'search').err.message).toBe('Request got no answer');
   });
 
   it('loadCollectionsByCt keeps the collections and their unit counts for the current filters', async () => {
