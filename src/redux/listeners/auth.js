@@ -12,8 +12,10 @@ export const startAuthListeners = startListening => startListening({
       return;
     }
 
+    // Secure only over https: the dev servers are plain http, where the browser drops a Secure cookie.
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = getState().auth.user
-      ? `${COOKIE_LOGGED_IN}=true; path=/; Max-Age=${30 * 24 * 60 * 60}; SameSite=Lax`
-      : `${COOKIE_LOGGED_IN}=; path=/; Max-Age=0; SameSite=Lax`;
+      ? `${COOKIE_LOGGED_IN}=true; path=/; Max-Age=${30 * 24 * 60 * 60}; SameSite=Lax${secure}`
+      : `${COOKIE_LOGGED_IN}=; path=/; Max-Age=0; SameSite=Lax${secure}`;
   }
 });

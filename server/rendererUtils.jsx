@@ -192,6 +192,7 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
   const cookies = cookieParse(req.headers.cookie || '');
 
   const { settings: initialSettings, auth, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  // The bot and embed renders pass their own auth (server/renderer.js): it replaces the cookie's guess.
   const initialState = { settings: initialSettings, auth, ...extraInitialState };
 
   const store = createStore(initialState, history);
@@ -317,6 +318,7 @@ async function renderSSRStreamInLanguage(uiLang, req, res, extraInitialState) {
   const cookies = cookieParse(req.headers.cookie || '');
 
   const { settings: initialSettings, auth, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  // The bot and embed renders pass their own auth (server/renderer.js): it replaces the cookie's guess.
   const initialState = { settings: initialSettings, auth, ...extraInitialState };
 
   const store = createStore(initialState, history);
