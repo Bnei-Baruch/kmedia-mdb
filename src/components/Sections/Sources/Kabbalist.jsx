@@ -68,8 +68,4 @@ const Kabbalist = ({ author: { name, full_name: fullName, children: volumes, id 
   );
 };
 
-Kabbalist.defaultProps = {
-  portrait: '',
-};
-
 export default Kabbalist;
