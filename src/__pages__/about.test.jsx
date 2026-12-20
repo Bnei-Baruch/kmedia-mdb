@@ -10,6 +10,13 @@ import { renderPage } from '../testing/renderPage';
 
 const aboutCalls = server => server.calls.filter(u => u.includes('cms.test/about?'));
 
+// Answers after a few ms: a page that asks again in a loop then shows as a call count, instead of
+// starving the test's timers until the worker runs out of memory.
+const slow = answer => () => new Promise((resolve, reject) => setTimeout(
+  () => (answer instanceof Error ? reject(answer) : resolve(answer)), 5
+));
+const down = () => new TypeError('network');
+
 const ssrState = async path => {
   const store = createStore(undefined, createMemoryHistory({ initialEntries: [path] }));
   store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
@@ -24,8 +31,8 @@ describe('About page', () => {
   // It asked again on every visit: the languages it compared with were undefined on the first render.
   it('uses the server\'s text, and asks again only when the content languages change', async () => {
     server = mockServer([
-      [/cms\.test\/about\?content_languages=he&/, { content: '<p>About in Hebrew</p>' }],
-      [/cms\.test\/about\?/, { content: '<p>About in Russian</p>' }]
+      [/cms\.test\/about\?content_languages=he&/, slow({ content: '<p>About in Hebrew</p>' })],
+      [/cms\.test\/about\?/, slow({ content: '<p>About in Russian</p>' })]
     ]);
     const preloadedState = await ssrState('/he/about');
     expect(aboutCalls(server)).toHaveLength(1);
@@ -41,14 +48,15 @@ describe('About page', () => {
     });
 
     expect(await screen.findByText('About in Russian')).toBeTruthy();
+    await new Promise(r => setTimeout(r, 100));
     expect(aboutCalls(server)).toHaveLength(2);
   });
 
   // The failure keeps the languages it was asked for, so the page does not ask again in a loop.
   it('a failure after a language change is asked once', async () => {
     server = mockServer([
-      [/cms\.test\/about\?content_languages=he&/, { content: '<p>About in Hebrew</p>' }],
-      [/cms\.test\/about\?/, () => Promise.reject(new TypeError('network'))]
+      [/cms\.test\/about\?content_languages=he&/, slow({ content: '<p>About in Hebrew</p>' })],
+      [/cms\.test\/about\?/, slow(down())]
     ]);
     const preloadedState = await ssrState('/he/about');
     const { store }      = renderPage(<AboutPage/>, { path: '/he/about', preloadedState });
@@ -61,5 +69,18 @@ describe('About page', () => {
     expect(aboutCalls(server)).toHaveLength(2);
     expect(store.getState().assets.about).toMatchObject({ wip: false, languages: ['ru'] });
     expect(store.getState().assets.about.err).toBeTruthy();
+  });
+
+  // The server render's request failed: the page has an error, no text, and its languages.
+  it('a failed server render is not asked again by the page', async () => {
+    server = mockServer([[/cms\.test\/about\?/, slow(down())]]);
+    const preloadedState = await ssrState('/he/about');
+    expect(preloadedState.assets.about).toMatchObject({ data: null, languages: ['he'] });
+    expect(preloadedState.assets.about.err).toBeTruthy();
+
+    renderPage(<AboutPage/>, { path: '/he/about', preloadedState });
+    await new Promise(r => setTimeout(r, 100));
+
+    expect(aboutCalls(server)).toHaveLength(1);
   });
 });
