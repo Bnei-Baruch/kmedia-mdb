@@ -75,7 +75,8 @@ const onFetchStatsSuccess = (state, { payload: { dataCU, dataC, dataL, namespace
             acc.tree.push(id);
           }
         });
-    } else {
+    } else if (fn !== FN_LANGUAGES) {
+      // Languages counts come in their own answer, later (loadLanguageStats).
       acc.tree.forEach(id => {
         acc.byId[id] = (dcu[id] || 0) + (dc[id] || 0) + (dl[id] || 0);
       });
@@ -193,11 +194,12 @@ const filtersAsideSlice = createSlice({
     },
 
     fetchStats       : {
-      prepare: (namespace, params, options = {}) => ({ payload: { namespace, params, options } }),
-      reducer: (state, { payload: { namespace } }) => {
+      prepare: (namespace, request) => ({ payload: { namespace, request } }),
+      reducer: (state, { payload: { namespace, request } }) => {
         const ns         = state[namespace] || {};
         ns.wip           = true;
         ns.err           = null;
+        ns.request       = request;
         state[namespace] = ns;
       }
     },
@@ -205,8 +207,9 @@ const filtersAsideSlice = createSlice({
     fetchStatsFailure: {
       prepare: (namespace, err) => ({ payload: { namespace, err } }),
       reducer: (state, { payload: { namespace, err } }) => {
-        state[namespace].wip = false;
-        state[namespace].err = err;
+        state[namespace].wip     = false;
+        state[namespace].err     = err;
+        state[namespace].request = null;
       }
     },
 
@@ -289,6 +292,15 @@ const languagesOf = getState => {
   };
 };
 
+// Requests.get hands back an error answer too. Its body has no counts: every filter value would
+// show 0 and be disabled. Throw instead, so the counts on the page stay.
+const assertAnswered = responses => {
+  const failed = responses.find(r => r && r.status >= 400);
+  if (failed) {
+    throw new Error(`Request failed with status code ${failed.status}`);
+  }
+};
+
 /*
  * Languages stats of units are slow, so they come after the rest.
  * dataL: the labels languages, when labels were counted.
@@ -301,6 +313,7 @@ const loadLanguageStats = async (dispatch, params, namespace, dataL = {}, isPrep
       countCU ? Api.unitsStats(params) : null,
       countC ? Api.collectionsStats({ ...params, id: params.collection }) : null
     ]);
+    !isPrepare && assertAnswered([resCU, resC]);
 
     const dataCU = countCU ? resCU.data.languages : undefined;
     const dataC  = countC ? resC.data.languages : undefined;
@@ -315,9 +328,12 @@ const loadLanguageStats = async (dispatch, params, namespace, dataL = {}, isPrep
  * Counts of units (and collections, labels with countC, countL) by filter
  * value. params: the page's base params (a topic, a content type...).
  * isPrepare: counts without the current filters, to build the filter lists.
+ * The counts for the current filters are not asked again when the latest
+ * request was the same: no filter selected, right after isPrepare.
+ * A failed answer keeps the counts there are; isPrepare has none yet, so it
+ * builds the lists from the answers that did come.
  */
 export const loadStats = (namespace, params, options = {}) => async (dispatch, getState) => {
-  dispatch(actions.fetchStats(namespace, params, options));
   const { isPrepare }                   = options;
   let { countC = false, countL = false } = options;
 
@@ -345,14 +361,19 @@ export const loadStats = (namespace, params, options = {}) => async (dispatch, g
     }
   });
 
+  filterParams  = { ...defaultStatParams, ...filterParams, for_filter: true };
+  const countCU = !filterParams.location;
+  countC        = countC && !filterParams.person;
+  countL        = countL && !filterParams.person;
+
+  const request = JSON.stringify([filterParams, countC, countL, lessonAsCollection]);
+  if (!isPrepare && getState().filtersAside[namespace]?.request === request) {
+    return;
+  }
+
+  dispatch(actions.fetchStats(namespace, request));
+
   try {
-    filterParams.for_filter = true;
-
-    filterParams  = { ...defaultStatParams, ...filterParams };
-    const countCU = !filterParams.location;
-    countC        = countC && !filterParams.person;
-    countL        = countL && !filterParams.person;
-
     const requests = [];
     countCU && requests.push(Api.unitsStats({ ...filterParams, with_languages: false }));
     countC && requests.push(Api.collectionsStats({ id: filterParams.collection, ...filterParams, with_languages: false }));
@@ -366,6 +387,7 @@ export const loadStats = (namespace, params, options = {}) => async (dispatch, g
     }
 
     const responses = await Promise.all(requests);
+    !isPrepare && assertAnswered(responses);
 
     const dataCU                            = countCU ? responses.shift()?.data : {};
     const { data: { locations, ...dataC } } = countC ? responses.shift() : { data: {} };
@@ -410,7 +432,9 @@ export const loadElasticStats = (namespace, query = '', filterParams = '') => as
   const q    = query.trim() ? `${query.trim()}${filterParams}` : filterParams;
 
   try {
-    const { data } = await Api.elasticStats({ q, ...languagesOf(getState) });
+    const response = await Api.elasticStats({ q, ...languagesOf(getState) });
+    assertAnswered([response]);
+    const { data } = response;
     mine === lastElastic && dispatch(actions.fetchElasticStatsSuccess({ data, namespace: 'search' }));
   } catch (err) {
     mine === lastElastic && dispatch(actions.fetchElasticStatsFailure('search', err));

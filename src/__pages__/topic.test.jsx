@@ -44,9 +44,9 @@ const withTaxonomies = (state, path) => {
   return next;
 };
 
-const page = (path, preloadedState) => renderPage(
+const page = (path, preloadedState, device) => renderPage(
   <Routes><Route path="/:lang/topics/:id" element={<TopicPage/>}/></Routes>,
-  { path, preloadedState: withTaxonomies(preloadedState, path) }
+  { path, device, preloadedState: withTaxonomies(preloadedState, path) }
 );
 
 describe('Topic page', () => {
@@ -113,5 +113,38 @@ describe('Topic page', () => {
     expect(await screen.findByText(/A talk about love/)).toBeTruthy();
     await new Promise(r => setTimeout(r, 50));
     expect(dashboardCalls(server)).toHaveLength(1);
+  });
+
+  it.each([false, true])('an unknown topic is "not found", without the unrelated items the backend sends (mobile: %s)', async isMobile => {
+    server = mockServer(routes());
+    page('/en/topics/nosuch', undefined, { isMobile });
+
+    expect(await screen.findByText('messages.not-found')).toBeTruthy();
+    await waitFor(() => expect(dashboardCalls(server)).toHaveLength(1));
+    expect(screen.queryByText(/A talk about love/)).toBeNull();
+  });
+
+  it('on a phone, a topic page opened before the topics are loaded does not crash', async () => {
+    server = mockServer(routes());
+    renderPage(
+      <Routes><Route path="/:lang/topics/:id" element={<TopicPage/>}/></Routes>,
+      { path: '/en/topics/tag1', device: { isMobile: true } }
+    );
+
+    expect(await screen.findByText(/topics.texts-title/)).toBeTruthy();
+    expect(screen.queryByText('messages.not-found')).toBeNull();
+  });
+
+  it('the server answers 404 for an unknown topic', async () => {
+    server      = mockServer(routes());
+    const load  = id => {
+      const path  = `/en/topics/${id}`;
+      const store = createStore(undefined, createMemoryHistory({ initialEntries: [path] }));
+      store.sqData = Promise.resolve().then(() => store.dispatch(tags.receiveTags(tagList)));
+      return topicsPage(store, { params: { id }, parsedURL: new URL(`http://kmedia.test${path}`) });
+    };
+
+    await expect(load('nosuch')).rejects.toMatchObject({ status: 404 });
+    await expect(load('tag1')).resolves.toMatchObject({ isSuccess: true });
   });
 });

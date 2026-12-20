@@ -24,14 +24,16 @@ export const isAbsoluteUrl = url => /^(?:[a-z]+:)?\/\//i.test(url);
 
 const ensureStartsWithSlash = str => str && (str[0] === '/' ? str : `/${str}`);
 
+// path may come with a query or a hash: '/en?a=b' is language en, path '/?a=b'.
 export const splitPathByLanguage = path => {
   const pathWithSlash = ensureStartsWithSlash(path);
-  const parts = pathWithSlash.split('/');
+  const [pathname]    = pathWithSlash.split(/[?#]/, 1);
+  const parts         = pathname.split('/');
 
   if (LANGUAGES[parts[1]]) {
     return {
       language: parts[1],
-      path: ensureStartsWithSlash(parts.slice(2).join('/')) || '/',
+      path: `${ensureStartsWithSlash(parts.slice(2).join('/')) || '/'}${pathWithSlash.slice(pathname.length)}`,
     };
   }
 

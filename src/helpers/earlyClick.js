@@ -27,6 +27,11 @@ export const replayEarlyClick = () => {
     bubbles   : true,
     cancelable: true,
     clientX   : click.clientX,
-    clientY   : click.clientY
+    clientY   : click.clientY,
+    button    : click.button,
+    ctrlKey   : click.ctrlKey,
+    metaKey   : click.metaKey,
+    shiftKey  : click.shiftKey,
+    altKey    : click.altKey
   }));
 };
