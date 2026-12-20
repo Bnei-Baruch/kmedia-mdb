@@ -56,6 +56,9 @@ async function buildApp(kcInfo = null) {
     />
   );
   replayEarlyClick();
+  // The page works from here: Keycloak's check-sso is done (it may redirect before this) and React is in place.
+  // The iOS e2e tests wait for it (e2e/ios/helpers.ts).
+  window.__appReady = true;
 
   return store;
 }
