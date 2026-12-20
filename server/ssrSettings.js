@@ -1,4 +1,4 @@
-import { COOKIE_CONTENT_LANGS, COOKIE_SHOW_ALL_CONTENT, COOKIE_UI_LANG } from '../src/helpers/consts';
+import { COOKIE_CONTENT_LANGS, COOKIE_LOGGED_IN, COOKIE_SHOW_ALL_CONTENT, COOKIE_UI_LANG } from '../src/helpers/consts';
 import { initialState as settingsInitialState, onSetUrlLanguage } from '../src/redux/modules/settings';
 
 /**
@@ -24,5 +24,8 @@ export const ssrSettings = (uiLang, cookies) => {
     onSetUrlLanguage(settings, uiLang);
   }
 
-  return { settings, cookieUILang, cookieContentLanguages };
+  // The server never knows the user; the cookie says whether one was logged in last time.
+  const auth = { user: undefined, token: null, likelyLoggedIn: cookies[COOKIE_LOGGED_IN] === 'true' };
+
+  return { settings, auth, cookieUILang, cookieContentLanguages };
 };

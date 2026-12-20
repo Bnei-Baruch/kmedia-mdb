@@ -2,7 +2,8 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const authSlice = createSlice({
   name        : 'auth',
-  initialState: { user: undefined, token: null },
+  // likelyLoggedIn: the server render's guess from the logged-in cookie, until Keycloak answers.
+  initialState: { user: undefined, token: null, likelyLoggedIn: false },
 
   reducers: {
     updateUser : (state, { payload }) => {
@@ -21,7 +22,13 @@ const authSlice = createSlice({
 
   selectors: {
     getUser : state => state.user,
-    getToken: state => state.token
+    getToken: state => state.token,
+    // In the browser after hydration: whether there is a user. In the server render and the
+    // hydrating one (which must match it): 'pending' when the cookie says logged in, else false.
+    getLoginState: (state, isClient) => {
+      if (isClient) return !!state.user;
+      return state.likelyLoggedIn ? 'pending' : false;
+    }
   }
 });
 
