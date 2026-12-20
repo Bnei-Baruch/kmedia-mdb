@@ -109,6 +109,7 @@ export const filtersAsideGetStatsSelector         = createSelector(getFiltersAsi
 export const filtersAsideGetTreeSelector          = createSelector(getFiltersAside, _2, _3, (fa, ns, name) => filtersAsideSel.getTree(fa, ns, name));
 export const filtersAsideGetIsReadySelector       = createSelector(getFiltersAside, _2, (fa, ns) => filtersAsideSel.isReady(fa, ns));
 export const filtersAsideCitiesByCountrySelector  = createSelector(getFiltersAside, _2, _3, (fa, ns, name) => filtersAsideSel.citiesByCountry(fa, ns, name));
+export const filtersAsideCountryStatsSelector     = createSelector(getFiltersAside, _2, (fa, ns) => filtersAsideSel.countryStats(fa, ns));
 export const filtersAsideGetWipErrSelector        = createSelector(getFiltersAside, _2, (fa, ns) => filtersAsideSel.getWipErr(fa, ns));
 
 // tags

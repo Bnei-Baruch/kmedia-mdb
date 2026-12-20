@@ -5,7 +5,7 @@ import { FN_LOCATIONS } from '../../../helpers/consts';
 import { actions } from '../../../redux/modules/filters';
 import {
   filtersAsideCitiesByCountrySelector,
-  filtersAsideGetStatsSelector,
+  filtersAsideCountryStatsSelector,
   filtersGetFilterByNameSelector,
   settingsGetLeftRightByDirSelector
 } from '../../../redux/selectors';
@@ -20,8 +20,7 @@ const CountryItem = ({ namespace, loc }) => {
   const selectedFilters = useSelector(state => filtersGetFilterByNameSelector(state, namespace, FN_LOCATIONS));
   const selected        = useMemo(() => selectedFilters?.values || [], [selectedFilters]);
   const cities          = useSelector(state => filtersAsideCitiesByCountrySelector(state, namespace))(id);
-  const getStat         = useSelector(state => filtersAsideGetStatsSelector(state, namespace, FN_LOCATIONS));
-  const stat            = getStat(id);
+  const stat            = useSelector(state => filtersAsideCountryStatsSelector(state, namespace))(id);
 
   const leftRight   = useSelector(settingsGetLeftRightByDirSelector);
   const dispatch    = useDispatch();
