@@ -105,16 +105,6 @@ const assetsSlice = createSlice({
   initialState,
 
   reducers     : {
-    unzip       : (state, action) => onFetchById(state, action),
-    unzipSuccess: {
-      prepare,
-      reducer: (state, action) => onFetchByIdSuccess(state, action)
-    },
-    unzipFailure: {
-      prepare,
-      reducer: (state, action) => onFetchByIdFailure(state, action)
-    },
-
     unzipList       : (state, action) => onFetchList(state, action),
     unzipListSuccess: {
       prepare,
@@ -193,7 +183,11 @@ const assetsSlice = createSlice({
     },
     fetchTimeCode         : {
       prepare: withRequestId,
-      reducer: (state, { payload }) => void (state.timeCodeRequestId = payload.requestId)
+      // Another unit's or language's times: the old ones go, also when the new request fails.
+      reducer: (state, { payload }) => {
+        state.timeCodeRequestId = payload.requestId;
+        state.timeCode          = {};
+      }
     },
     fetchTimeCodeSuccess  : (state, { payload }) => {
       state.timeCode = {};
@@ -234,9 +228,6 @@ const assetsSlice = createSlice({
 
 const getActionKey = type => {
   switch (type) {
-    case 'assets/unzip':
-    case 'assets/unzipSuccess':
-    case 'assets/unzipFailrue':
     case 'assets/unzipList':
     case 'assets/unzipListSuccess':
     case 'assets/unzipListFailure':

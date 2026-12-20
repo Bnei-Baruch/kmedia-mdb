@@ -121,6 +121,21 @@ describe('assets thunks', () => {
     expect(selectors.getTimeCode(assets(s))).toEqual({ 0: 1.5, 3: 7 });
   });
 
+  // The play-by-text button shows while there are times: another unit's must not stay.
+  it('loadTimeCode drops the times of the previous unit, also when the new request fails', async () => {
+    server = mockServer([
+      [/time_code\?uid=u1&language=he$/, [{ index: 0, timeCode: 1.5 }]],
+      [/time_code\?uid=u2&language=he$/, () => Promise.reject(new TypeError('network'))]
+    ]);
+    const s = store();
+    await s.dispatch(loadTimeCode('u1', 'he'));
+    expect(selectors.getTimeCode(assets(s))).toEqual({ 0: 1.5 });
+
+    await s.dispatch(loadTimeCode('u2', 'he'));
+
+    expect(selectors.getTimeCode(assets(s))).toEqual({});
+  });
+
   // On the likut's text page: the built audio becomes its mp3.
   it('buildKiteiMakor keeps the build status by id and language', async () => {
     server = mockServer([[/km_audio\/build\/l1\?language=he$/, { status: 'ok' }]]);
