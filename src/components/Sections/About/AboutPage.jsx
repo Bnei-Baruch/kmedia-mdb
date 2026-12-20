@@ -7,11 +7,24 @@ import { getWipErr } from '../../shared/WipErr/WipErr';
 import { settingsGetContentLanguagesSelector, assetsGetAboutSelector } from '../../../redux/selectors';
 import { usePrevious } from '../../../helpers/utils';
 import Helmets from '../../shared/Helmets';
+import { seoText } from '../../../helpers/seo';
 
-// The page text without its headings, or the footer's site description when the CMS text is empty.
+// Removes the headings until none is left: a single pass may join the parts around one into a new tag.
+const withoutHeadings = html => {
+  let prev;
+  let text = html;
+  do {
+    prev = text;
+    text = text.replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, ' ');
+  } while (text !== prev);
+
+  return text;
+};
+
+// The page text without its headings, as plain text, or the footer's site description when the CMS text is empty.
 const aboutDescription = (content, t) => {
-  const text = (content || '').replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, ' ');
-  if (text.replace(/<[^>]*>/g, '').trim()) return text;
+  const text = seoText(withoutHeadings(content || ''), Infinity);
+  if (text) return text;
   const start = t('nav.footer.bottomTextStart');
   return start ? `${start} ${t('nav.footer.bottomTextLink')} ${t('nav.footer.bottomTextEnd')}` : '';
 };
