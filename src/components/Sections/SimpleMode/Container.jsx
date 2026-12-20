@@ -13,9 +13,10 @@ import { groupOtherMediaByType, renderCollection } from './RenderListHelpers';
 
 const noSubscribe = () => () => {};
 
-// The day the server rendered (its loader's query): while hydrating, the only simple mode query in the store.
-const serverDaySelector = state => Object.values(state[simpleModeApi.reducerPath]?.queries ?? {})
-  .find(q => q?.endpointName === 'simpleMode')?.originalArgs?.date;
+// The server's query (its loader's): while hydrating, the only simple mode query in the store.
+// date: the day it rendered; fetchedOn: the server's today.
+const serverQuerySelector = state => Object.values(state[simpleModeApi.reducerPath]?.queries ?? {})
+  .find(q => q?.endpointName === 'simpleMode');
 
 const urlDate = location => {
   const qdate = getQuery(location)?.date;
@@ -36,7 +37,8 @@ const SimpleModeContainer = () => {
   // Without a date in the URL the server renders its own today, which around midnight is not the
   // reader's: hydrate with the server's day, then switch to the reader's.
   const hydrating = !useSyncExternalStore(noSubscribe, () => true, () => false);
-  const serverDay = useSelector(state => (hydrating ? serverDaySelector(state) : undefined));
+  const serverDay   = useSelector(state => (hydrating ? serverQuerySelector(state)?.originalArgs?.date : undefined));
+  const serverToday   = useSelector(state => (hydrating ? serverQuerySelector(state)?.data?.fetchedOn : undefined));
   const [selectedDate, setSelectedDate] = useState(() => {
     const day = urlDate(location) ?? serverDay;
     return day ? dayjs(day, 'YYYY-MM-DD').toDate() : new Date();
@@ -87,8 +89,8 @@ const SimpleModeContainer = () => {
 
   const pageProps = {
     selectedDate,
-    // While hydrating, the server's answer: without a URL date it rendered its today.
-    isTodaySelected: hydrating && !urlDate(location) ? true : isToday(selectedDate),
+    // While hydrating, the server's answer: the selected day against the server's today.
+    isTodaySelected: hydrating && serverToday ? dayjs(selectedDate).format('YYYY-MM-DD') === serverToday : isToday(selectedDate),
     filesLanguages,
     renderUnit: renderUnitOrCollection,
     onDayClick: handleDayClick,

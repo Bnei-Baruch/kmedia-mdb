@@ -10,6 +10,10 @@ export const simpleModeApi = backendApi.enhanceEndpoints({ addTagTypes: [wholeSi
     simpleMode: builder.query({
       providesTags: [wholeSimpleMode],
 
+      // The day it was today where the list was fetched. The server's copy reaches the browser with
+      // the page, so the hydrating render can disable "next" exactly as the server did.
+      transformResponse: data => ({ ...data, fetchedOn: dayjs().format('YYYY-MM-DD') }),
+
       query: ({ date, uiLanguage, contentLanguages }) => {
         const formattedDate = dayjs(date).format('YYYY-MM-DD');
 

@@ -102,6 +102,17 @@ describe('simple mode: the server\'s day and the reader\'s day', () => {
     expect(hydrated.container.querySelector('button.disabled')?.textContent).toBe('simple-mode.next');
   });
 
+  // A reload after "prev"/"next" near midnight: the URL has the server's today, which is the reader's yesterday.
+  it('a URL date that is today for the server, yesterday for the reader: "next" works after hydration', async () => {
+    hydrated = await serverThenBrowser({ serverNow: '2026-12-19T23:30:00', readerNow: '2026-12-20T00:30:00', path: '/en/simple-mode?date=2026-12-19' });
+
+    const next = () => [...hydrated.container.querySelectorAll('button')].find(b => b.textContent === 'simple-mode.next');
+    expect(hydrated.serverHTML).toMatch(/<button type="button" disabled="" class="disabled">simple-mode.next/);
+    expect(hydrated.consoleError).not.toHaveBeenCalled();
+    expect(next().disabled).toBe(false);
+    expect(next().className).toBe('');
+  });
+
   it('a date in the URL stays, whatever the clocks say', async () => {
     hydrated = await serverThenBrowser({ serverNow: '2026-12-19T23:30:00', readerNow: '2026-12-20T00:30:00', path: '/en/simple-mode?date=2026-12-01' });
 
