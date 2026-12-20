@@ -17,10 +17,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: lighthouse-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   lighthouse:
     # Adding some other label to a PR that already has `lighthouse` must not start a new run
@@ -30,6 +26,11 @@ jobs:
        (github.event.action != 'labeled' || github.event.label.name == 'lighthouse'))
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # At job level, so a run whose job the `if` skips (another label added) never joins the group
+    # and never cancels the active one
+    concurrency:
+      group: lighthouse-${{ github.ref }}-${{ matrix.preset }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -54,6 +55,8 @@ jobs:
       LH_BASE_URL: http://localhost:3001
       LH_PRESET: ${{ matrix.preset }}
       LH_ROUTES: ${{ inputs.routes || 'core' }}
+      # `all` is 54 URLs: one run each, or the job outlives timeout-minutes (as `yarn lighthouse:all`)
+      LH_RUNS: ${{ inputs.routes == 'all' && '1' || '3' }}
 
     steps:
       - uses: actions/checkout@v4
