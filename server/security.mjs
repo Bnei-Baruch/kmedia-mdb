@@ -80,7 +80,15 @@ export const securityHeaders = helmet({
         '*.jwpltx.com',
         'cdn-cookieyes.com', // CookieYes banner assets
       ],
-      'media-src': ["'self'", 'data:', 'blob:', '*.kabbalahmedia.info', '*.kab.info', '*.kab.sh'],
+      'media-src': [
+        "'self'",
+        'data:',
+        'blob:',
+        '*.kabbalahmedia.info',
+        '*.kab.info',
+        '*.kab.sh',
+        'video.twimg.com', // videos in the twitter feed (home page, publications)
+      ],
       // 'self' is required: the *. wildcard does not match the apex domain, and the
       // pdf.js worker is bundled and served from our own origin (/static/).
       'worker-src': ["'self'", 'blob:', '*.kabbalahmedia.info'],
