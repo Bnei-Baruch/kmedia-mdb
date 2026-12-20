@@ -1233,12 +1233,16 @@
     }
 
     .text__scan_pdf {
-      width: variables.$max-readable-width;
+      // Narrower screens: the scan shrinks so the arrows on both sides stay on screen.
+      width: min(#{variables.$max-readable-width}, 100%);
+      min-width: 0;
+      flex: 0 1 auto;
     }
   }
 
   .text__scan_toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     background-color: colors-helpers.$white;
     align-items: center;
