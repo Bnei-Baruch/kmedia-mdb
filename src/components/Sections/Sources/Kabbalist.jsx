@@ -73,11 +73,7 @@ const Kabbalist = ({ author: { name, full_name: fullName, children: volumes, id 
 Kabbalist.propTypes = {
   getSourceById: PropTypes.func.isRequired,
   author: shapes.Author.isRequired,
-  index: PropTypes.string,
-};
-
-Kabbalist.defaultProps = {
-  portrait: '',
+  portraitIdx: PropTypes.string,
 };
 
 export default Kabbalist;
