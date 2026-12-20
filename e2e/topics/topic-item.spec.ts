@@ -7,7 +7,7 @@ test.describe('Topic detail page', () => {
     await topicsPage.gotoTopic();
 
     await expect(topicsPage.breadcrumb).toBeVisible();
-    const items = topicsPage.breadcrumb.locator('li');
+    const items = topicsPage.breadcrumb.locator('a, span');
     const count = await items.count();
     expect(count).toBeGreaterThan(0);
   });

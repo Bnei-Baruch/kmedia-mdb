@@ -48,7 +48,7 @@ export class SimpleModePage extends BasePage {
   }
 
   get dayPicker() {
-    return this.page.locator('.DayPicker');
+    return this.page.locator('.rdp-root');
   }
 
   get noFilesMessage() {

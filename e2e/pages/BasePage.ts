@@ -10,10 +10,12 @@ export class BasePage {
   }
 
   get header() {
-    return this.page.locator('[class*="header"], nav').first();
+    // The site header (logo, search, language, login); the page has no <header> element.
+    return this.page.locator('.headroom-z-index-802');
   }
 
   get footer() {
-    return this.page.locator('footer').first();
+    // the site footer; the page has no <footer> element
+    return this.page.locator('.layout__footer');
   }
 }
