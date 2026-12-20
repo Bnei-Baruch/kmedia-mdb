@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import dayjs from '../../../helpers/dayjs';
 
-import { CT_DAILY_LESSON, getVideoRes } from '../../../helpers/consts';
+import { CT_DAILY_LESSON, CT_TAPE, getVideoRes } from '../../../helpers/consts';
 import { isEmpty, physicalFile } from '../../../helpers/utils';
 import { canonicalLink } from '../../../helpers/links';
 import { absoluteUrl, bcp47, isoDuration, seoText, SITE_URL } from '../../../helpers/seo';
@@ -11,6 +11,7 @@ import Basic from './Basic';
 import Image from './Image';
 import Video from './Video';
 import JsonLd from './JsonLd';
+import NoIndex from './NoIndex';
 import { useSelector } from 'react-redux';
 import {
   settingsGetContentLanguagesSelector,
@@ -105,6 +106,8 @@ export const AVUnitWithDep = ({ unit, uiLang, contentLanguages }) => {
   return (
     <div>
       <Basic title={title} description={description}/>
+      {/* raw archive tapes: open to readers, kept out of search results */}
+      {unit.content_type === CT_TAPE && <NoIndex/>}
       <Image unitOrUrl={unit}/>
       {videoFiles.map(file => <Video key={file.id} releaseDate={unit.film_date} {...file} />)}
       {

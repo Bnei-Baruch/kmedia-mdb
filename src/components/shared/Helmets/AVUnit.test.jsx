@@ -26,8 +26,16 @@ describe('AVUnit head', () => {
   // Google: "Videos structured data issues — Missing field "name"" (e.g. /cs/lessons/cu/v2LX1Ol3).
   it('leaves out the VideoObject of a unit without a name, but still titles the page', async () => {
     renderPage(<AVUnitWithDep unit={tape} uiLang="en" contentLanguages={['en']} />);
-    await waitFor(() => expect(document.title).toBe('October 15, 2026'));
+    // (the test i18n mock prints the missing TAPE translation's key; the app has none, so just the date)
+    await waitFor(() => expect(document.title).toMatch(/October 15, 2026$/));
     expect(mediaSchema()).toBeUndefined();
+  });
+
+  const robots = () => document.head.querySelector('meta[name="robots"]')?.getAttribute('content');
+
+  it('keeps raw archive tapes out of search results', async () => {
+    renderPage(<AVUnitWithDep unit={tape} uiLang="en" contentLanguages={['en']} />);
+    await waitFor(() => expect(robots()).toBe('noindex'));
   });
 
   it('describes a named unit as a VideoObject with its name', async () => {
@@ -35,5 +43,11 @@ describe('AVUnit head', () => {
     await waitFor(() => expect(mediaSchema()?.name).toBe('Faith Above Reason'));
     expect(mediaSchema()['@type']).toBe('VideoObject');
     expect(document.title).toBe('Faith Above Reason');
+  });
+
+  it('leaves other units indexable', async () => {
+    renderPage(<AVUnitWithDep unit={{ ...tape, content_type: 'LESSON_PART', name: 'Faith Above Reason' }} uiLang="en" contentLanguages={['en']} />);
+    await waitFor(() => expect(document.title).toBe('Faith Above Reason'));
+    expect(robots()).toBeUndefined();
   });
 });
