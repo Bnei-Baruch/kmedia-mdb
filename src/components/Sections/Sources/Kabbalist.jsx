@@ -53,7 +53,8 @@ const Kabbalist = ({ author: { name, full_name: fullName, children: volumes, id 
                     const { id: _id, name, description } = getSourceById(x);
                     return (
                       <li key={_id} onClick={handleClick}>
-                        <NavLink to={`/sources/${_id}`}>
+                        {/* on phones each link is at least 24px tall, a comfortable target for a finger */}
+                        <NavLink to={`/sources/${_id}`} className="max-md:inline-block max-md:min-h-6 max-md:py-0.5">
                           {name}
                           {description ? ` - ${description}` : ''}
                         </NavLink>
