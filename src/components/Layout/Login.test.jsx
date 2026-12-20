@@ -28,7 +28,8 @@ const hydrate = async (likelyLoggedIn, kcUser) => {
   document.body.appendChild(container);
   const server = {
     header : container.querySelector('.header').innerHTML,
-    sidebar: container.querySelector('.sidebar').textContent
+    sidebar     : container.querySelector('.sidebar').textContent,
+    sidebarLinks: [...container.querySelectorAll('.sidebar a')].map(a => a.getAttribute('href'))
   };
 
   const onRecoverableError = vi.fn();
@@ -53,6 +54,7 @@ describe('Login in the header and the sidebar', () => {
     expect(hydrated.server.header).toContain('auth-button');
     expect(hydrated.server.header).not.toContain('personal.login');
     expect(hydrated.server.sidebar).not.toContain('personal.needToLogin');
+    expect(hydrated.server.sidebarLinks).toEqual(expect.arrayContaining(['/en/personal', '/en/bookmarks']));
     expect(hydrated.onRecoverableError).not.toHaveBeenCalled();
     expect(hydrated.container.querySelector('.header').textContent).toBe('U');
     expect(hydrated.container.querySelector('.sidebar').textContent).not.toContain('personal.needToLogin');
@@ -70,6 +72,8 @@ describe('Login in the header and the sidebar', () => {
     hydrated = await hydrate(false, user);
 
     expect(hydrated.server.header).toContain('personal.login');
+    expect(hydrated.server.sidebar).toContain('personal.needToLogin');
+    expect(hydrated.server.sidebarLinks).not.toContain('/en/personal');
     expect(hydrated.onRecoverableError).not.toHaveBeenCalled();
     expect(hydrated.container.querySelector('.header').textContent).toBe('U');
   });
