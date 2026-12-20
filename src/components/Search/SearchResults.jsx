@@ -338,7 +338,7 @@ const SearchResults = () => {
     return acc;
   }, {}), [agenticTweetsData]);
 
-  const updateUrlQuery = patch => navigate({ search: stringify({ ...getQuery(location), ...patch }) }, { replace: true });
+  const updateUrlQuery = (patch, { push = false } = {}) => navigate({ search: stringify({ ...getQuery(location), ...patch }) }, { replace: !push });
 
   // Agentic search runs for the url's query when it changes (a new search,
   // a reload, back), unless the conversation is about it already. A url
@@ -490,8 +490,14 @@ const SearchResults = () => {
     wip
   ]);
 
+  // A page of results is its own history entry, as on the lists: Back goes to the page before.
+  // Pagination also calls this for the page it is on.
   const handlePageChange = page => {
-    updateUrlQuery({ page: page > 1 ? page : null });
+    if (page === pageNo) {
+      return;
+    }
+
+    updateUrlQuery({ page: page > 1 ? page : null }, { push: true });
   };
 
   // The url keeps the type and, for agentic search, the session of the
