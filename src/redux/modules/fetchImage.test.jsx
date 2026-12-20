@@ -57,6 +57,23 @@ describe('loadImage', () => {
     expect(bySrc(store, 'a.jpg')).toEqual({ wip: false, err: 'cant load image', src: 'x.jpg' });
   });
 
+  // Every missing thumbnail logged an error in the console, also in production.
+  it('a missing image is not a console error or warning', async () => {
+    images = fakeImages(['b.jpg']);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const warn  = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = createStore(undefined, createMemoryHistory());
+
+    await store.dispatch(loadImage('a.jpg', ['x.jpg', 'b.jpg']));
+    await store.dispatch(loadImage('c.jpg', ['y.jpg']));
+
+    expect(bySrc(store, 'a.jpg').src).toBe('b.jpg');
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    error.mockRestore();
+    warn.mockRestore();
+  });
+
   it('loads a src once for every image that shows it', async () => {
     images = fakeImages(['a.jpg']);
     const store = createStore(undefined, createMemoryHistory());
