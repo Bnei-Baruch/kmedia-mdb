@@ -3,8 +3,7 @@ import { useSelector } from 'react-redux';
 import ContentHtml from './ContentHtml';
 import { textPageGetSettings, textPageGetSubjectSelector, textPageGetFileSelector } from '../../../../redux/selectors';
 import { physicalFile } from '../../../../helpers/utils';
-import PDF from '../../../shared/PDF/PDF';
-import { startsFrom } from '../../../shared/PDF/helper';
+import TaasBook from '../../../shared/PDF/TaasBook';
 import NotFound from '../../../shared/NotFound';
 
 const TextContentMobile = ({ playerPage }) => {
@@ -28,10 +27,7 @@ const TextContentMobile = ({ playerPage }) => {
               <ContentHtml />
             </div>
           ) : (
-            <PDF
-              pdfFile={physicalFile(file)}
-              startsFrom={startsFrom(subject.id) || 1}
-            />
+            <TaasBook file={physicalFile(file)} uid={subject.id}/>
           )
         }
       </div>
