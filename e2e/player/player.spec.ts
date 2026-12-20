@@ -113,11 +113,11 @@ test.describe('Player — settings panel', () => {
     await expect(p.settingsPanel.locator('.settings__pane').first()).toBeVisible({ timeout: 3000 });
   });
 
-  test('settings panel closes on second click', async ({ page }) => {
+  test('settings panel closes on second click (phones: its close button)', async ({ page, isMobile }) => {
     const p = await setupReady(page);
     await p.showControls();
     await p.settingsBtn.click({ force: true });
-    await p.settingsBtn.click({ force: true });
+    await (isMobile ? p.settingsCloseBtn : p.settingsBtn).click({ force: true });
     await expect(p.settingsPanel.locator('.settings__pane').first()).not.toBeVisible({ timeout: 3000 });
   });
 });
@@ -130,12 +130,12 @@ test.describe('Player — share panel', () => {
     await expect(p.sharingPanel).toBeVisible({ timeout: 3000 });
   });
 
-  test('sharing panel disappears on second click', async ({ page }) => {
+  test('sharing panel disappears on second click (phones: the close button)', async ({ page, isMobile }) => {
     const p = await setupReady(page);
     await p.showControls();
     await p.shareBtn.click({ force: true });
     await expect(p.sharingPanel).toBeVisible({ timeout: 3000 });
-    await p.shareBtn.click({ force: true });
+    await (isMobile ? p.shareCloseBtn : p.shareBtn).click({ force: true });
     await expect(p.sharingPanel).not.toBeAttached({ timeout: 3000 });
   });
 });

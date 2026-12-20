@@ -12,9 +12,10 @@ test.describe('Topic detail page', () => {
     expect(count).toBeGreaterThan(0);
   });
 
-  test('shows filter sidebar', async ({ page }) => {
+  test('shows filter sidebar (phones: from the filter button)', async ({ page, isMobile }) => {
     const topicsPage = new TopicsPage(page);
     await topicsPage.gotoTopic();
+    if (isMobile) await topicsPage.filterButton.click();
 
     await expect(topicsPage.filterSidebar).toBeVisible();
   });
