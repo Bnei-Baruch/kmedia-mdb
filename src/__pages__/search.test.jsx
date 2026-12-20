@@ -348,6 +348,22 @@ describe('OmniBox', () => {
   // The search button: Enter after typing picks the first suggestion, "Ask" (agentic search).
   const enter = () => fireEvent.click(document.querySelector('.omnibox-inline-search'));
 
+  // A modal suggestions list made the rest of the page inert: the first click on the button only closed the list.
+  it.each([false, true])('the search button works while suggestions show (home page: %s)', async isHomePage => {
+    server = mockServer(routes([]));
+    renderSearch('/en/', <OmniBox isHomePage={isHomePage}/>);
+
+    type('love');
+    expect(await screen.findByText('love and unity')).toBeTruthy();
+    const button = document.querySelector(isHomePage ? '.search-omnibox.homepage button' : '.omnibox-inline-search');
+    // Headless UI sets inert as a property (jsdom has no attribute for it) and aria-hidden.
+    expect(button.closest('[inert], [aria-hidden="true"]')).toBeNull();
+    expect(button.inert).toBeFalsy();
+    fireEvent.click(button);
+
+    expect(location()).toBe('/en/search?q=love');
+  });
+
   it('suggests after a pause, not on every key', async () => {
     server = mockServer(routes([]));
     renderSearch('/en/', <OmniBox/>);
