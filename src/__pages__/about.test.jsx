@@ -1,0 +1,55 @@
+import { act, screen } from '@testing-library/react';
+import { createMemoryHistory } from 'history';
+
+import AboutPage from '../components/Sections/About/AboutPage';
+import { aboutPage } from '../route/routesSSRData';
+import { createStore } from '../redux/createStore';
+import { actions as settingsActions } from '../redux/modules/settings';
+import { mockServer } from '../testing/server';
+import { renderPage } from '../testing/renderPage';
+
+const aboutCalls = server => server.calls.filter(u => u.includes('cms.test/about?'));
+
+const ssrState = async path => {
+  const store = createStore(undefined, createMemoryHistory({ initialEntries: [path] }));
+  store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+  await aboutPage(store, { params: {} });
+  return JSON.parse(JSON.stringify(store.getState()));
+};
+
+describe('About page', () => {
+  let server;
+  afterEach(() => server.close());
+
+  // It asked again on every visit: the languages it compared with were undefined on the first render.
+  it('uses the server\'s text, and asks again only when the content languages change', async () => {
+    server = mockServer([
+      [/cms\.test\/about\?content_languages=he&/, { content: '<p>About in Hebrew</p>' }],
+      [/cms\.test\/about\?/, { content: '<p>About in Russian</p>' }]
+    ]);
+    const preloadedState = await ssrState('/he/about');
+    expect(aboutCalls(server)).toHaveLength(1);
+
+    const { store } = renderPage(<AboutPage/>, { path: '/he/about', preloadedState });
+
+    expect(screen.getByText('About in Hebrew')).toBeTruthy();
+    await new Promise(r => setTimeout(r, 50));
+    expect(aboutCalls(server)).toHaveLength(1);
+
+    act(() => {
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['ru'] }));
+    });
+
+    expect(await screen.findByText('About in Russian')).toBeTruthy();
+    expect(aboutCalls(server)).toHaveLength(2);
+  });
+
+  it('a failure is not asked again in a loop', async () => {
+    server = mockServer([[/cms\.test\/about\?/, () => Promise.reject(new TypeError('network'))]]);
+
+    renderPage(<AboutPage/>, { path: '/en/about' });
+
+    await new Promise(r => setTimeout(r, 100));
+    expect(aboutCalls(server)).toHaveLength(1);
+  });
+});

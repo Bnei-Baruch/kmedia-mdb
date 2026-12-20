@@ -4,15 +4,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { loadAbout } from '../../../redux/modules/assets';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import { settingsGetContentLanguagesSelector, assetsGetAboutSelector } from '../../../redux/selectors';
-import { usePrevious } from '../../../helpers/utils';
 
 const AboutPage = () => {
 
-  const contentLanguages   = useSelector(settingsGetContentLanguagesSelector);
-  const { wip, err, data } = useSelector(assetsGetAboutSelector);
+  const contentLanguages              = useSelector(settingsGetContentLanguagesSelector);
+  const { wip, err, data, languages } = useSelector(assetsGetAboutSelector);
 
-  const prevLangs = usePrevious(contentLanguages);
-  const needFetch = !wip && !err && (!data || prevLangs?.length !== contentLanguages?.length);
+  // Asked once per set of content languages: not again on every visit, nor after the server render.
+  const needFetch = !wip && (languages?.join() !== contentLanguages?.join() || (!data && !err));
 
   const dispatch = useDispatch();
   useEffect(() => {
