@@ -175,6 +175,26 @@ describe('filtersAside thunks', () => {
     expect(selectors.citiesByCountry(aside(s), 'events')('Turkey')).toEqual(['Antalya', 'Turkey']);
   });
 
+  it('a repeated first load lists and counts each city once', async () => {
+    server = mockServer([
+      [/stats\/c_class\?/, {
+        locations: {
+          Antalya: { count: 1, city: 'Antalya', country: 'Turkey' },
+          Turkey : { count: 1, city: 'Turkey', country: 'Turkey' }
+        }
+      }],
+      [/stats\//, {}]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadStats('events', { with_locations: true }, { isPrepare: true, countC: true }));
+    await s.dispatch(loadStats('events', { with_locations: true }, { isPrepare: true, countC: true }));
+
+    expect(selectors.getTree(aside(s), 'events', FN_LOCATIONS)).toEqual(['Turkey']);
+    expect(selectors.citiesByCountry(aside(s), 'events')('Turkey')).toEqual(['Antalya', 'Turkey']);
+    expect(selectors.countryStats(aside(s), 'events')('Turkey')).toBe(2);
+  });
+
   it('loadElasticStats keeps the latest request\'s answer', async () => {
     let releaseFirst;
     server = mockServer([
