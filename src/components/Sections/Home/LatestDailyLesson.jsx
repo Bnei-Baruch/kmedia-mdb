@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cmsUrl, imaginary } from '../../../helpers/urls';
 import Link from '../../Language/MultiLanguageLink';
-import * as shapes from '../../shapes';
 
 export const getRandomLatestLesson = (width = 512, height = 288) => {
   const params = { width, height, nocrop: false, stripmeta: true };
@@ -31,10 +30,6 @@ const LatestDailyLesson = ({ collection }) => {
       </Link>
     </div>
   );
-};
-
-LatestDailyLesson.propTypes = {
-  collection: shapes.LessonCollection.isRequired,
 };
 
 export default LatestDailyLesson;

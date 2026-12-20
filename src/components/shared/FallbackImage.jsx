@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -71,13 +70,6 @@ const FallbackImage = props => {
       src={imageSource}
       {...rest}
     />);
-};
-
-FallbackImage.propTypes = {
-  src: PropTypes.string,
-  fallbackImage: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.element, PropTypes.array])),
-  onLoad: PropTypes.func,
-  onError: PropTypes.func
 };
 
 export default FallbackImage;

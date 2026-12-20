@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -32,12 +31,6 @@ const MainTabPage = ({ tabs, content, section }) => {
       {content(tab)}
     </div>
   );
-};
-
-MainTabPage.propTypes = {
-  tabs: PropTypes.arrayOf(PropTypes.string).isRequired,
-  content: PropTypes.func.isRequired,
-  section: PropTypes.string.isRequired,
 };
 
 export default MainTabPage;

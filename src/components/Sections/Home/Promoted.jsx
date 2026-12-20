@@ -57,6 +57,4 @@ const Promoted = ({ banner }) => {
   );
 };
 
-Promoted.propTypes = {};
-
 export default Promoted;

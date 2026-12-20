@@ -1,7 +1,5 @@
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
-import * as shapes from '../../../shapes';
 import {
   MY_NAMESPACE_HISTORY,
   MY_NAMESPACE_REACTIONS,
@@ -58,11 +56,6 @@ const ItemTemplate = ({ children, namespace, withSeeAll = false }) => {
       </div>
     </div>
   );
-};
-
-ItemTemplate.propTypes = {
-  items: PropTypes.arrayOf(shapes.ContentUnit),
-  t: PropTypes.func.isRequired
 };
 
 export default ItemTemplate;

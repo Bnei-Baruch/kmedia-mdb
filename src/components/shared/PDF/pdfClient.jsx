@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Document, Page } from 'react-pdf';
@@ -99,11 +98,6 @@ const PDFClient = ({ pdfFile, startsFrom, isTaas = true }) => {
       {menu}
     </div>
   );
-};
-
-PDFClient.propTypes = {
-  pdfFile: PropTypes.string.isRequired,
-  startsFrom: PropTypes.number.isRequired,
 };
 
 export default PDFClient;

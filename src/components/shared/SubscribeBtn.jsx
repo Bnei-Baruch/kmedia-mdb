@@ -1,11 +1,9 @@
-import PropTypes from 'prop-types';
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog, DialogPanel } from '@headlessui/react';
 
 import { CT_SUBSCRIBE_BY_COLLECTION, CT_SUBSCRIBE_BY_TYPE, MY_NAMESPACE_SUBSCRIPTIONS } from '../../helpers/consts';
-import * as shapes from '../shapes';
 import { addMy, loadMy, removeMy } from '../../redux/modules/my';
 import AlertModal from './AlertModal';
 import NeedToLogin from '../Sections/Personal/NeedToLogin';
@@ -131,12 +129,6 @@ const SubscribeBtn = ({ collection, large = false }) => {
       </div>
     </>
   );
-};
-
-SubscribeBtn.propTypes = {
-  unit: shapes.ContentUnit,
-  collection: shapes.Collection,
-  large: PropTypes.bool,
 };
 
 export default SubscribeBtn;

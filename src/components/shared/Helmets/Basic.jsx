@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Fragment } from 'react';
 import { Helmet } from './helmetESM';
 
@@ -60,14 +59,6 @@ const Basic = props => {
       {!isEmpty(imageUrl) ? <Image unitOrUrl={imageUrl} /> : null}
     </Fragment>
   );
-};
-
-Basic.propTypes = {
-  title: PropTypes.string,
-  description: PropTypes.string,
-  imageUrl: PropTypes.string,
-  url: PropTypes.string,
-  keywords: PropTypes.string,
 };
 
 export default Basic;

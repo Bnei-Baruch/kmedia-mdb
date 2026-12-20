@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const DidYouMean = ({ typo_suggest }) => {
@@ -16,10 +15,6 @@ const DidYouMean = ({ typo_suggest }) => {
       <a href={to} className="search__link">{typo_suggest}</a>
     </div>
   );
-};
-
-DidYouMean.propTypes = {
-  typo_suggest: PropTypes.string.isRequired,
 };
 
 export default DidYouMean;

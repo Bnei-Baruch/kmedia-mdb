@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useDispatch } from 'react-redux';
 
-import * as shapes from '../../shapes';
 import NavLink from '../../Language/MultiLanguageNavLink';
 import portraitBS from '../../../images/portrait_bs.png';
 import portraitRB from '../../../images/portrait_rb.png';
@@ -68,12 +66,6 @@ const Kabbalist = ({ author: { name, full_name: fullName, children: volumes, id 
       </div>
     </div>
   );
-};
-
-Kabbalist.propTypes = {
-  getSourceById: PropTypes.func.isRequired,
-  author: shapes.Author.isRequired,
-  index: PropTypes.string,
 };
 
 Kabbalist.defaultProps = {

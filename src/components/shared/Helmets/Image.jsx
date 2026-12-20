@@ -1,9 +1,7 @@
-import PropTypes from 'prop-types';
 import { Helmet } from './helmetESM';
 
 import { assetUrl, imaginary } from '../../../helpers/urls';
 import { isEmpty } from '../../../helpers/utils';
-import * as shapes from '../../shapes';
 
 const buildImage = (url, width, height) => {
   // TODO: enlarge is the most expensive op, use another one!
@@ -41,13 +39,6 @@ const Image = ({ unitOrUrl = null }) => {
       {buildImage(imageUrl, 280, 150)}
     </Helmet>
   );
-};
-
-Image.propTypes = {
-  unitOrUrl: PropTypes.oneOfType([
-    shapes.ContentUnit,
-    PropTypes.string,
-  ])
 };
 
 export default Image;

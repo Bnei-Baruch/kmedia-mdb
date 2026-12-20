@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 
@@ -36,7 +35,5 @@ const LabelButton = ({ label, disabled }) => {
     />
   );
 };
-
-LabelButton.propTypes = { label: PropTypes.object.isRequired };
 
 export default LabelButton;
