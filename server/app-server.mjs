@@ -12,6 +12,7 @@ import {
   errorHandler,
 } from './middleware.js';
 import { securityHeaders } from './security.mjs';
+import { createAppServer } from './listen.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const NAMESPACE = 'app-server';
@@ -19,6 +20,8 @@ const isProd = process.env.NODE_ENV === 'production';
 
 async function createServer() {
   const app = express();
+  // Created first so that in dev Vite's live reload shares it (and its https, when set).
+  const { server, scheme } = createAppServer(app);
   let vite;
 
   app.use(duration);
@@ -31,7 +34,7 @@ async function createServer() {
   } else {
     const { createServer: createViteServer } = await import('vite');
     vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: { server } },
       appType: 'custom',
     });
     app.use(vite.middlewares);
@@ -89,8 +92,8 @@ async function createServer() {
   app.use(errorHandler);
 
   const PORT = process.env.SERVER_PORT || 3001;
-  app.listen(PORT, () => {
-    logger.info(NAMESPACE, `server listening on http://localhost:${PORT}`);
+  server.listen(PORT, () => {
+    logger.info(NAMESPACE, `server listening on ${scheme}://localhost:${PORT}`);
   });
 }
 

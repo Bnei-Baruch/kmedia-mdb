@@ -12,6 +12,7 @@
     "start:prod": "cross-env NODE_ENV=production node server/app-server.mjs",
     "start": "node server/app-server.mjs",
     "start-js": "vite",
+    "certs": "mkdir -p .certs && mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem localhost 127.0.0.1 ::1",
     "build": "yarn vite build && yarn build:ssr",
     "build:local": "cross-env REACT_APP_ENV=production yarn build:scripts",
     "build:ssr": "vite build --config vite.ssr.config.js",
