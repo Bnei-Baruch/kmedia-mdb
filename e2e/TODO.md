@@ -11,8 +11,9 @@ BASE_URL=http://localhost:3001 npx playwright test --project=desktop-en --ignore
 
 ## 1. `waitForLoadState('networkidle')` times out (30s) — 20 tests
 
-The page never reaches network idle (long-lived requests: player, analytics, CookieYes…).
-Probably fix in the tests: wait for a content selector instead of `networkidle`.
+Cause: the Keycloak health check (`src/pkg/ksAdapter/adapter.js`) never read the response body, so the
+browser kept that request open and the page never went network-idle. Fixed by reading the body; the
+tests below now get past the wait (some still fail for reasons listed in the other sections).
 
 - [ ] `lessons/lesson-item.spec.ts:55` — materials tab "sources" renders content
 - [ ] `lessons/lesson-item.spec.ts:55` — materials tab "transcription" renders content

@@ -174,20 +174,17 @@ export const kcUpdateToken = async () => {
     });
 };
 
-const healthCheckKC = async () => {
-  const health = await fetch(`${KC_API_WITH_REALM}/.well-known/openid-configuration`, { cache: 'no-store' })
-    .then(resp => {
-      if (resp.status >= 400) {
-        throw new Error('keycloak server return bad response');
-      }
-
-      return resp;
-    })
-    .catch(err => {
-      console.error('KC health check failed:', err.message || err);
-      throw err;
-    });
-  if (!health.ok) {
-    throw Error('keycloak server is down');
+// Reads the body too: a response whose body is never read stays "in progress" in the browser,
+// so the page never goes network-idle (e2e waits for that).
+export const healthCheckKC = async () => {
+  try {
+    const resp = await fetch(`${KC_API_WITH_REALM}/.well-known/openid-configuration`, { cache: 'no-store' });
+    await resp.text();
+    if (!resp.ok) {
+      throw new Error(`keycloak server returned ${resp.status}`);
+    }
+  } catch (err) {
+    console.error('KC health check failed:', err.message || err);
+    throw err;
   }
 };
