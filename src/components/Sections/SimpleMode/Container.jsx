@@ -38,7 +38,10 @@ const SimpleModeContainer = () => {
   // reader's: hydrate with the server's day, then switch to the reader's.
   const hydrating = !useSyncExternalStore(noSubscribe, () => true, () => false);
   const serverDay   = useSelector(state => (hydrating ? serverQuerySelector(state)?.originalArgs?.date : undefined));
-  const serverToday   = useSelector(state => (hydrating ? serverQuerySelector(state)?.data?.fetchedOn : undefined));
+  const serverToday = useSelector(state => {
+    const q = hydrating ? serverQuerySelector(state) : undefined;
+    return q?.data?.fetchedOn ?? q?.error?.fetchedOn;
+  });
   const [selectedDate, setSelectedDate] = useState(() => {
     const day = urlDate(location) ?? serverDay;
     return day ? dayjs(day, 'YYYY-MM-DD').toDate() : new Date();
@@ -87,10 +90,17 @@ const SimpleModeContainer = () => {
       ? groupOtherMediaByType(item, filesLanguages, t, helpChooseLang, chroniclesAppend)
       : renderCollection(item, filesLanguages, t, helpChooseLang, chroniclesAppend);
 
+  // While hydrating, the server's answer: the selected day against the server's today; without
+  // its stamp (its request never ended), it rendered its today when the URL has no date.
+  function isTodaySelected() {
+    if (!hydrating) return isToday(selectedDate);
+    if (serverToday) return dayjs(selectedDate).format('YYYY-MM-DD') === serverToday;
+    return urlDate(location) ? isToday(selectedDate) : true;
+  }
+
   const pageProps = {
     selectedDate,
-    // While hydrating, the server's answer: the selected day against the server's today.
-    isTodaySelected: hydrating && serverToday ? dayjs(selectedDate).format('YYYY-MM-DD') === serverToday : isToday(selectedDate),
+    isTodaySelected: isTodaySelected(),
     filesLanguages,
     renderUnit: renderUnitOrCollection,
     onDayClick: handleDayClick,

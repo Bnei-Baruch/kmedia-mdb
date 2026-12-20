@@ -12,7 +12,7 @@ import { simpleModeApi } from '../redux/api/simpleMode';
 import { simpleMode } from '../route/routesSSRData';
 import { ClientChroniclesContext, DeviceInfoContext } from '../helpers/app-contexts';
 import SimpleModeContainer from '../components/Sections/SimpleMode/Container';
-import { mockServer } from '../testing/server';
+import { mockServer, reply } from '../testing/server';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -111,6 +111,22 @@ describe('simple mode: the server\'s day and the reader\'s day', () => {
     expect(hydrated.consoleError).not.toHaveBeenCalled();
     expect(next().disabled).toBe(false);
     expect(next().className).toBe('');
+  });
+
+  // The server's request failed: the hydrating render must not fall back to the reader's clock.
+  it.each([
+    ['no URL date', '/en/simple-mode', true],
+    ['a URL date that is the server\'s today', '/en/simple-mode?date=2026-12-19', false]
+  ])('the server\'s request failed, %s: no attribute mismatch', async (_, path, nextDisabledAfter) => {
+    server.close();
+    server = mockServer([[/simple\?/, () => reply(500, {})]]);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    hydrated = await serverThenBrowser({ serverNow: '2026-12-19T23:30:00', readerNow: '2026-12-20T00:30:00', path });
+
+    const next = [...hydrated.container.querySelectorAll('button')].find(b => b.textContent === 'simple-mode.next');
+    expect(hydrated.consoleError.mock.calls.map(c => String(c[0])).filter(m => /hydrat/i.test(m))).toEqual([]);
+    expect(hydrated.onRecoverableError).not.toHaveBeenCalled();
+    expect(next.disabled).toBe(nextDisabledAfter);
   });
 
   it('a date in the URL stays, whatever the clocks say', async () => {
