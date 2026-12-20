@@ -24,6 +24,7 @@ import {
   PAGE_NS_EVENTS,
   PAGE_NS_LESSONS,
   PAGE_NS_PROGRAMS,
+  PAGE_NS_LIKUTIM,
   PAGE_NS_SKETCHES,
   RABASH_PERSON_UID,
   UNIT_PROGRAMS_TYPE,
@@ -64,6 +65,7 @@ import { unitListPageArgs } from '../components/Pages/UnitList/useUnitList';
 import { eventsListArgs } from '../components/Sections/Events/MainPage';
 import { LESSONS_COLLECTIONS } from '../components/Sections/Lessons/MainPage';
 import { sketchesListArgs } from '../components/Sections/Sketches/MainPage';
+import { likutimListArgs } from '../components/Sections/Likutim/MainPage';
 import { publicationsApi } from '../redux/api/publications';
 import { collectionsByTypeArgs, mdbApi } from '../redux/api/mdb';
 import {
@@ -283,10 +285,12 @@ export const programsPage = sectionPage(COLLECTION_PROGRAMS_TYPE, listPage(PAGE_
 
 export const sketchesPage = listPage(PAGE_NS_SKETCHES, listsApi.endpoints.sectionList, sketchesListArgs);
 
+export const likutimPage = listPage(PAGE_NS_LIKUTIM, listsApi.endpoints.unitList, likutimListArgs);
+
 export const aboutPage = store => store.dispatch(loadAbout());
 
 export const simpleMode = (store, match) => {
-  const { uiLang = 'en', contentLanguages = ['en'] } = match;
+  const state = store.getState();
 
   const query = getQuery(match.parsedURL);
   const date =
@@ -294,8 +298,11 @@ export const simpleMode = (store, match) => {
       ? dayjs(query.date, 'YYYY-MM-DD').format('YYYY-MM-DD')
       : dayjs().format('YYYY-MM-DD');
 
-  store.dispatch(simpleModeApi.endpoints.simpleMode.initiate({ date, uiLanguage: uiLang, contentLanguages }));
-  return Promise.resolve(null);
+  return store.dispatch(simpleModeApi.endpoints.simpleMode.initiate({
+    date,
+    uiLanguage      : settingsGetUILangSelector(state),
+    contentLanguages: settingsGetContentLanguagesSelector(state)
+  }));
 };
 
 export const lessonsCollectionPage = (store, match) => {
