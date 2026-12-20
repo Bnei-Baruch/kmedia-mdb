@@ -195,6 +195,24 @@ describe('Search page', () => {
     expect(decodeURIComponent(url)).toMatch(/q=love[ +]content_type:LESSON_PART/);
   });
 
+  it('a page of results is its own history entry: Back goes to the page before', async () => {
+    const many = { ...searchResponse([hit('u1', 'units')]) };
+    many.search_result.hits.total = 100;
+    server = mockServer([[/api\.test\/search\?/, many], ...routes([hit('u1', 'units')])]);
+    const { history } = renderSearch('/en/search?q=love');
+    await screen.findByText('A unit about love');
+
+    fireEvent.click(document.querySelector('.pagination-menu-item.active'));
+    expect(history.index).toBe(0);
+
+    fireEvent.click(screen.getByText('2', { selector: '.pagination-menu-item' }));
+    expect(location()).toBe('/en/search?q=love&page=2');
+    expect(history.index).toBe(1);
+
+    await act(async () => history.back());
+    expect(location()).toBe('/en/search?q=love');
+  });
+
   it('nothing to search for: no request', async () => {
     server = mockServer(routes([]));
     const { container } = renderSearch('/en/search');
