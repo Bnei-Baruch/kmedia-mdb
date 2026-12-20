@@ -3,7 +3,7 @@ import { createMemoryHistory } from 'history';
 import { createStore } from '../createStore';
 import { actions as filtersActions } from './filters';
 import { loadCollectionsByCt, loadElasticStats, loadStats, selectors } from './filtersAside';
-import { FN_COLLECTION_MULTI, FN_LANGUAGES, FN_PERSON, FN_TOPICS_MULTI } from '../../helpers/consts';
+import { FN_COLLECTION_MULTI, FN_LANGUAGES, FN_LOCATIONS, FN_PERSON, FN_TOPICS_MULTI } from '../../helpers/consts';
 import { mockServer, reply } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
 
@@ -144,6 +144,35 @@ describe('filtersAside thunks', () => {
 
       expect(server.calls.length).toBeGreaterThan(calls);
     });
+  });
+
+  // The data has a city named Turkey in the country Turkey.
+  it('counts a city named as its country apart from the country, on every load', async () => {
+    let antalya = 1;
+    server = mockServer([
+      [/stats\/c_class\?/, () => ({
+        locations: {
+          Antalya: { count: antalya, city: 'Antalya', country: 'Turkey' },
+          Turkey : { count: 1, city: 'Turkey', country: 'Turkey' },
+          Haifa  : { count: 5, city: 'Haifa', country: 'Israel' }
+        }
+      })],
+      [/stats\//, {}]
+    ]);
+    const s       = store();
+    const city    = id => statsOf(s, 'events', FN_LOCATIONS, id);
+    const country = id => selectors.countryStats(aside(s), 'events')(id);
+    const params  = { with_locations: true };
+
+    await s.dispatch(loadStats('events', params, { isPrepare: true, countC: true }));
+    expect([city('Turkey'), country('Turkey'), country('Israel')]).toEqual([1, 2, 5]);
+
+    antalya = 3;
+    await s.dispatch(loadStats('events', { ...params, x: 1 }, { countC: true }));
+    await s.dispatch(loadStats('events', { ...params, x: 2 }, { countC: true }));
+
+    expect([city('Antalya'), city('Turkey'), country('Turkey'), country('Israel')]).toEqual([3, 1, 4, 5]);
+    expect(selectors.citiesByCountry(aside(s), 'events')('Turkey')).toEqual(['Antalya', 'Turkey']);
   });
 
   it('loadElasticStats keeps the latest request\'s answer', async () => {
