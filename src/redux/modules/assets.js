@@ -173,11 +173,13 @@ const assetsSlice = createSlice({
       state.person.wip = false;
       state.person.err = action.payload;
     },
+    // languages: the content languages the page is asked for.
     fetchAbout            : {
-      prepare: withRequestId,
+      prepare: languages => ({ payload: { requestId: nanoid(), languages } }),
       reducer: (state, { payload }) => {
         state.about.wip       = true;
         state.about.requestId = payload.requestId;
+        state.about.languages = payload.languages;
       }
     },
     fetchAboutSuccess     : (state, action) => {
@@ -315,8 +317,8 @@ export const loadPerson = ({ sourceId, contentLanguages }) => async (dispatch, g
 };
 
 export const loadAbout = () => async (dispatch, getState) => {
-  const isLatest = startLatest(dispatch, getState, actions.fetchAbout, a => a.about.requestId);
   const langs    = settingsSelectors.getContentLanguages(getState().settings);
+  const isLatest = startLatest(dispatch, getState, () => actions.fetchAbout(langs), a => a.about.requestId);
   try {
     const { data } = await Api.getCMS('about', { contentLanguages: [...langs, DEFAULT_CONTENT_LANGUAGE] });
     isLatest() && dispatch(actions.fetchAboutSuccess(data));
