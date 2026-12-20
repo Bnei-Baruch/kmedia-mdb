@@ -1,14 +1,26 @@
 import dayjs from '../../../helpers/dayjs';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ClientChroniclesContext, DeviceInfoContext } from '../../../helpers/app-contexts';
 import { getQuery, updateQuery } from '../../../helpers/url';
-import { isEmpty, noop } from '../../../helpers/utils';
+import { isEmpty, isToday, noop } from '../../../helpers/utils';
 import { settingsGetContentLanguagesSelector } from '../../../redux/selectors';
+import { simpleModeApi } from '../../../redux/api/simpleMode';
 import Page from './Page';
 import { groupOtherMediaByType, renderCollection } from './RenderListHelpers';
+
+const noSubscribe = () => () => {};
+
+// The day the server rendered (its loader's query): while hydrating, the only simple mode query in the store.
+const serverDaySelector = state => Object.values(state[simpleModeApi.reducerPath]?.queries ?? {})
+  .find(q => q?.endpointName === 'simpleMode')?.originalArgs?.date;
+
+const urlDate = location => {
+  const qdate = getQuery(location)?.date;
+  return qdate && dayjs(qdate).isValid() ? qdate : null;
+};
 
 const SimpleModeContainer = () => {
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
@@ -21,11 +33,22 @@ const SimpleModeContainer = () => {
 
   const [filesLanguages, setFilesLanguages] = useState(contentLanguages);
 
+  // Without a date in the URL the server renders its own today, which around midnight is not the
+  // reader's: hydrate with the server's day, then switch to the reader's.
+  const hydrating = !useSyncExternalStore(noSubscribe, () => true, () => false);
+  const serverDay = useSelector(state => (hydrating ? serverDaySelector(state) : undefined));
   const [selectedDate, setSelectedDate] = useState(() => {
-    const query = getQuery(location);
-    const qdate = query?.date;
-    return qdate && dayjs(qdate).isValid() ? dayjs(qdate, 'YYYY-MM-DD').toDate() : new Date();
+    const day = urlDate(location) ?? serverDay;
+    return day ? dayjs(day, 'YYYY-MM-DD').toDate() : new Date();
   });
+
+  useEffect(() => {
+    if (!urlDate(location) && !isToday(selectedDate)) {
+      setSelectedDate(new Date());
+    }
+    // On mount only: a later day without a URL date is the reader's choice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setFilesLanguages(contentLanguages);
@@ -64,6 +87,8 @@ const SimpleModeContainer = () => {
 
   const pageProps = {
     selectedDate,
+    // While hydrating, the server's answer: without a URL date it rendered its today.
+    isTodaySelected: hydrating && !urlDate(location) ? true : isToday(selectedDate),
     filesLanguages,
     renderUnit: renderUnitOrCollection,
     onDayClick: handleDayClick,
