@@ -44,12 +44,22 @@ describe('About page', () => {
     expect(aboutCalls(server)).toHaveLength(2);
   });
 
-  it('a failure is not asked again in a loop', async () => {
-    server = mockServer([[/cms\.test\/about\?/, () => Promise.reject(new TypeError('network'))]]);
+  // The failure keeps the languages it was asked for, so the page does not ask again in a loop.
+  it('a failure after a language change is asked once', async () => {
+    server = mockServer([
+      [/cms\.test\/about\?content_languages=he&/, { content: '<p>About in Hebrew</p>' }],
+      [/cms\.test\/about\?/, () => Promise.reject(new TypeError('network'))]
+    ]);
+    const preloadedState = await ssrState('/he/about');
+    const { store }      = renderPage(<AboutPage/>, { path: '/he/about', preloadedState });
 
-    renderPage(<AboutPage/>, { path: '/en/about' });
-
+    act(() => {
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['ru'] }));
+    });
     await new Promise(r => setTimeout(r, 100));
-    expect(aboutCalls(server)).toHaveLength(1);
+
+    expect(aboutCalls(server)).toHaveLength(2);
+    expect(store.getState().assets.about).toMatchObject({ wip: false, languages: ['ru'] });
+    expect(store.getState().assets.about.err).toBeTruthy();
   });
 });
