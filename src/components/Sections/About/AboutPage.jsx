@@ -10,8 +10,10 @@ const AboutPage = () => {
   const contentLanguages              = useSelector(settingsGetContentLanguagesSelector);
   const { wip, err, data, languages } = useSelector(assetsGetAboutSelector);
 
-  // Asked once per set of content languages: not again on every visit, nor after the server render.
-  const needFetch = !wip && (languages?.join() !== contentLanguages?.join() || (!data && !err));
+  // Asked once per set of content languages (their order matters: the CMS answers in the first
+  // one it has): not again on every visit, nor after the server render, nor after a failure.
+  // loadAbout stores the languages before it asks; a later answer for older ones is dropped.
+  const needFetch = languages?.join() !== contentLanguages?.join();
 
   const dispatch = useDispatch();
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 
 import AboutPage from '../components/Sections/About/AboutPage';
@@ -69,6 +69,37 @@ describe('About page', () => {
     expect(aboutCalls(server)).toHaveLength(2);
     expect(store.getState().assets.about).toMatchObject({ wip: false, languages: ['ru'] });
     expect(store.getState().assets.about.err).toBeTruthy();
+  });
+
+  it('a first visit in the browser asks once', async () => {
+    server = mockServer([[/cms\.test\/about\?/, slow({ content: '<p>About</p>' })]]);
+
+    renderPage(<AboutPage/>, { path: '/en/about' });
+
+    expect(await screen.findByText('About')).toBeTruthy();
+    await new Promise(r => setTimeout(r, 100));
+    expect(aboutCalls(server)).toHaveLength(1);
+  });
+
+  // The answer for the old languages comes after the change: it is dropped, the new one shows.
+  it('a language change while asking shows the new languages\' text', async () => {
+    server = mockServer([
+      [/cms\.test\/about\?content_languages=he&/, () => new Promise(r => setTimeout(() => r({ content: '<p>About in Hebrew</p>' }), 60))],
+      [/cms\.test\/about\?/, slow({ content: '<p>About in Russian</p>' })]
+    ]);
+    const hebrew = createStore(undefined, createMemoryHistory());
+    hebrew.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['he'] }));
+    const { store } = renderPage(<AboutPage/>, { path: '/he/about', preloadedState: JSON.parse(JSON.stringify(hebrew.getState())) });
+    await waitFor(() => expect(aboutCalls(server)).toHaveLength(1));
+
+    act(() => {
+      store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['ru'] }));
+    });
+
+    expect(await screen.findByText('About in Russian')).toBeTruthy();
+    await new Promise(r => setTimeout(r, 150));
+    expect(screen.queryByText('About in Hebrew')).toBeNull();
+    expect(aboutCalls(server)).toHaveLength(2);
   });
 
   // The server render's request failed: the page has an error, no text, and its languages.
