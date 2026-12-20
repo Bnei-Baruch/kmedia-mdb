@@ -150,4 +150,34 @@ describe('assets thunks', () => {
     expect(selectors.getMergeStatus(assets(s))('l1', 'he')).toBe('ok');
     expect(s.getState().textPage.mp3).toBe('http://assets.test/api/km_audio/file/l1?language=he');
   });
+
+  // The assets backend answers a built audio with the plain text "ok", not JSON.
+  it('buildKiteiMakor reads a plain-text "ok" as built', async () => {
+    server = mockServer([[/km_audio\/build\/l1\?language=he$/, 'ok']]);
+    const state    = JSON.parse(JSON.stringify(store().getState()));
+    state.textPage = { ...state.textPage, subject: { ...state.textPage.subject, id: 'l1' }, file: { language: 'he' } };
+    const s        = createStore(state, createMemoryHistory());
+
+    await s.dispatch(buildKiteiMakor({ id: 'l1', language: 'he' }));
+
+    expect(selectors.getMergeStatus(assets(s))('l1', 'he')).toBe('ok');
+    expect(s.getState().textPage.mp3).toBe('http://assets.test/api/km_audio/file/l1?language=he');
+  });
+
+  // Most likutim answer 500 ("max() arg is an empty sequence"): no audio button, and no retry,
+  // since the likut page builds only while there is no status.
+  it('buildKiteiMakor keeps a failure as the status and leaves the likut without audio', async () => {
+    server = mockServer([[/km_audio\/build\/l1\?language=he$/, () => reply(500, { error: 'max() arg is an empty sequence' })]]);
+    const state    = JSON.parse(JSON.stringify(store().getState()));
+    state.textPage = { ...state.textPage, subject: { ...state.textPage.subject, id: 'l1' }, file: { language: 'he' } };
+    const s        = createStore(state, createMemoryHistory());
+    const errors   = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await s.dispatch(buildKiteiMakor({ id: 'l1', language: 'he' }));
+
+    expect(selectors.getMergeStatus(assets(s))('l1', 'he')).toBe('Request failed with status code 500');
+    expect(s.getState().textPage.mp3).toBeFalsy();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
 });

@@ -30,7 +30,8 @@ const PlayByTextBtn = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(loadTimeCode(id, language));
+    // A unit without a transcript (e.g. the lesson preparation) has no times to ask for.
+    if (id && language) dispatch(loadTimeCode(id, language));
   }, [id, language, dispatch]);
 
   if (!hasTimeCode) return null;
