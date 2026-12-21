@@ -87,6 +87,17 @@ describe('Topics filter', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(5);
   });
 
+  it('the search box takes characters such as ( literally', () => {
+    renderPage(<TagSourceFilter namespace="lessons" filterName={FN_TOPICS_MULTI} />, {
+      preloadedState: {
+        tags        : tags(undefined, tagsActions.receiveTags([...tree, tag('ari', 'Ari (Luria)')])),
+        filtersAside: { lessons: { [FN_TOPICS_MULTI]: { tree: [...Object.keys(stats), 'ari'], byId: { ...stats, ari: 1 } } } }
+      }
+    });
+    fireEvent.change(screen.getByPlaceholderText('sources-library.filter'), { target: { value: 'ari (' } });
+    expect(screen.getAllByRole('checkbox').map(x => x.parentElement.textContent)).toEqual(['Ari (Luria)(1)']);
+  });
+
   it('shows nothing without counted topics', () => {
     const { container } = renderPage(<TagSourceFilter namespace="lessons" filterName={FN_TOPICS_MULTI} />);
     expect(container).toBeEmptyDOMElement();
