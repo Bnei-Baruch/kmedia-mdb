@@ -53,4 +53,16 @@ describe('ContentType filter', () => {
     expect(values(store, 'search', FN_CONTENT_TYPE)).toEqual([CT_EVENT_PART, 'OTHER_TYPE']);
     expect(group('events').indeterminate).toBe(true);
   });
+
+  it('a group leaves the other groups’ values alone', () => {
+    const { store } = render();
+    fireEvent.click(item(CT_EVENT_PART));
+    fireEvent.click(item('OTHER_TYPE'));
+
+    fireEvent.click(group('sources'));
+    expect(values(store, 'search', FN_CONTENT_TYPE)).toEqual([CT_EVENT_PART, 'OTHER_TYPE', CT_SOURCE]);
+
+    fireEvent.click(group('sources'));
+    expect(values(store, 'search', FN_CONTENT_TYPE)).toEqual([CT_EVENT_PART, 'OTHER_TYPE']);
+  });
 });
