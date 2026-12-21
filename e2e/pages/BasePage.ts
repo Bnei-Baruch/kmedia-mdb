@@ -3,10 +3,13 @@ import { Page } from '@playwright/test';
 export class BasePage {
   constructor(protected page: Page) {}
 
-  // baseURL in playwright.config.ts already includes the language prefix (/en or /he)
+  // baseURL in playwright.config.ts already includes the language prefix (/en or /he).
+  // The server page has .layout before React is in place; a tap made then is either lost or repeated later
+  // (src/helpers/earlyClick.js), so wait for window.__appReady, set in app-client.jsx after hydrateRoot.
   async goto(path: string) {
     await this.page.goto(path.replace(/^\//, ''));
     await this.page.waitForSelector('.layout');
+    await this.page.waitForFunction(() => (window as any).__appReady === true);
   }
 
   get header() {
