@@ -58,6 +58,23 @@ describe('DateFilter', () => {
     expect(screen.queryByText('filters.date-filter.start')).not.toBeInTheDocument();
   });
 
+  it('a 7-day range that ends before today is a custom range, not “last 7 days”', () => {
+    const { store } = renderPage(<DateFilter namespace="lessons" />);
+    act(() => store.dispatch(actions.setFilterValue('lessons', FN_DATE_FILTER, { from: day('2026-03-01'), to: day('2026-03-07') })));
+
+    datePresetsUnchecked();
+    expect(screen.getByText('filters.date-filter.start')).toBeInTheDocument();
+  });
+
+  it('yesterday from the day picker keeps the day picker open', () => {
+    const { store } = renderPage(<DateFilter namespace="lessons" />);
+    act(() => store.dispatch(actions.setFilterValue('lessons', FN_DATE_FILTER, { from: day('2026-03-14'), to: day('2026-03-14') })));
+
+    datePresetsUnchecked();
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.queryByText('filters.date-filter.start')).not.toBeInTheDocument();
+  });
+
   it('shows counts on search only', () => {
     const byId           = { TODAY: 3, LAST_7_DAYS: 12, LAST_30_DAYS: 40 };
     const preloadedState = { filtersAside: { search: { [FN_DATE_FILTER]: { byId } }, lessons: { [FN_DATE_FILTER]: { byId } } } };
