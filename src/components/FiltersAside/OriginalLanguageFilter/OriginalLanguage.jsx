@@ -13,7 +13,7 @@ const OriginalLanguage = ({ namespace }) => {
   const selectedFilters = useSelector(state => filtersGetFilterByNameSelector(state, namespace, FN_ORIGINAL_LANGUAGES));
   const selected        = useMemo(() => selectedFilters?.values || [], [selectedFilters]);
 
-  const [showAll, setShowAll] = useState(selected.filter(x => POPULAR_LANGUAGES.includes(x)).length > 0);
+  const [showAll, setShowAll] = useState(false);
 
   if (!(items?.length > 0)) return null;
 
@@ -30,9 +30,13 @@ const OriginalLanguage = ({ namespace }) => {
             )
           }
           {
-            showAll && items.filter(id => !POPULAR_LANGUAGES.includes(id)).map(id =>
-              <OriginalLanguageItem namespace={namespace} id={id} key={id}/>
-            )
+            items
+              .filter(id => !POPULAR_LANGUAGES.includes(id))
+              // a selected language shows also when the list is short (it may come from a link)
+              .filter(id => showAll || selected.includes(id))
+              .map(id =>
+                <OriginalLanguageItem namespace={namespace} id={id} key={id}/>
+              )
           }
           {
             items.length > POPULAR_LANGUAGES.length &&
