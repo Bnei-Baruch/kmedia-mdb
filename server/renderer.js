@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { KC_BOT_USER_NAME } from '../src/helpers/consts.js';
 import { renderSSR, renderSSRStream } from './rendererUtils.jsx';
+
+export { sourcesTreeFile } from './sourcesTree';
 import logger from '../src/logger/logger.js';
 
 const NAMESPACE = 'renderer';
