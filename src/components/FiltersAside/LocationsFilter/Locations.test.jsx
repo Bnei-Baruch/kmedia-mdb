@@ -12,10 +12,10 @@ const preloadedState = {
   filtersAside: {
     events: {
       [FN_LOCATIONS]: {
-        tree           : ['Spain', 'Israel', ''],
-        byId           : { Madrid: 2, Barcelona: 3, 'Tel Aviv': 4 },
-        byCountry      : { Spain: 5, Israel: 0 },
-        citiesByCountry: { Spain: ['Madrid', 'Barcelona'], Israel: ['Tel Aviv'] }
+        tree           : ['Spain', 'Israel', 'Italy', ''],
+        byId           : { Madrid: 2, Barcelona: 3, 'Tel Aviv': 4, Rome: 1 },
+        byCountry      : { Spain: 5, Israel: 0, Italy: 1 },
+        citiesByCountry: { Spain: ['Madrid', 'Barcelona'], Israel: ['Tel Aviv'], Italy: ['Rome'] }
       }
     }
   }
@@ -38,7 +38,7 @@ describe('Locations filter', () => {
   it('lists countries in order with their totals; a country with no items is disabled', () => {
     render();
     const names = screen.getAllByRole('checkbox').map(x => x.parentElement.textContent);
-    expect(names).toEqual([expect.stringMatching(/^locations.israel/), expect.stringMatching(/^locations.spain/)]);
+    expect(names).toEqual([expect.stringMatching(/^locations.israel/), expect.stringMatching(/^locations.italy/), expect.stringMatching(/^locations.spain/)]);
     expect(country('Israel')).toBeDisabled();
     expect(screen.getByText('(5)')).toBeInTheDocument();
   });
@@ -64,6 +64,17 @@ describe('Locations filter', () => {
 
     fireEvent.click(city(dialog, 'madrid'));
     expect(values(store, 'events', FN_LOCATIONS)).toEqual(['Barcelona']);
+  });
+
+  it('the last city of a country becomes the country; other locations stay', () => {
+    const { store } = render();
+    fireEvent.click(country('Italy'));
+    const dialog = openCities('Spain');
+
+    fireEvent.click(city(dialog, 'madrid'));
+    fireEvent.click(city(dialog, 'barcelona'));
+    expect(values(store, 'events', FN_LOCATIONS)).toEqual(['Italy', 'Spain']);
+    expect(city(dialog, 'madrid')).toBeChecked();
   });
 
   it('closes the cities', () => {

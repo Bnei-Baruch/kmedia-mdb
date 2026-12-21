@@ -22,7 +22,8 @@ const CityItem = ({ namespace, id, country }) => {
     if (checked && selCountryCities.length + 1 < cities.length) {
       val.push(id);
     } else if (checked) {
-      val = val.filter(x => cities.includes(x));
+      // the last city: the country instead of its cities, other locations stay
+      val = val.filter(x => !cities.includes(x));
       val.push(country);
     } else if (selected.includes(country)) {
       val = [...val, ...cities.filter(x => x !== id)];
