@@ -15,12 +15,13 @@ const dateFilter = {
     return `${dayjs(from).format(DATE_FORMAT)}_${dayjs(to).format(DATE_FORMAT)}`;
   },
   queryToValue: queryValue => {
-    const parts = queryValue.split('_');
+    // a broken range from a link is left out, not sent to the backend as "Invalid Date"
+    const [from, to] = `${queryValue}`.split('_').map(x => dayjs(x, DATE_FORMAT, true));
+    if (!from?.isValid() || !to?.isValid()) {
+      return null;
+    }
 
-    return {
-      from: dayjs(parts[0], DATE_FORMAT).toDate(),
-      to: dayjs(parts[1], DATE_FORMAT).toDate()
-    };
+    return { from: from.toDate(), to: to.toDate() };
   },
   valueToApiParam: value => {
     const { from, to } = value;

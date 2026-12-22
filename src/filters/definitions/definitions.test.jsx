@@ -31,6 +31,10 @@ describe('filter definitions', () => {
     expect(d.valueToQuery(range)).toBe('2026-03-01_2026-03-10');
     expect(d.valueToQuery(null)).toBeNull();
     expect(d.queryToValue('2026-03-01_2026-03-10')).toEqual(range);
+    // broken ranges from a link are left out
+    for (const q of ['abc', '2026-03-01', '2026-03-01_', '2026-13-01_2026-03-10', '2026-03-01_2026-02-30', '1.3.2026_10.3.2026']) {
+      expect(d.queryToValue(q)).toBeNull();
+    }
     expect(d.valueToApiParam(range)).toEqual({ start_date: '2026-03-01', end_date: '2026-03-10' });
     expect(d.valueToTagLabel(range)).toBe('1 Mar 2026 - 10 Mar 2026');
     expect(d.valueToTagLabel({ from: day('2026-03-01'), to: day('2026-03-01') })).toBe('1 Mar 2026');
