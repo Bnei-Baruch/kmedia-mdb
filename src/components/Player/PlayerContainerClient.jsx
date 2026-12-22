@@ -137,11 +137,11 @@ const PlayerInner = () => {
   );
 
   return (
-    <PlayerContext.Provider value={{ showControls, hideControls }}>
+    <PlayerContext value={{ showControls, hideControls }}>
       <div onTouchEnd={handleTouchEnd}>
         {content}
       </div>
-    </PlayerContext.Provider>
+    </PlayerContext>
   );
 };
 

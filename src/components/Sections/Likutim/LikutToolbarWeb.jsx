@@ -45,12 +45,12 @@ const LikutToolbarWeb = () => (
         <Popover.Button as="div">
           <MoreOptionsBtn />
         </Popover.Button>
-        <ToolbarMenuContext.Provider value={true}>
+        <ToolbarMenuContext value={true}>
           <Popover.Panel className="menu">
             <div className="item"><DownloadTextBtn /></div>
             <div className="item"><AdditionsModeBtn /></div>
           </Popover.Panel>
-        </ToolbarMenuContext.Provider>
+        </ToolbarMenuContext>
       </Popover>
     </div>
   </div>

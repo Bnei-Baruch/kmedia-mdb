@@ -22,14 +22,14 @@ const LikutToolbarMobile = () => (
         <Popover.Button as="div">
           <MoreOptionsBtn popPos="top" />
         </Popover.Button>
-        <ToolbarMenuContext.Provider value={true}>
+        <ToolbarMenuContext value={true}>
           <Popover.Panel className="menu bottom-15! top-auto!">
             <div className="item"><AddBookmarkBtn /></div>
             <div className="item"><DownloadTextBtn /></div>
             <div className="item"><ShareTextModalBtn /></div>
             <div className="item"><CopyLinkBtn /></div>
           </Popover.Panel>
-        </ToolbarMenuContext.Provider>
+        </ToolbarMenuContext>
       </Popover>
     </div>
   </div>
