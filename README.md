@@ -67,8 +67,9 @@ command and install mkcert's root certificate (`mkcert -CAROOT`) on the phone.
 e2e against it: `BASE_URL=https://localhost:3001 npx playwright test`.
 
 Login: Keycloak (`kmedia-public` client) sends the browser back only to addresses listed in the
-client's valid redirect URIs. Until `https://localhost:*` is added there, every page bounces to
-Keycloak's "Invalid parameter: redirect_uri" page on load.
+client's valid redirect URIs: `http://localhost:*` and `https://localhost:*`. Any other address,
+such as the computer's LAN address on a phone, bounces to Keycloak's "Invalid parameter:
+redirect_uri" page on load.
 
 ## Player API
 [Kabbalahmedia Embedded Player API](public/KMedia%20Player%20Api.pdf)
