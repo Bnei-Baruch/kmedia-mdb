@@ -71,6 +71,14 @@ module.exports = {
         // Every page keeps the network busy after load, so Lighthouse would wait the full default 45s per run;
         // the metrics are captured long before that.
         maxWaitForLoad: 20000,
+        // Keep CI page loads out of production analytics (GTM and whatever tags it loads, GA, chronicles).
+        // The numbers then leave out GTM's cost; prod pays it, so expect prod to score a little lower.
+        blockedUrlPatterns: [
+          '*googletagmanager.com*',
+          '*google-analytics.com*',
+          '*analytics.google.com*',
+          '*chronicles.kli.one*',
+        ],
       },
     },
     // Gates are set just below the Dec 2026 baseline (yarn lighthouse:all, prod and a local prod build):
