@@ -39,7 +39,8 @@ export class LessonItemPage extends BasePage {
   }
 
   get sidebarItems() {
-    // the playlist next to the player (prev/next, list of parts)
-    return this.page.locator('.avbox__playlist-header');
+    // the column next to the player: the playlist's parts and recommendations (desktop only;
+    // phones show them in an "Up next" tab)
+    return this.page.locator('.avbox__aside');
   }
 }

@@ -23,7 +23,7 @@ test.describe('Sources homepage — mobile layout', () => {
     const sourcesPage = new SourcesPage(page);
     await sourcesPage.gotoHomepage();
 
-    const firstList = page.locator('div.index-list .author ul').first();
+    const firstList = page.getByTestId('sources-index').locator('ul').first();
     await expect(firstList).toBeVisible();
     const columns = await firstList.evaluate(el => getComputedStyle(el).columnCount);
     expect(parseInt(columns)).toBe(1);
