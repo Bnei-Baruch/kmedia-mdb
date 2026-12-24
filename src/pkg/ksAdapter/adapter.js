@@ -174,16 +174,25 @@ export const kcUpdateToken = async () => {
     });
 };
 
+const KC_HEALTH_TIMEOUT_MS = 5000;
+
 const healthCheckKC = async () => {
-  const health = await fetch(`${KC_API_WITH_REALM}/.well-known/openid-configuration`, { cache: 'no-store' })
+  const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+    ? AbortSignal.timeout(KC_HEALTH_TIMEOUT_MS)
+    : undefined;
+
+  const health = await fetch(`${KC_API_WITH_REALM}/.well-known/openid-configuration`, { cache: 'no-store', signal })
     .then(resp => {
+      // Only the status matters. Release the body without waiting for it: an unread one
+      // leaves the request open in Chrome, so the page never reaches network idle
+      // (Lighthouse: "page loaded too slowly").
+      resp.body?.cancel().catch(() => {});
+
       if (resp.status >= 400) {
         throw new Error('keycloak server return bad response');
       }
 
-      // Read the body: an unread one leaves the request open in Chrome, so the page
-      // never reaches network idle (Lighthouse: "page loaded too slowly").
-      return resp.text().then(() => resp);
+      return resp;
     })
     .catch(err => {
       console.error('KC health check failed:', err.message || err);
