@@ -178,7 +178,15 @@
     "save": "שמור",
     "retry": "נסה שוב",
     "remove": "הסר",
-    "edit": "ערוך"
+    "edit": "ערוך",
+    "previous": "הקודם",
+    "next": "הבא",
+    "back-to-top": "חזרה למעלה",
+    "rss": "פיד RSS",
+    "page": "עמוד {{n}}",
+    "move-up": "הזז למעלה",
+    "move-down": "הזז למטה",
+    "expand": "הרחב"
   },
   "player": {
     "messages": {

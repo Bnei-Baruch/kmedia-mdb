@@ -178,7 +178,15 @@
     "save": "Save",
     "retry": "Zkusit znovu",
     "remove": "Remove",
-    "edit": "Edit"
+    "edit": "Edit",
+    "previous": "Předchozí",
+    "next": "Další",
+    "back-to-top": "Zpět nahoru",
+    "rss": "RSS kanál",
+    "page": "Strana {{n}}",
+    "move-up": "Posunout nahoru",
+    "move-down": "Posunout dolů",
+    "expand": "Rozbalit"
   },
   "player": {
     "messages": {

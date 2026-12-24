@@ -43,6 +43,7 @@ const AddPlaylistForm = ({ close }) => {
         </div>
         <div className="flex gap-1">
           <button
+            aria-label={t('buttons.save')}
             className="bg-green-600 text-white px-2 py-1 rounded text-xl disabled:opacity-30"
             onClick={handleSaveNewPlaylist}
             disabled={!name}
@@ -50,6 +51,7 @@ const AddPlaylistForm = ({ close }) => {
             <span className="material-symbols-outlined small" data-icon="check" aria-hidden="true" />
           </button>
           <button
+            aria-label={t('buttons.cancel')}
             className="px-2 py-1 rounded text-xl bg-gray-300"
             onClick={close}
           >

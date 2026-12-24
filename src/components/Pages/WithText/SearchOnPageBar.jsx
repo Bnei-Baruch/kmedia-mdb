@@ -127,6 +127,7 @@ const SearchOnPageBar = () => {
         </div>
       </div>
       <button
+        aria-label={t('buttons.previous')}
         className="clear_button"
         disabled={noResults}
         onClick={handlePrev}
@@ -134,6 +135,7 @@ const SearchOnPageBar = () => {
         <span className="material-symbols-outlined" data-icon="keyboard_arrow_up" aria-hidden="true" />
       </button>
       <button
+        aria-label={t('buttons.next')}
         className="clear_button"
         disabled={noResults}
         onClick={handleNext}

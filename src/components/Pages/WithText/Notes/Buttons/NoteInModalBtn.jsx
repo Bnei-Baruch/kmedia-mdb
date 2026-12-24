@@ -1,8 +1,10 @@
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { actions, NOTE_STATUS } from '../../../../../redux/modules/myNotes';
 import { myNotesGetStatusSelector } from '../../../../../redux/selectors';
 
 const NoteInModalBtn = () => {
+  const { t }    = useTranslation();
   const dispatch = useDispatch();
   const status   = useSelector(myNotesGetStatusSelector);
 
@@ -28,6 +30,7 @@ const NoteInModalBtn = () => {
 
   return (
     <button
+      aria-label={t('buttons.expand')}
       className={`clear_button ${active ? 'active' : ''}`}
       onClick={handle}
     >

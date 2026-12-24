@@ -87,6 +87,7 @@ const Actions = ({ bookmark }) => {
       </Dialog>
       <div className="relative flex" ref={menuRef}>
         <button
+          aria-label={t('buttons.more')}
           className="me-[8px] mt-[6px] flex leading-none"
           onClick={open ? handleClose : handleOpen}
         >

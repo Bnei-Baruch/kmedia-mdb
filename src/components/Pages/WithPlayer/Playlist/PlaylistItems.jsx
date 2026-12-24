@@ -54,6 +54,7 @@ const PlaylistItems               = () => {
         from > 0 && (
           <div className="w-full">
             <button
+              aria-label={t('buttons.previous')}
               className="w-full flex items-center justify-center"
               onClick={() => handleLoadMore(-1)}
             >
@@ -85,6 +86,7 @@ const PlaylistItems               = () => {
         to < items.length - 1 && (
           <div className="w-full">
             <button
+              aria-label={t('buttons.next')}
               className="w-full flex items-center justify-center"
               onClick={() => handleLoadMore(1)}
             >

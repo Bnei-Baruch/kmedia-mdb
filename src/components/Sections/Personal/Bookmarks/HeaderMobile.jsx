@@ -59,6 +59,7 @@ const BookmarkHeaderMobile = () => {
           <span className="inline-flex items-center large no-border">
             {folder.name}
             <button
+              aria-label={t('buttons.remove')}
               className="no-padding no-shadow inline-flex items-center border-none bg-transparent"
               onClick={removeFolderFilter}
             >
@@ -82,7 +83,7 @@ const BookmarkHeaderMobile = () => {
         <div className="fixed inset-0 bg-black/30" aria-hidden="true"/>
         <div className="fixed inset-0 flex items-center justify-center p-4">
           <Dialog.Panel className="relative mx-auto w-full max-w-lg rounded bg-white p-6" dir={uiDir}>
-            <button className="absolute top-2 end-2" onClick={handleToggle}>
+            <button aria-label={t('buttons.close')} className="absolute top-2 end-2" onClick={handleToggle}>
               <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </button>
             <div className="no-padding">

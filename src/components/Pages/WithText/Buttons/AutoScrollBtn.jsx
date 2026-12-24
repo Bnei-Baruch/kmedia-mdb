@@ -87,24 +87,24 @@ const AutoScrollBtn = () => {
       {isOpen && createPortal(
         <div className={`auto-scroll-panel${isRTL ? ' auto-scroll-panel--rtl' : ''}`}>
           <Tip isMobile={isMobileDevice} textKey="auto-scroll-close">
-            <button className="auto-scroll-close" onClick={handleClose}>
+            <button aria-label={t('page-with-text.buttons.web.auto-scroll-close')} className="auto-scroll-close" onClick={handleClose}>
               <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </button>
           </Tip>
 
           <div className="auto-scroll-player">
             <Tip isMobile={isMobileDevice} textKey="auto-scroll-skip-back">
-              <button type="button" className="auto-scroll-skip" onClick={skipBackward}>
+              <button aria-label={t('page-with-text.buttons.web.auto-scroll-skip-back')} type="button" className="auto-scroll-skip" onClick={skipBackward}>
                 <span className="material-symbols-outlined" data-icon="skip_previous" aria-hidden="true" />
               </button>
             </Tip>
             <Tip isMobile={isMobileDevice} textKey={isScrolling ? 'auto-scroll-pause' : 'auto-scroll-play'}>
-              <button type="button" className="auto-scroll-play-btn" onClick={() => isScrolling ? pause() : start()}>
+              <button aria-label={t(isScrolling ? 'page-with-text.buttons.web.auto-scroll-pause' : 'page-with-text.buttons.web.auto-scroll-play')} type="button" className="auto-scroll-play-btn" onClick={() => isScrolling ? pause() : start()}>
                 <span className="material-symbols-outlined" data-icon={isScrolling ? 'pause' : 'play_arrow'} aria-hidden="true" />
               </button>
             </Tip>
             <Tip isMobile={isMobileDevice} textKey="auto-scroll-skip-fwd">
-              <button type="button" className="auto-scroll-skip" onClick={skipForward}>
+              <button aria-label={t('page-with-text.buttons.web.auto-scroll-skip-fwd')} type="button" className="auto-scroll-skip" onClick={skipForward}>
                 <span className="material-symbols-outlined" data-icon="skip_next" aria-hidden="true" />
               </button>
             </Tip>
@@ -120,7 +120,7 @@ const AutoScrollBtn = () => {
             <div className="auto-scroll-speed-label">{t('page-with-text.buttons.web.auto-scroll-speed')}</div>
             <div className="auto-scroll-speed-controls">
               <Tip isMobile={isMobileDevice} textKey="auto-scroll-slower">
-                <button type="button" onClick={speedDown} disabled={wpm <= MIN_WPM}>
+                <button aria-label={t('page-with-text.buttons.web.auto-scroll-slower')} type="button" onClick={speedDown} disabled={wpm <= MIN_WPM}>
                   <span className="material-symbols-outlined" data-icon="remove" aria-hidden="true" />
                 </button>
               </Tip>
@@ -135,7 +135,7 @@ const AutoScrollBtn = () => {
                 onKeyDown={e => e.key === 'Enter' && commitWpm(e.target.value)}
               />
               <Tip isMobile={isMobileDevice} textKey="auto-scroll-faster">
-                <button type="button" onClick={speedUp} disabled={wpm >= MAX_WPM}>
+                <button aria-label={t('page-with-text.buttons.web.auto-scroll-faster')} type="button" onClick={speedUp} disabled={wpm >= MAX_WPM}>
                   <span className="material-symbols-outlined" data-icon="add" aria-hidden="true" />
                 </button>
               </Tip>

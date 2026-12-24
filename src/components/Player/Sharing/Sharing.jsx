@@ -26,7 +26,7 @@ const Sharing = () => {
         <div className="sharing__reset" onClick={handleSetFull}>
           {
             isMobile ?
-              <button className="px-3 py-1.5 small bg-gray-300 rounded">
+              <button aria-label={t('player.share.reset-to-full')} className="px-3 py-1.5 small bg-gray-300 rounded">
                 <span className="material-symbols-outlined text-base" data-icon="undo" aria-hidden="true" />
               </button>
               : <button className="px-3 py-1.5 small bg-gray-300 rounded cursor-pointer">

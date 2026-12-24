@@ -71,6 +71,7 @@ const ScanPDF = () => {
           {
             numPages > 1 && (
               <button
+                aria-label={t('buttons.previous')}
                 onClick={pagePrev}
                 className="text__scan-left bg-blue-600 text-white rounded hover:bg-blue-700"
                 disabled={inputValue < 2}
@@ -104,6 +105,7 @@ const ScanPDF = () => {
           {
             numPages > 1 && (
               <button
+                aria-label={t('buttons.next')}
                 onClick={pageNext}
                 className="text__scan-right bg-blue-600 text-white rounded hover:bg-blue-700"
                 disabled={inputValue + 1 > numPages}

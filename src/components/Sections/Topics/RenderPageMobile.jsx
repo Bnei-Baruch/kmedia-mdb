@@ -39,6 +39,7 @@ const RenderPageMobile = () => {
       <div className="fixed inset-0 flex items-center justify-center p-4" dir={uiDir}>
         <Dialog.Panel className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
           <button
+            aria-label={t('buttons.close')}
             className="absolute top-2 end-2 p-1"
             onClick={closeFilters}
           >
@@ -86,6 +87,7 @@ const RenderPageMobile = () => {
         </ol>
       </nav>
       <button
+        aria-label={t('filters.filters')}
         className="float-right border border-gray-300 rounded px-3 py-1.5 bg-white hover:bg-gray-50"
         onClick={() => setOpenFilters(true)}
       >

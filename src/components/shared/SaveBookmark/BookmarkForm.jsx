@@ -156,6 +156,7 @@ const BookmarkForm = ({ onClose, bookmarkId, properties = {} }) => {
                     }}
                   />
                   <button
+                    aria-label={t('buttons.save')}
                     className="no-shadow no-border border-none px-2 py-1"
                     onClick={handleSaveFolder}
                   >

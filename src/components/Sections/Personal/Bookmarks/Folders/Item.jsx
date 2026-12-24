@@ -77,17 +77,17 @@ const FolderItem = ({ folder, selectedId, selectFolder }) => {
             {
               edit ?
                 (
-                  <button className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleUpdateFolder}>
+                  <button aria-label={t('buttons.save')} className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleUpdateFolder}>
                     <span className="material-symbols-outlined text-[14px]!" data-icon="check" aria-hidden="true" />
                   </button>
                 ) :
                 (
-                  <button className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleEditFolder}>
+                  <button aria-label={t('buttons.edit')} className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleEditFolder}>
                     <span className="material-symbols-outlined text-[14px]!" data-icon="edit" aria-hidden="true" />
                   </button>
                 )
             }
-            <button className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={toggleConfirm}>
+            <button aria-label={t('buttons.remove')} className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={toggleConfirm}>
               <span className="material-symbols-outlined text-[14px]!" data-icon="delete" aria-hidden="true" />
             </button>
 

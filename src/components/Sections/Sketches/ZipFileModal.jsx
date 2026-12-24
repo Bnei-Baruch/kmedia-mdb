@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { Dialog } from '@headlessui/react';
 import ImageGallery from 'react-image-gallery';
 import FallbackImage from '../../shared/FallbackImage';
@@ -8,6 +9,7 @@ import { imageGalleryItem } from '../../Pages/WithPlayer/widgets/UnitMaterials/S
 import { settingsGetUIDirSelector, assetsNestedGetZipByIdSelector } from '../../../redux/selectors';
 
 const ZipFileModal = ({ id, path }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const getZipById = useSelector(assetsNestedGetZipByIdSelector);
@@ -25,6 +27,7 @@ const ZipFileModal = ({ id, path }) => {
 
   const renderLeftNav = (onClick, disabled) => (
     <button
+      aria-label={t('buttons.previous')}
       className="image-gallery-left-nav bg-black text-white small px-3 py-1 rounded"
       disabled={disabled}
       onClick={onClick}
@@ -35,6 +38,7 @@ const ZipFileModal = ({ id, path }) => {
 
   const renderRightNav = (onClick, disabled) => (
     <button
+      aria-label={t('buttons.next')}
       className="image-gallery-right-nav bg-black text-white small px-3 py-1 rounded"
       disabled={disabled}
       onClick={onClick}
@@ -45,6 +49,7 @@ const ZipFileModal = ({ id, path }) => {
 
   const renderFullscreenButton = (onClick, isFullscreen) => (
     <button
+      aria-label={t(isFullscreen ? 'page-with-text.buttons.web.fullscreen-off' : 'page-with-text.buttons.web.fullscreen-on')}
       className="image-gallery-fullscreen-button bg-black text-white small px-3 py-1 rounded"
       onClick={onClick}
     >
@@ -65,6 +70,7 @@ const ZipFileModal = ({ id, path }) => {
         <div className="fixed inset-0 flex items-center justify-center p-4">
           <Dialog.Panel className="bg-white rounded shadow-xl max-w-3xl w-full p-4 relative" dir={uiDir}>
             <button
+              aria-label={t('buttons.close')}
               className="absolute top-2 end-2 text-gray-500 hover:text-black"
               onClick={() => setOpen(false)}
             >

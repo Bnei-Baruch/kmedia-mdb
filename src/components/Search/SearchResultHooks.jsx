@@ -594,7 +594,7 @@ export const SearchResultTweets = ({ source }) => {
     const numberOfPages = Math.round(ids.length / pageSize);
     const pages         = new Array(numberOfPages).fill('a');
     const content       = pages.map((p, i) => (
-      <button onClick={() => onScrollChange(i)} key={i} className="bg_transparent border-0 p-1 cursor-pointer">
+      <button aria-label={t('buttons.page', { n: i + 1 })} onClick={() => onScrollChange(i)} key={i} className="bg_transparent border-0 p-1 cursor-pointer">
         <span className={`material-symbols-outlined text-blue-500 small`} data-icon={pageNo === i ? 'radio_button_checked' : 'radio_button_unchecked'} aria-hidden="true" />
       </button>
     ));
@@ -606,6 +606,7 @@ export const SearchResultTweets = ({ source }) => {
     const dir = uiDir === 'rtl' ? 'right' : 'left';
     return pageNo === 0 ? null : (
       <button
+        aria-label={t('buttons.previous')}
         onClick={onScrollLeft}
         className="scroll_tweets rounded-full border large px-2 py-1"
         style={{ [dir]: '5px' }}
@@ -620,6 +621,7 @@ export const SearchResultTweets = ({ source }) => {
 
     return (pageNo >= numberOfPages - 1) ? null : (
       <button
+        aria-label={t('buttons.next')}
         onClick={onScrollRight}
         className="scroll_tweets rounded-full border large px-2 py-1"
         style={{ [leftRight]: '5px' }}

@@ -31,6 +31,7 @@ const BookmarkButton = ({ source, disabled }) => {
     <>
       <AlertModal message={alertMsg} open={!!alertMsg} onClose={handleAlertClose} />
       <button
+        aria-label={t('personal.bookmark.saveBookmark')}
         className="px-2 py-1 small border rounded hover:bg-gray-100 inline-flex items-center"
         onClick={handleOpen}
         disabled={disabled}

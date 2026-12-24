@@ -45,6 +45,7 @@ const Footer = () => {
 
           <div className="flex items-center gap-2">
             <a
+              aria-label={t('buttons.rss')}
               href={getRSSLinkByLangs(contentLanguages)}
               className="inline-flex items-center px-2 py-1 border border-brand-orange text-brand-orange rounded text-xs hover:bg-brand-orange hover:text-white transition-colors"
             >

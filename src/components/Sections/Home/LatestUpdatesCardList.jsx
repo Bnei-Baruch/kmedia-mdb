@@ -79,6 +79,7 @@ const LatestUpdatesCardList = ({ title, maxItems, cts, itemsByCT, itemsCount = 4
     const dir = uiDir === 'rtl' ? 'right' : 'left';
     return pageNo === 0 ? null : (
       <button
+        aria-label={t('buttons.previous')}
         type="button"
         onClick={onScrollLeft}
         className="scroll_intents absolute top-1/2 -translate-y-1/2 border border-gray-300 rounded bg-white p-2 hover:bg-gray-50 large"
@@ -92,6 +93,7 @@ const LatestUpdatesCardList = ({ title, maxItems, cts, itemsByCT, itemsCount = 4
   const renderScrollLeft = () =>
     (pageNo + 1) * itemsCount >= cardsArray.length ? null : (
       <button
+        aria-label={t('buttons.next')}
         type="button"
         onClick={onScrollRight}
         className="scroll_intents absolute top-1/2 -translate-y-1/2 border border-gray-300 rounded bg-white p-2 hover:bg-gray-50 large"

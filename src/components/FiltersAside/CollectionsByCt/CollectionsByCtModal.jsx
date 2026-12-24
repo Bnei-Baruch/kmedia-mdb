@@ -80,6 +80,7 @@ const CollectionsByCtModal = ({ namespace, onClose, ct }) => {
             </button>
           </div>
           <button
+            aria-label={t('buttons.close')}
             className="absolute top-2 end-2 text-gray-400 hover:text-gray-600"
             onClick={handleClose}
           >

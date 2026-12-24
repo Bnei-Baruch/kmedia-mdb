@@ -33,7 +33,7 @@ const RenderShare = ({ collection, callback, t }) => {
   return (
     <div className="social-buttons">
       <div className="inline-block relative">
-        <button onClick={() => callback()} className="absolute top-0 right-0 text-white bg-gray-600 rounded-full w-5 h-5 flex items-center justify-center hover:bg-gray-800">
+        <button aria-label={t('buttons.close')} onClick={() => callback()} className="absolute top-0 right-0 text-white bg-gray-600 rounded-full w-5 h-5 flex items-center justify-center hover:bg-gray-800">
           <span className="material-symbols-outlined small" data-icon="close" aria-hidden="true" />
         </button>
       </div>
@@ -69,6 +69,7 @@ const ShareForm = ({ collection }) => {
   return (
     <>
       <button
+        aria-label={t('player.controls.share')}
         className="inline-flex items-center justify-center w-[34px] h-[24px] text-white bg-[#3b5998] rounded-[4px] hover:bg-[#30497c]"
         onClick={() => setShare(!share)}
       >

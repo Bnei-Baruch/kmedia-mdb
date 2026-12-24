@@ -25,7 +25,7 @@ export const PrevBtn = () => {
       <WebWrapTooltip
         content={t('player.controls.prev-video')}
         trigger={
-          <Link as="div" to={to} className="text-white">
+          <Link aria-label={t('player.controls.prev-video')} as="div" to={to} className="text-white">
             <div className="material-symbols-outlined" data-icon="fast_rewind" aria-hidden="true" />
           </Link>
         }/>
@@ -50,7 +50,7 @@ export const NextBtn = () => {
       <WebWrapTooltip
         content={t('player.controls.next-video')}
         trigger={
-          <Link as="div" to={to} className="text-white">
+          <Link aria-label={t('player.controls.next-video')} as="div" to={to} className="text-white">
             <div className="material-symbols-outlined" data-icon="fast_forward" aria-hidden="true" />
           </Link>
         }

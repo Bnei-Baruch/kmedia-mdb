@@ -69,7 +69,7 @@ const PlaylistHeader = ({ confirmSuccess, save, playlist }) => {
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <button className="clear_button border-none bg-transparent" onClick={toggleEditName}>
+          <button aria-label={t('personal.editPlaylist')} className="clear_button border-none bg-transparent" onClick={toggleEditName}>
             <span className="material-symbols-outlined text-2xl" data-icon="edit" aria-hidden="true" />
           </button>
           <Dialog open={!!confirm} onClose={handleConfirmCancel} className="relative">
@@ -94,7 +94,7 @@ const PlaylistHeader = ({ confirmSuccess, save, playlist }) => {
               </Dialog.Panel>
             </div>
           </Dialog>
-          <button className="clear_button border-none bg-transparent" onClick={remove}>
+          <button aria-label={t('buttons.remove')} className="clear_button border-none bg-transparent" onClick={remove}>
             <span className="material-symbols-outlined text-2xl" data-icon="delete" aria-hidden="true" />
           </button>
         </div>

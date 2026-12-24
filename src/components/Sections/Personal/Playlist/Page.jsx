@@ -88,6 +88,7 @@ const Page = () => {
       >
         <div className="my_playlist_actions" onClick={stopBubbling}>
           <button
+            aria-label={t('buttons.move-up')}
             className="no-shadow inline-flex items-center px-2 cursor-pointer"
             disabled={i === 0}
             onClick={() => changeItemPosition(i, true)}
@@ -96,6 +97,7 @@ const Page = () => {
           </button>
           <div className="relative inline-block group/remove">
             <button
+              aria-label={t('personal.removeFromPlaylist')}
               className="no-shadow inline-flex items-center px-2 cursor-pointer"
               onClick={() => removeItem(x.id)}
             >
@@ -106,6 +108,7 @@ const Page = () => {
             </div>
           </div>
           <button
+            aria-label={t('buttons.move-down')}
             className="no-shadow inline-flex items-center px-2 cursor-pointer"
             disabled={i === items.length - 1}
             onClick={() => changeItemPosition(i, false)}

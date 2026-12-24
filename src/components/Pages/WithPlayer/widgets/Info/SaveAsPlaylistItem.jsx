@@ -88,6 +88,7 @@ const SaveAsPlaylistItem = ({ setModalMode, label, cuId: propCuId }) => {
         <div className="fixed inset-0 flex items-center justify-center p-4" dir={uiDir}>
           <Dialog.Panel className="bg-white rounded-lg shadow-xl max-w-lg w-full relative">
             <button
+              aria-label={t('buttons.close')}
               className="absolute top-2 end-2"
               onClick={handleCancel}
             >

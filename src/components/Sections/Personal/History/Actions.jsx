@@ -37,7 +37,7 @@ const Actions = ({ history }) => {
 
   return (
     <div className="relative inline-block cu_item_dropdown" ref={menuRef}>
-      <button className="p-1" onClick={open ? handleClose : handleOpen}>
+      <button aria-label={t('buttons.more')} className="p-1" onClick={open ? handleClose : handleOpen}>
         <span className="material-symbols-outlined" data-icon="more_vert" aria-hidden="true" />
       </button>
       {/* keep mounted when closed: the save-to-playlist modal lives inside */}

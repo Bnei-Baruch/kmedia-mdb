@@ -1,7 +1,9 @@
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { actions, NOTE_STATUS } from '../../../../../redux/modules/myNotes';
 
 const NoteCloseBtn = () => {
+  const { t }    = useTranslation();
   const dispatch = useDispatch();
 
   const handleClose = () => {
@@ -11,6 +13,7 @@ const NoteCloseBtn = () => {
 
   return (
     <button
+      aria-label={t('buttons.close')}
       className="clear_button"
       onClick={handleClose}
     >
