@@ -29,6 +29,7 @@ import { withDayjsLocale } from './dayjsRequestLocale';
 import { ssrSettings } from './ssrSettings';
 import { actions as ssr } from '../src/redux/modules/ssr';
 import { loadSQData } from '../src/redux/modules/mdb';
+import { splitSources } from './sourcesTree';
 import { SETTLE_TIMEOUT_MS } from '../src/redux/middleware/trackPromises';
 import buildRoutes from '../src/route/routes';
 
@@ -254,7 +255,8 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
 
   store.dispatch(ssr.prepare());
   const storeData = store.getState();
-  const storeDataStr = serialize(storeData);
+  const { state: clientState, script: sourcesScript } = splitSources(storeData);
+  const storeDataStr = serialize(clientState);
   logger.log(NAMESPACE, 'redux data before return', storeData.auth);
 
   const rootDiv = `
@@ -264,6 +266,7 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
       window.__botKCInfo = ${storeData.auth?.user?.name === KC_BOT_USER_NAME ? serialize(storeData.auth) : false};
       window.__data = ${storeDataStr};
       window.__i18n = ${i18nData};
+      ${sourcesScript}
     </script>
   `;
 
@@ -366,7 +369,8 @@ async function renderSSRStreamInLanguage(uiLang, req, res, extraInitialState) {
 
   store.dispatch(ssr.prepare());
   const storeData = store.getState();
-  const storeDataStr = serialize(storeData);
+  const { state: clientState, script: sourcesScript } = splitSources(storeData);
+  const storeDataStr = serialize(clientState);
   logger.log(NAMESPACE, 'redux data before stream', storeData.auth);
 
   const deviceInfo = prepareDeviceInfo(req);
@@ -377,7 +381,7 @@ async function renderSSRStreamInLanguage(uiLang, req, res, extraInitialState) {
     `<script>` +
     `window.__botKCInfo=${false};` +
     `window.__data=${storeDataStr};` +
-    `window.__i18n=${i18nData};` +
+    `window.__i18n=${i18nData};${sourcesScript}` +
     `</script>` +
     `</body></html>`;
 
