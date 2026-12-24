@@ -44,7 +44,12 @@ export default async function serverRender(req, res, next) {
   try {
     if (isBot(req) || req.query.embed) {
       logger.info(NAMESPACE, 'bot/embed render', url);
-      const { html, status } = await renderSSR(req, { auth: { user: { name: KC_BOT_USER_NAME } } });
+      const { html, status, redirect } = await renderSSR(req, { auth: { user: { name: KC_BOT_USER_NAME } } });
+      if (redirect) {
+        res.set('Cache-Control', 'no-store').redirect(302, redirect);
+        return;
+      }
+
       res.status(status).send(html);
       return;
     }
