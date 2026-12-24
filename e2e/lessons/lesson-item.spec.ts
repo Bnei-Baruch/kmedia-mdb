@@ -27,14 +27,11 @@ test.describe('Lesson item page (daily/latest)', () => {
     }
   });
 
-  test('no JS errors on page load', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('no JS errors on page load', async ({ page, pageErrors }) => {
     const lessonPage = new LessonItemPage(page);
     await lessonPage.gotoDailyLatest();
 
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 });
 

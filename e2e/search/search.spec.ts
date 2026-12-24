@@ -11,14 +11,11 @@ test.describe('Search results page', () => {
     expect(await search.results.count()).toBeGreaterThan(0);
   });
 
-  test('loads without page errors', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('loads without page errors', async ({ page, pageErrors }) => {
     const search = new SearchPage(page);
     await search.gotoSearch('kabbalah');
 
     await expect(search.results.first()).toBeVisible({ timeout: 30_000 });
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 });

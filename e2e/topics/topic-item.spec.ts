@@ -7,7 +7,7 @@ test.describe('Topic detail page', () => {
     await topicsPage.gotoTopic();
 
     await expect(topicsPage.breadcrumb).toBeVisible();
-    const items = topicsPage.breadcrumb.locator('li');
+    const items = topicsPage.breadcrumb.locator('a, span');
     const count = await items.count();
     expect(count).toBeGreaterThan(0);
   });
@@ -36,14 +36,11 @@ test.describe('Topic detail page', () => {
     await expect(topicsPage.pagination).toBeVisible();
   });
 
-  test('no JS errors on page load', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('no JS errors on page load', async ({ page, pageErrors }) => {
     const topicsPage = new TopicsPage(page);
     await topicsPage.gotoTopic();
 
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 
   test('URL contains topic id', async ({ page }) => {

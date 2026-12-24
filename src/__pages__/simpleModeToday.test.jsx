@@ -21,11 +21,11 @@ const deviceInfo = { isMobileDevice: false, deviceInfo: { device: {}, os: {}, br
 const page = (store, history, isMobile = false) => (
   <Provider store={store}>
     <HelmetProvider>
-      <DeviceInfoContext.Provider value={{ ...deviceInfo, isMobile }}>
+      <DeviceInfoContext value={{ ...deviceInfo, isMobile }}>
         <HistoryRouter history={history}>
-          <ClientChroniclesContext.Provider value={null}><SimpleModeContainer/></ClientChroniclesContext.Provider>
+          <ClientChroniclesContext value={null}><SimpleModeContainer/></ClientChroniclesContext>
         </HistoryRouter>
-      </DeviceInfoContext.Provider>
+      </DeviceInfoContext>
     </HelmetProvider>
   </Provider>
 );

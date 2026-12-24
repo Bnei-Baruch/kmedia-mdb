@@ -35,6 +35,6 @@ export class LessonsListPage extends BasePage {
   }
 
   get pagination() {
-    return this.page.locator('.ui.pagination, [aria-label="Pagination"]');
+    return this.page.locator('nav.pagination-menu');
   }
 }

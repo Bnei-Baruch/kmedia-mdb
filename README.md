@@ -41,6 +41,36 @@ Open `.env` in your favorite editor and set all variables to their appropriate v
 $ yarn start
 ```
 
+### Local https (optional)
+
+Some things behave differently over https: `Secure` cookies (Safari drops them on http), APIs
+browsers allow only on secure origins (clipboard, service workers, camera and microphone),
+mixed-content and `upgrade-insecure-requests` rules, and opening the site from a phone on the LAN.
+To serve the local server over https with a certificate your machine trusts:
+
+```shell
+$ brew install mkcert          # once (Linux: see https://github.com/FiloSottile/mkcert)
+$ mkcert -install              # once: adds a local root certificate to the system trust store
+$ yarn certs                   # writes .certs/localhost.pem and .certs/localhost-key.pem
+```
+
+Then set both paths (in `.env`, or on the command line) and start as usual:
+
+```shell
+HTTPS_CERT=.certs/localhost.pem
+HTTPS_KEY=.certs/localhost-key.pem
+```
+
+The server then answers on `https://localhost:<SERVER_PORT>`; without the two variables it
+stays on http. For a phone on the LAN, add the computer's address to the `yarn certs`
+command and install mkcert's root certificate (`mkcert -CAROOT`) on the phone.
+e2e against it: `BASE_URL=https://localhost:3001 npx playwright test`.
+
+Login: Keycloak (`kmedia-public` client) sends the browser back only to addresses listed in the
+client's valid redirect URIs: `http://localhost:*` and `https://localhost:*`. Any other address,
+such as the computer's LAN address on a phone, bounces to Keycloak's "Invalid parameter:
+redirect_uri" page on load.
+
 ## Player API
 [Kabbalahmedia Embedded Player API](public/KMedia%20Player%20Api.pdf)
 ## Thanks

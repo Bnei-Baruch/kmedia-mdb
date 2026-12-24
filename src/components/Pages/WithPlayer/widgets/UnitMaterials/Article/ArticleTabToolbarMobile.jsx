@@ -30,13 +30,13 @@ const ArticleTabToolbarMobile = ({ hasToc }) => {
             <MoreOptionsBtn />
           </div>
           {menuOpen && (
-            <ToolbarMenuContext.Provider value={true}>
+            <ToolbarMenuContext value={true}>
               <div className="menu">
                 <div className="item"><DownloadTextBtn /></div>
                 <div className="item"><ShareTextModalBtn /></div>
                 <div className="item"><CopyLinkBtn /></div>
               </div>
-            </ToolbarMenuContext.Provider>
+            </ToolbarMenuContext>
           )}
         </div>
       </div>

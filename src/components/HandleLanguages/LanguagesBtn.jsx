@@ -1,12 +1,12 @@
 
-import { forwardRef, useContext } from 'react';
+import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 import { settingsGetUrlLangSelector } from '../../redux/selectors';
 
 
-const LanguagesBtn = forwardRef((props, ref) => {
+const LanguagesBtn = ({ ref, ...props }) => {
   const urlLang = useSelector(settingsGetUrlLangSelector);
   const { isMobile } = useContext(DeviceInfoContext);
   const { t } = useTranslation();
@@ -24,5 +24,6 @@ const LanguagesBtn = forwardRef((props, ref) => {
       )}
     </div>
   );
-});
+};
+
 export default LanguagesBtn;

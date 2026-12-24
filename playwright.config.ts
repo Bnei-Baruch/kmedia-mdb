@@ -7,6 +7,9 @@ const isAndroid = !!process.env.ANDROID_E2E;
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 const baseEN = `${BASE}/en/`;
 const baseHE = `${BASE}/he/`;
+// A local https build (yarn certs) uses a certificate only this machine trusts; Playwright's
+// bundled browsers may not read that trust store, so accept it there. Never for a real host.
+const isLocalHttps = /^https:\/\/(localhost|127\.0\.0\.1|\[::1]|[\w.-]+\.localhost)(:\d+)?(\/|$)/i.test(BASE);
 
 export default defineConfig<{}, { androidDevice: boolean }>({
   testDir: './e2e',
@@ -20,6 +23,7 @@ export default defineConfig<{}, { androidDevice: boolean }>({
   use: {
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    ignoreHTTPSErrors: isLocalHttps,
   },
 
   projects: [

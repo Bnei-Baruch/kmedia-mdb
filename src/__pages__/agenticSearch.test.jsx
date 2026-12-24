@@ -49,7 +49,7 @@ const chronicles = { autocompleteSelected: vi.fn(), searchSelected: vi.fn(), rea
 
 const renderSearch = (path, preloadedState = signedIn) => {
   const page = renderPage(
-    <ClientChroniclesContext.Provider value={chronicles}><OmniBox/><SearchResults/><Location/></ClientChroniclesContext.Provider>,
+    <ClientChroniclesContext value={chronicles}><OmniBox/><SearchResults/><Location/></ClientChroniclesContext>,
     { path, preloadedState }
   );
   // Regular results wait for the sources and tags.

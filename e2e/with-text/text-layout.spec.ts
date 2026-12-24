@@ -53,14 +53,11 @@ test.describe('WithText layout', () => {
     await expect(page).toHaveURL(/\/(en|he)\//);
   });
 
-  test('no JS errors on page load', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('no JS errors on page load', async ({ page, pageErrors }) => {
     const textPage = new WithTextPage(page);
     await textPage.goto();
 
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 });
 

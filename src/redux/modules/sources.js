@@ -1,63 +1,16 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import { BS_ETZ_HAIM, BS_IGROT, BS_SHAMATI, BS_TAAS, MR_TORA, RB_IGROT, RH_ZOHAR } from '../../helpers/consts';
-import { strCmp, tracePath, buildById } from '../../helpers/utils';
+import { BS_TAAS } from '../../helpers/consts';
+import { tracePath, buildById } from '../../helpers/utils';
 import { actions as settings } from './settings';
 
 const initialState = {
   byId: {},
-  byIdAZ: {},
   roots: [],
-  loaded: false,
-  sortBy: 'Book'
+  loaded: false
 };
 
-export const NotToSort   = [BS_SHAMATI, BS_IGROT, BS_TAAS, RB_IGROT, MR_TORA, RH_ZOHAR, BS_ETZ_HAIM, 'grRABASH'];
 export const NotToFilter = [BS_TAAS];
-
-const sortTree = root => {
-  if (root.children) {
-    root.children
-      .sort((a, b) => strCmp(a.name, b.name))
-      .forEach(sortTree);
-  }
-};
-
-const sortSources = items => {
-  items.forEach(i => {
-    // We're not going to sort the upper level [i.e. 'kabbalists'],
-    // especially if it doesn't have children
-    if (!i.children) {
-      return;
-    }
-
-    i.children.forEach(c => {
-      // The second level's id is the one that is used to distinguish
-      // between sortable and not sortable sources
-      const shouldSort = NotToSort.findIndex(a => a === c.id);
-      if (shouldSort === -1) {
-        sortTree(c);
-      }
-    });
-  });
-};
-
-// TODO: don't keep byIdAZ in the store. It is a second full copy of the sources tree
-// (~660 KB of the ~1.4 MB window.__data on every SSR page) that only reorders children.
-// Derive it from byId when sortBy === 'AZ' (memoized selector), so it is never serialized:
-// pages get ~2x lighter for bots/agents. Check getSourceById/getPath and the sources pages.
-const prepareById = payload => {
-  const book = JSON.parse(JSON.stringify(payload)); // Deep copy
-  const byId = buildById(book);
-  const az   = JSON.parse(JSON.stringify(payload)); // Deep copy
-  // Yes, this is not good, but...
-  // We sort sources according to Mizrachi's request
-  // and this __changes__ data
-  sortSources(az);
-  const byIdAZ = buildById(az);
-
-  return [byId, byIdAZ];
-};
 
 const onChangeLanguage = () => ({ ...initialState });
 
@@ -95,13 +48,10 @@ const setRabash = (sources, uiLang) => {
 
 export const setById = (sources, uiLang) => {
   setRabash(sources, uiLang);
-  return prepareById(sources);
+  return buildById(sources);
 };
 
-const getSourceById = state => {
-  const _byId = state.sortBy === 'AZ' ? state.byIdAZ : state.byId;
-  return id => _byId[id];
-};
+const getSourceById = state => id => state.byId[id];
 
 const sourcesSlice = createSlice({
   name: 'sources',
@@ -109,15 +59,10 @@ const sourcesSlice = createSlice({
 
   reducers: {
     receiveSources: (state, { payload: { sources, uiLang } }) => {
-      const [byId, byIdAZ] = setById(sources, uiLang);
-      state.byId           = byId;
-      state.byIdAZ         = byIdAZ;
-      state.loaded         = true;
-      state.roots          = sources?.map(x => x.id) || [];
-      state.sortBy         = 'Book';
-    },
-
-    sourcesSortBy: (state, { payload }) => void (state.sortBy = payload)
+      state.byId   = setById(sources, uiLang);
+      state.loaded = true;
+      state.roots  = sources?.map(x => x.id) || [];
+    }
   },
   extraReducers: builder => {
     builder
@@ -126,7 +71,6 @@ const sourcesSlice = createSlice({
 
   selectors: {
     getSourceById,
-    sortBy          : state => state.sortBy,
     areSourcesLoaded: state => state.loaded,
     getRoots        : state => state.roots,
     getPath         : state => {

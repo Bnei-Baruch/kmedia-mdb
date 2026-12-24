@@ -66,14 +66,14 @@ const SourceToolbarWeb = () => {
             <MoreOptionsBtn/>
           </div>
           {menuOpen && (
-            <ToolbarMenuContext.Provider value={true}>
+            <ToolbarMenuContext value={true}>
               <div className="menu">
                 <div className="item"><DownloadTextBtn/></div>
                 <div className="item"><AdditionsModeBtn/></div>
                 <div className="item"><ToggleScanBtn/></div>
                 <div className="item"><LinkToLessonsBtn/></div>
               </div>
-            </ToolbarMenuContext.Provider>
+            </ToolbarMenuContext>
           )}
         </div>
       </div>

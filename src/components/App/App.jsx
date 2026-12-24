@@ -39,20 +39,20 @@ const App = props => {
     <I18nextProvider i18n={i18n}>
       <Provider store={store}>
         <InitKCEvents />
-        <ClientChroniclesContext.Provider value={clientChronicles}>
-          <AbTestingContext.Provider value={abTesting}>
-            <DeviceInfoContext.Provider value={deviceInfo}>
+        <ClientChroniclesContext value={clientChronicles}>
+          <AbTestingContext value={abTesting}>
+            <DeviceInfoContext value={deviceInfo}>
               <StyleShadowDOM />
-              <SessionInfoContext.Provider value={sessionInfo}>
+              <SessionInfoContext value={sessionInfo}>
                 <ChroniclesActions />
                 <HistoryRouter history={history}>
                   <ScrollToTop />
                   <Layout playerContainer={playerContainer} />
                 </HistoryRouter>
-              </SessionInfoContext.Provider>
-            </DeviceInfoContext.Provider>
-          </AbTestingContext.Provider>
-        </ClientChroniclesContext.Provider>
+              </SessionInfoContext>
+            </DeviceInfoContext>
+          </AbTestingContext>
+        </ClientChroniclesContext>
       </Provider>
     </I18nextProvider>
   );

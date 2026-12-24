@@ -39,7 +39,7 @@ export class LessonItemPage extends BasePage {
   }
 
   get sidebarItems() {
-    // desktop only — hidden on mobile
-    return this.page.locator('.max-w-\\[36\\%\\]');
+    // the playlist next to the player (prev/next, list of parts)
+    return this.page.locator('.avbox__playlist-header');
   }
 }
