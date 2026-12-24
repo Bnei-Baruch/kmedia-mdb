@@ -55,6 +55,7 @@ describe('filtersTransformer', () => {
     expect(filtersTransformer.toQueryParams([{ name: FN_TOPICS_MULTI, values: ['t1', '', null] }])).toEqual({ topics: ['t1'] });
     expect(filtersTransformer.toQueryParams([{ name: FN_TOPICS_MULTI }])).toEqual({ topics: [] });
     expect(filtersTransformer.fromQueryParams({ page: '2', topics: '', 'media-language': 'he' })).toEqual({ [FN_LANGUAGES]: ['he'] });
+    expect(filtersTransformer.fromQueryParams({ dates: 'abc', 'media-language': 'he' })).toEqual({ [FN_LANGUAGES]: ['he'] });
   });
 
   it('filters to api params: values of one key gathered, empty filters left out', () => {
