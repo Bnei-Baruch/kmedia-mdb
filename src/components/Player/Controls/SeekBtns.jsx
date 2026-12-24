@@ -27,7 +27,7 @@ export const SeekBackwardBtn = () => {
       <WebWrapTooltip
         content={t('player.controls.rewind', { seek })}
         trigger={
-          <div onClick={handleSeekBackward}>
+          <div role="button" aria-label={t('player.controls.rewind', { seek })} onClick={handleSeekBackward}>
             <div className="material-symbols-outlined" data-icon="undo" aria-hidden="true" />
           </div>
         }
@@ -50,7 +50,7 @@ export const SeekForwardBtn = () => {
       <WebWrapTooltip
         content={t('player.controls.skip', { seek })}
         trigger={
-          <div onClick={handleSeekForward}>
+          <div role="button" aria-label={t('player.controls.skip', { seek })} onClick={handleSeekForward}>
             <div className="material-symbols-outlined" data-icon="redo" aria-hidden="true" />
           </div>
         }

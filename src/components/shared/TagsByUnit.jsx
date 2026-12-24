@@ -50,7 +50,7 @@ const TagsByUnit = ({ id }) => {
       <div className="unit-tags-title">{t('messages.unit-tags')}:</div>
       {
         showArrow > 0 && (
-          <div onClick={scrollLeft}          >
+          <div role="button" aria-label={t('buttons.previous')} onClick={scrollLeft}>
             <span className="material-symbols-outlined  text-blue-600" data-icon="chevron_right" aria-hidden="true" />
           </div>
         )
@@ -70,7 +70,7 @@ const TagsByUnit = ({ id }) => {
       </div>
       {
         showArrow > 0 && (
-          <div onClick={scrollRight}>
+          <div role="button" aria-label={t('buttons.next')} onClick={scrollRight}>
             <span className="material-symbols-outlined text-blue-600" data-icon="chevron_left" aria-hidden="true" />
           </div>
         )

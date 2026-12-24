@@ -44,7 +44,7 @@ const VolumeCtrl = () => {
         <WebWrapTooltip
           content={t('player.controls.mute')}
           trigger={
-            <div onClick={handleMute}>
+            <div role="button" aria-label={t('player.controls.mute')} onClick={handleMute}>
               <div className="material-symbols-outlined" data-icon={`volume_${icon}`} aria-hidden="true" />
             </div>
           }

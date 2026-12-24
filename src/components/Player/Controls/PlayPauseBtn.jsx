@@ -19,7 +19,7 @@ const PlayPauseBtn = () => {
       <WebWrapTooltip
         content={t(`player.controls.${isPlay ? 'pause' : 'play'}`)}
         trigger={
-          <div onClick={handlePlayPause}>
+          <div role="button" aria-label={t(`player.controls.${isPlay ? 'pause' : 'play'}`)} onClick={handlePlayPause}>
             <span className="material-symbols-outlined" data-icon={isPlay ? 'pause' : 'play_arrow'} aria-hidden="true" />
           </div>
         }

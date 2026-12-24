@@ -47,6 +47,8 @@ const ToolbarBtnTooltip = ({ textKey, disabled, icon, className: extraClass, act
   return (
     <div className="relative inline-block group">
       <As
+        // icon only: its name is the tooltip's text (a caller's own aria-label wins)
+        aria-label={content ? undefined : t(`page-with-text.buttons.web.${textKey}`)}
         {...rest}
         className={clsx('button', extraClass, { active, disabled })}
       >
