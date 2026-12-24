@@ -1057,6 +1057,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} хв. читання",
+    "added-at": "Версія від: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "To all lessons on the article",

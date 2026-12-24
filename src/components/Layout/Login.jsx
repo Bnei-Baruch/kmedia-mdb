@@ -6,7 +6,7 @@ import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 import Link from '../Language/MultiLanguageLink';
 import { login, logout, KC_API_WITH_REALM } from '../../pkg/ksAdapter/adapter';
-import useIsLoggedIn from '../shared/useIsLoggedIn';
+import useLoginState from '../shared/useLoginState';
 import { settingsGetUILangSelector, authGetUserSelector } from '../../redux/selectors';
 
 const Login = () => {
@@ -15,7 +15,7 @@ const Login = () => {
   const uiLang = useSelector(settingsGetUILangSelector);
   const user = useSelector(authGetUserSelector);
   const nameLetter = !!user && !!user.name ? user.name[0].toUpperCase() : '';
-  const loggedIn = useIsLoggedIn();
+  const loginState = useLoginState();
 
   const renderAccount = () => (
     <Popover className="relative">
@@ -61,7 +61,12 @@ const Login = () => {
     </button>
   );
 
-  return loggedIn ? renderAccount() : renderLogin();
+  // Logged in last time, Keycloak not answered yet: the account button's place, without a name.
+  if (loginState === 'pending') {
+    return <div className="auth-button" aria-hidden="true"/>;
+  }
+
+  return loginState ? renderAccount() : renderLogin();
 };
 
 export default Login;

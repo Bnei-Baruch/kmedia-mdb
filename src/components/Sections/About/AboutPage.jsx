@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { loadAbout } from '../../../redux/modules/assets';
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import { settingsGetContentLanguagesSelector, assetsGetAboutSelector } from '../../../redux/selectors';
-import { usePrevious } from '../../../helpers/utils';
 import Helmets from '../../shared/Helmets';
 import { seoText } from '../../../helpers/seo';
 
@@ -32,11 +31,13 @@ const aboutDescription = (content, t) => {
 const AboutPage = () => {
   const { t } = useTranslation();
 
-  const contentLanguages   = useSelector(settingsGetContentLanguagesSelector);
-  const { wip, err, data } = useSelector(assetsGetAboutSelector);
+  const contentLanguages              = useSelector(settingsGetContentLanguagesSelector);
+  const { wip, err, data, languages } = useSelector(assetsGetAboutSelector);
 
-  const prevLangs = usePrevious(contentLanguages);
-  const needFetch = !wip && !err && (!data || prevLangs?.length !== contentLanguages?.length);
+  // Asked once per set of content languages (their order matters: the CMS answers in the first
+  // one it has): not again on every visit, nor after the server render, nor after a failure.
+  // loadAbout stores the languages before it asks; a later answer for older ones is dropped.
+  const needFetch = languages?.join() !== contentLanguages?.join();
 
   const dispatch = useDispatch();
   useEffect(() => {

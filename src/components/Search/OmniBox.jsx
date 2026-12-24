@@ -257,6 +257,8 @@ const OmniBox = ({ isHomePage = false }) => {
         {userInteracted && inputFocused && displayedAutocompleteResults.length > 0 && (
           <ComboboxOptions
             static
+            // Not modal: a modal list makes the search button inert, so its first click only closed the list.
+            modal={false}
             className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded shadow-lg max-h-60 overflow-auto"
           >
             {displayedAutocompleteResults.map(result => (

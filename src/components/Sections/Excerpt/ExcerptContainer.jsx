@@ -10,8 +10,8 @@ const renderer = ({ minutes, seconds, completed }) => {
     return <span>You are good to go!</span>;
   }
 
-  minutes = minutes > 10 ? minutes : `0${minutes}`;
-  seconds = seconds > 10 ? seconds : `0${seconds}`;
+  minutes = minutes >= 10 ? minutes : `0${minutes}`;
+  seconds = seconds >= 10 ? seconds : `0${seconds}`;
   return <span style={{ direction: 'ltr', fontSize: '3em' }}>{minutes}:{seconds}</span>;
 
 };
@@ -33,12 +33,20 @@ const calculateTimeLeft = finalDate => {
   };
 };
 
-const nowPlus5min = () => +Date.now() + (5 * 60 * 1000);
+const FIVE_MINUTES = 5 * 60 * 1000;
+const nowPlus5min  = () => +Date.now() + FIVE_MINUTES;
+
+// Server and first client render must match (no clock, no random): the countdown
+// starts at 05:00 and the excerpt is picked once the page is hydrated.
+const initialTimeLeft = { minutes: 5, seconds: 0, completed: false };
 
 const Countdown = ({ finalDate }) => {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(finalDate));
+  const [timeLeft, setTimeLeft] = useState(initialTimeLeft);
 
   useEffect(() => {
+    if (!finalDate) return undefined;
+
+    setTimeLeft(calculateTimeLeft(finalDate));
     const timer = setInterval(() => {
       const t = calculateTimeLeft(finalDate);
       if (t.completed) {
@@ -58,8 +66,8 @@ const ExcerptContainer = () => {
   const defaultLanguage                         = selectSuitableLanguage(excerptsLanguages, excerptsLanguages, DEFAULT_CONTENT_LANGUAGE);
   const [selectedLanguage, setSelectedLanguage] = useState(defaultLanguage);
 
-  const [excerpt, setExcerpt]     = useState(chooseExcerpt(selectedLanguage));
-  const [finalDate, setFinalDate] = useState(nowPlus5min());
+  const [excerpt, setExcerpt]     = useState(null);
+  const [finalDate, setFinalDate] = useState(null);
 
   useEffect(() => {
     setExcerpt(chooseExcerpt(selectedLanguage));

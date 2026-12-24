@@ -195,6 +195,24 @@ describe('Search page', () => {
     expect(decodeURIComponent(url)).toMatch(/q=love[ +]content_type:LESSON_PART/);
   });
 
+  it('a page of results is its own history entry: Back goes to the page before', async () => {
+    const many = { ...searchResponse([hit('u1', 'units')]) };
+    many.search_result.hits.total = 100;
+    server = mockServer([[/api\.test\/search\?/, many], ...routes([hit('u1', 'units')])]);
+    const { history } = renderSearch('/en/search?q=love');
+    await screen.findByText('A unit about love');
+
+    fireEvent.click(document.querySelector('.pagination-menu-item.active'));
+    expect(history.index).toBe(0);
+
+    fireEvent.click(screen.getByText('2', { selector: '.pagination-menu-item' }));
+    expect(location()).toBe('/en/search?q=love&page=2');
+    expect(history.index).toBe(1);
+
+    await act(async () => history.back());
+    expect(location()).toBe('/en/search?q=love');
+  });
+
   it('nothing to search for: no request', async () => {
     server = mockServer(routes([]));
     const { container } = renderSearch('/en/search');
@@ -347,6 +365,22 @@ describe('OmniBox', () => {
   const type = text => fireEvent.change(screen.getByRole('combobox'), { target: { value: text } });
   // The search button: Enter after typing picks the first suggestion, "Ask" (agentic search).
   const enter = () => fireEvent.click(document.querySelector('.omnibox-inline-search'));
+
+  // A modal suggestions list made the rest of the page inert: the first click on the button only closed the list.
+  it.each([false, true])('the search button works while suggestions show (home page: %s)', async isHomePage => {
+    server = mockServer(routes([]));
+    renderSearch('/en/', <OmniBox isHomePage={isHomePage}/>);
+
+    type('love');
+    expect(await screen.findByText('love and unity')).toBeTruthy();
+    const button = document.querySelector(isHomePage ? '.search-omnibox.homepage button' : '.omnibox-inline-search');
+    // Headless UI sets inert as a property (jsdom has no attribute for it) and aria-hidden.
+    expect(button.closest('[inert], [aria-hidden="true"]')).toBeNull();
+    expect(button.inert).toBeFalsy();
+    fireEvent.click(button);
+
+    expect(location()).toBe('/en/search?q=love');
+  });
 
   it('suggests after a pause, not on every key', async () => {
     server = mockServer(routes([]));

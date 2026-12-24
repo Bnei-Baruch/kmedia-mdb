@@ -3,7 +3,7 @@ import { createMemoryHistory } from 'history';
 import { createStore } from '../createStore';
 import { actions as filtersActions } from './filters';
 import { loadCollectionsByCt, loadElasticStats, loadStats, selectors } from './filtersAside';
-import { FN_COLLECTION_MULTI, FN_LANGUAGES, FN_PERSON, FN_TOPICS_MULTI } from '../../helpers/consts';
+import { FN_COLLECTION_MULTI, FN_LANGUAGES, FN_LOCATIONS, FN_PERSON, FN_TOPICS_MULTI } from '../../helpers/consts';
 import { mockServer, reply } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
 
@@ -134,6 +134,45 @@ describe('filtersAside thunks', () => {
       expect(statsOf(s, 'topics', FN_LANGUAGES, 'he')).toBe(4);
     });
 
+    // A network error: Requests.get hands back undefined, not a response.
+    it('keeps the counts when a request gets no answer', async () => {
+      let down = false;
+      server = mockServer([
+        [/stats\/cu_class\?.*with_languages=false/, () => (down ? Promise.reject(new TypeError('network')) : { tags: { t1: 3 } })],
+        [/stats\//, { languages: { he: 2 } }]
+      ]);
+      const s = store();
+      await load(s, true);
+      const before = statsOf(s, 'topics', FN_TOPICS_MULTI, 't1');
+
+      down = true;
+      select(s, ['p1']);
+      await load(s);
+
+      expect(before).toBeGreaterThan(0);
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(before);
+      expect(selectors.getWipErr(aside(s), 'topics').err.message).toBe('Request got no answer');
+    });
+
+    it('keeps the languages counts when only their request gets no answer', async () => {
+      let down = false;
+      server = mockServer([
+        [/with_languages=true/, () => (down ? Promise.reject(new TypeError('network')) : { languages: { he: 2 } })],
+        [/person=p1/, { tags: { t1: 1 } }],
+        [/stats\//, { tags: { t1: 3 } }]
+      ]);
+      const s = store();
+      await load(s, true);
+
+      down = true;
+      select(s, ['p1']);
+      await load(s);
+
+      expect(statsOf(s, 'topics', FN_TOPICS_MULTI, 't1')).toBe(1);
+      expect(statsOf(s, 'topics', FN_LANGUAGES, 'he')).toBe(4);
+      expect(selectors.getWipErr(aside(s), 'topics').err.message).toBe('Request got no answer');
+    });
+
     it('asks again after a failure', async () => {
       server = mockServer([[/stats\//, () => Promise.reject(new TypeError('network'))]]);
       const s = store();
@@ -144,6 +183,59 @@ describe('filtersAside thunks', () => {
 
       expect(server.calls.length).toBeGreaterThan(calls);
     });
+  });
+
+  // The data has a city named Turkey in the country Turkey.
+  it('counts a city named as its country apart from the country, on every load', async () => {
+    let antalya = 1;
+    let turkey  = 1;
+    server = mockServer([
+      [/stats\/c_class\?/, () => ({
+        locations: {
+          Antalya: { count: antalya, city: 'Antalya', country: 'Turkey' },
+          Turkey : { count: turkey, city: 'Turkey', country: 'Turkey' },
+          Haifa  : { count: 5, city: 'Haifa', country: 'Israel' }
+        }
+      })],
+      [/stats\//, {}]
+    ]);
+    const s       = store();
+    const city    = id => statsOf(s, 'events', FN_LOCATIONS, id);
+    const country = id => selectors.countryStats(aside(s), 'events')(id);
+    const params  = { with_locations: true };
+
+    await s.dispatch(loadStats('events', params, { isPrepare: true, countC: true }));
+    expect([city('Turkey'), country('Turkey'), country('Israel')]).toEqual([1, 2, 5]);
+
+    antalya = 3;
+    turkey  = 4;
+    await s.dispatch(loadStats('events', { ...params, x: 1 }, { countC: true }));
+    expect([city('Antalya'), city('Turkey'), country('Turkey'), country('Israel')]).toEqual([3, 4, 7, 5]);
+
+    turkey = 0;
+    await s.dispatch(loadStats('events', { ...params, x: 2 }, { countC: true }));
+    expect([city('Antalya'), city('Turkey'), country('Turkey'), country('Israel')]).toEqual([3, 0, 3, 5]);
+    expect(selectors.citiesByCountry(aside(s), 'events')('Turkey')).toEqual(['Antalya', 'Turkey']);
+  });
+
+  it('a repeated first load lists and counts each city once', async () => {
+    server = mockServer([
+      [/stats\/c_class\?/, {
+        locations: {
+          Antalya: { count: 1, city: 'Antalya', country: 'Turkey' },
+          Turkey : { count: 1, city: 'Turkey', country: 'Turkey' }
+        }
+      }],
+      [/stats\//, {}]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadStats('events', { with_locations: true }, { isPrepare: true, countC: true }));
+    await s.dispatch(loadStats('events', { with_locations: true }, { isPrepare: true, countC: true }));
+
+    expect(selectors.getTree(aside(s), 'events', FN_LOCATIONS)).toEqual(['Turkey']);
+    expect(selectors.citiesByCountry(aside(s), 'events')('Turkey')).toEqual(['Antalya', 'Turkey']);
+    expect(selectors.countryStats(aside(s), 'events')('Turkey')).toBe(2);
   });
 
   it('loadElasticStats keeps the latest request\'s answer', async () => {
@@ -176,6 +268,20 @@ describe('filtersAside thunks', () => {
 
     expect(JSON.stringify(aside(s).search)).toContain('"a"');
     expect(selectors.getWipErr(aside(s), 'search').err).toBeTruthy();
+  });
+
+  it('loadElasticStats keeps the counts when the request gets no answer', async () => {
+    server = mockServer([
+      [/q=first/, { content_types: { a: 1 } }],
+      [/q=second/, () => Promise.reject(new TypeError('network'))]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadElasticStats('search', 'first'));
+    await s.dispatch(loadElasticStats('search', 'second'));
+
+    expect(JSON.stringify(aside(s).search)).toContain('"a"');
+    expect(selectors.getWipErr(aside(s), 'search').err.message).toBe('Request got no answer');
   });
 
   it('loadCollectionsByCt keeps the collections and their unit counts for the current filters', async () => {

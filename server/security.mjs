@@ -29,6 +29,7 @@ export const securityHeaders = helmet({
         '*.kab.info',
         '*.kab.sh',
         '*.jwplayer.com',
+        '*.jwpcdn.com', // jwplayer fetches its UI translations (translations/he.json)
         'cdn-cookieyes.com', // CookieYes CMP
         '*.cookieyes.com', // CookieYes config + consent log (connect-src falls back to default-src)
       ],
@@ -80,7 +81,15 @@ export const securityHeaders = helmet({
         '*.jwpltx.com',
         'cdn-cookieyes.com', // CookieYes banner assets
       ],
-      'media-src': ["'self'", 'data:', 'blob:', '*.kabbalahmedia.info', '*.kab.info', '*.kab.sh'],
+      'media-src': [
+        "'self'",
+        'data:',
+        'blob:',
+        '*.kabbalahmedia.info',
+        '*.kab.info',
+        '*.kab.sh',
+        '*.twimg.com', // videos in the Twitter feed
+      ],
       // 'self' is required: the *. wildcard does not match the apex domain, and the
       // pdf.js worker is bundled and served from our own origin (/static/).
       'worker-src': ["'self'", 'blob:', '*.kabbalahmedia.info'],

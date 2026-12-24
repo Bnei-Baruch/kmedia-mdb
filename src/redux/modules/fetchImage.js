@@ -80,10 +80,12 @@ export const loadImage = (src, fallbacks) => async (dispatch, getState) => {
       // eslint-disable-next-line no-await-in-loop
       dispatch(actions.fetchSuccess({ src, img: await tryLoad(candidate) }));
       return;
-    } catch (e) {
-      logger.error(NAMESPACE, 'fetchImage catch', src, e);
+    } catch {
+      // A missing image is expected here: the next fallback takes its place.
+      logger.debug(NAMESPACE, 'image not loaded, trying the next fallback', candidate);
     }
   }
 
+  logger.warn(NAMESPACE, 'no image or fallback loaded', src);
   dispatch(actions.fetchFailure({ src, err: 'cant load image' }));
 };

@@ -975,6 +975,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} min čtení",
+    "added-at": "Verze ze dne: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "To all lessons on the article",
