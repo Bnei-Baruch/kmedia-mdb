@@ -10,9 +10,10 @@ export const absoluteUrl = (lang, pathname = '', search = '') => {
   return `${SITE_URL}${lang ? `${lang}/` : ''}${path}${q ? `?${q}` : ''}`;
 };
 
-// Query params that don't change the page content (player position, UI tab, auth/tracking noise).
+// Query params that don't change the page content (player position, UI tab, audio or video, which
+// collection's playlist is beside the unit, auth/tracking noise).
 // Dropped from canonical, og:url and hreflang so every variant of a page collapses to one URL.
-export const NON_CANONICAL_PARAMS = ['sstart', 'send', 'language', 'ap', 'activeTab', 'authorised', 'fbclid', 'gclid'];
+export const NON_CANONICAL_PARAMS = ['sstart', 'send', 'language', 'ap', 'activeTab', 'mediaType', 'c', 'authorised', 'fbclid', 'gclid'];
 const isNonCanonicalParam = key => NON_CANONICAL_PARAMS.includes(key) || key.startsWith('utm_');
 
 /**

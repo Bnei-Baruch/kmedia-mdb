@@ -48,11 +48,17 @@ export class SourcesPage extends BasePage {
   }
 
   get tocTrigger() {
-    return this.page.locator('.toc_trigger').first();
+    // the closed TOC drawer, moved off screen, has its own .toc_trigger; phones have no trigger
+    return this.page.locator('.toc_trigger:not(.toc *)');
   }
 
   get tocScroll() {
     return this.page.locator('.toc_scroll');
+  }
+
+  // the readable text column (at most 700px); .text_layout spans the content area
+  get textColumn() {
+    return this.page.locator('.font_settings.text__content');
   }
 
   get breadcrumb() {

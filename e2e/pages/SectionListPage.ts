@@ -32,7 +32,7 @@ export class SectionListPage extends BasePage {
   }
 
   get pagination() {
-    return this.page.locator('.ui.pagination, .pagination-wrapper, [aria-label="Pagination"]').first();
+    return this.page.locator('nav.pagination-menu');
   }
 
   // Playlist pages (c/:id, cu/:id) render the player inside .avbox

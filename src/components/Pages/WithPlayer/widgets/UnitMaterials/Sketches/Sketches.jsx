@@ -25,12 +25,16 @@ const findFiles = (files = [], language) => {
 const Sketches = ({ unit }) => {
   const dispatch = useDispatch();
 
-  const imgFiles = unit.files.filter(f => f.type === 'image');
+  // A unit known only from a list or collection has no files until the full unit loads.
+  const files    = unit.files || [];
+  const imgFiles = files.filter(f => f.type === 'image');
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
   const languages = imgFiles.map(file => file.language);
   const _language = selectSuitableLanguage(contentLanguages, languages, unit.original_language, languages[0]);
-  const [language, setLanguage] = useState(_language || '');
-  const { zipId, imgs } = findFiles(unit.files, language);
+  // The reader's choice; until then the suitable language, picked again when the files arrive.
+  const [chosenLanguage, setLanguage] = useState(null);
+  const language = chosenLanguage || _language || '';
+  const { zipId, imgs } = findFiles(files, language);
   const { wip, err, data } = useSelector(assetsNestedGetZipByIdSelector)(zipId) || {};
 
   const _needFetch = !wip && !err && !data;

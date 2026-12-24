@@ -21,10 +21,10 @@ const preloadedState = {
 };
 
 const renderTrim = chronicles => renderPage(
-  <ClientChroniclesContext.Provider value={chronicles}>
+  <ClientChroniclesContext value={chronicles}>
     <TrimBtn/>
     <DownloadTrim/>
-  </ClientChroniclesContext.Provider>,
+  </ClientChroniclesContext>,
   { preloadedState }
 );
 

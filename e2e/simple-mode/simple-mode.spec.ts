@@ -10,15 +10,12 @@ test.describe('Simple Mode page', () => {
     await expect(simplePage.sectionTitle).toBeVisible();
   });
 
-  test('loads without JS errors', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('loads without JS errors', async ({ page, pageErrors }) => {
     const simplePage = new SimpleModePage(page);
     await simplePage.goto();
 
     await expect(simplePage.sectionHeader).toBeVisible();
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 
   test('shows date navigation controls', async ({ page }) => {

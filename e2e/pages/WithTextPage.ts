@@ -28,7 +28,8 @@ export class WithTextPage extends BasePage {
   }
 
   get textContent() {
-    return this.page.locator('.text__content-wrapper');
+    // the text column; a second .text__content-wrapper holds the row under the text
+    return this.page.locator('.font_settings.text__content');
   }
 
   // Mobile-specific
