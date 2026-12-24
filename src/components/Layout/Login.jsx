@@ -19,7 +19,7 @@ const Login = () => {
 
   const renderAccount = () => (
     <Popover className="relative">
-      <PopoverButton as="div" className="auth-button">
+      <PopoverButton as="div" role="button" tabIndex={0} aria-label={user?.name} className="auth-button">
         {nameLetter}
       </PopoverButton>
       <PopoverPanel
@@ -40,9 +40,9 @@ const Login = () => {
             </a>
           </li>
           <li>
-            <a href="#" onClick={logout} className="block hover:text-semantic-blue">
+            <button type="button" onClick={logout} className="block cursor-pointer hover:text-semantic-blue">
               {t('personal.logout')}
-            </a>
+            </button>
           </li>
         </ul>
       </PopoverPanel>
@@ -50,14 +50,15 @@ const Login = () => {
   );
 
   const renderLogin = () => (
-    <a
-      href="#"
+    <button
+      type="button"
       onClick={login}
-      className={`inline-flex items-center border border-semantic-blue text-semantic-blue rounded hover:bg-semantic-blue hover:text-white transition-colors ${isMobile ? 'auth-button w-8 h-8 justify-center rounded-full p-0' : 'donate-button gap-[5.5px] h-[33px] px-[14.6px] text-[13px] leading-none'}`}
+      aria-label={isMobile ? t('personal.login') : undefined}
+      className={`cursor-pointer inline-flex items-center border border-semantic-blue text-semantic-blue rounded hover:bg-semantic-blue hover:text-white transition-colors ${isMobile ? 'auth-button w-8 h-8 justify-center rounded-full p-0' : 'donate-button gap-[5.5px] h-[33px] px-[14.6px] text-[13px] leading-none'}`}
     >
       <span className="material-symbols-outlined text-[14px]! leading-none! opacity-80">account_circle</span>
       {isMobile ? null : t('personal.login')}
-    </a>
+    </button>
   );
 
   // Logged in last time, Keycloak not answered yet: the account button's place, without a name.

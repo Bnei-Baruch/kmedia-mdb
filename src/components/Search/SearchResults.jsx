@@ -566,11 +566,11 @@ const SearchResults = () => {
 
   const renderHelmet = section => {
     const title = t(`${section}.header.text`);
-    const subText1 = t(`${section}.header.subtext`);
+    const description = query ? t(`${section}.header.description`, { query }) : t(`${section}.header.subtext`);
     // Search result pages are thin, unbounded (?q=anything) and duplicate the content pages — keep them out of the index.
     return (
       <>
-        <Helmets.Basic title={title} description={subText1} />
+        <Helmets.Basic title={title} description={description} />
         <Helmets.NoIndex />
       </>
     );

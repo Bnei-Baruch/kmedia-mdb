@@ -1,5 +1,6 @@
 import { useSelector } from 'react-redux';
 import { Popover } from '@headlessui/react';
+import ToolbarPopoverButton from '../../Pages/WithText/Buttons/ToolbarPopoverButton';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -30,9 +31,9 @@ const LessonsByLikutBtn = () => {
 
   return (
     <Popover className="relative">
-      <Popover.Button as="div">
+      <ToolbarPopoverButton textKey="lessons">
         {trigger}
-      </Popover.Button>
+      </ToolbarPopoverButton>
       <Popover.Panel className="absolute z-10 bg-white shadow-lg rounded border">
         {
           lessons.map(u =>
