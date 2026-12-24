@@ -1064,6 +1064,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} דק' קריאה",
+    "added-at": "גרסה מתאריך: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "לכל השיעורים על המאמר",

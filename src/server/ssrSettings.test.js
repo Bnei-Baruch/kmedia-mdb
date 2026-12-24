@@ -1,5 +1,5 @@
 import { ssrSettings } from '../../server/ssrSettings';
-import { COOKIE_CONTENT_LANGS, COOKIE_SHOW_ALL_CONTENT, COOKIE_UI_LANG } from '../helpers/consts';
+import { COOKIE_CONTENT_LANGS, COOKIE_LOGGED_IN, COOKIE_SHOW_ALL_CONTENT, COOKIE_UI_LANG } from '../helpers/consts';
 import settingsReducer, { actions } from '../redux/modules/settings';
 import { settingsGetContentLanguagesSelector, settingsGetUILangSelector } from '../redux/selectors';
 
@@ -33,5 +33,12 @@ describe('ssrSettings', () => {
 
   it('reads "Show all content" from its cookie', () => {
     expect(ssrSettings('en', { [COOKIE_SHOW_ALL_CONTENT]: 'true' }).settings.showAllContent).toBe(true);
+  });
+});
+
+describe('ssrSettings auth', () => {
+  it('guesses logged in from the logged-in cookie; the user stays unknown', () => {
+    expect(ssrSettings('en', { [COOKIE_LOGGED_IN]: 'true' }).auth).toEqual({ user: undefined, token: null, likelyLoggedIn: true });
+    expect(ssrSettings('en', {}).auth.likelyLoggedIn).toBe(false);
   });
 });

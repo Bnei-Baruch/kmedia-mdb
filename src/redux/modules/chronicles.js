@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { actions as player } from './player';
+import { actions as search } from './search';
 import { searchApi } from '../api/search';
 
 // clientChronicles.onAction keys on these. They keep the shape the search saga
@@ -75,6 +76,11 @@ const chronicles = createSlice({
       .addCase(player.playerComplete, state => void (state.event = 'player-stop'))   // the end of the file ends the play
       .addCase(player.playerRemove, state => void (state.event = 'player-stop'))
       .addCase(player.playerToggleMute, state => void (state.event = 'mute-unmute'))
+
+      // AI (reasoning) search: a delivered result, a cancel and a failure.
+      .addCase(search.reasoningSearchSuccess, onAction)
+      .addCase(search.reasoningCanceled, onAction)
+      .addCase(search.reasoningFailure, onAction)
 
       .addMatcher(fulfilled('autocomplete'), onAutocomplete)
       .addMatcher(fulfilled('recommended'), onRecommend);

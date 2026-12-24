@@ -22,7 +22,7 @@ const changeDay = (amount, selectedDate, onDayClick) => {
 };
 
 
-const datePickerButton = (handleNativeDateInputChange, data, isMobile) =>
+const datePickerButton = (handleNativeDateInputChange, data, isMobile, isClient) =>
   isMobile
     ? (
       <div className="relative">
@@ -39,7 +39,7 @@ const datePickerButton = (handleNativeDateInputChange, data, isMobile) =>
           className="hide-native-date-input"
           type="date"
           value={data.selectedToString}
-          max={today().format('YYYY-MM-DD')}
+          max={isClient ? today().format('YYYY-MM-DD') : undefined}
           step="1"
           pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
           onChange={handleNativeDateInputChange}
@@ -50,11 +50,11 @@ const datePickerButton = (handleNativeDateInputChange, data, isMobile) =>
 
 // Read at call time (not module load) so it tracks the global dayjs locale.
 const getLocaleDateFormat = () => dayjs.localeData().longDateFormat('L');
-const ToDay = today().toDate();
 
 const SimpleModePage = (
   {
     selectedDate = new Date(),
+    isTodaySelected = isToday(selectedDate),
     filesLanguages,
     onLanguageChange,
     renderUnit,
@@ -66,35 +66,17 @@ const SimpleModePage = (
   const locale = getDayPickerLocale(uiLang);
 
   const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
-  const [data, setData] = useState({
-    selected: ToDay,
+  const data = {
     selectedDate,
-    selectedToString: dayjs(ToDay).format('YYYY-MM-DD'),
-    selectedInLocaleFormat: dayjs(ToDay).format(getLocaleDateFormat()),
-    dateFormat: 'MMM DD, YYYY',
-    DayPickerModifiers: {
-      selected: selectedDate
-    }
-  });
+    selectedToString      : dayjs(selectedDate).format('YYYY-MM-DD'),
+    selectedInLocaleFormat: dayjs(selectedDate).format(getLocaleDateFormat()),
+    dateFormat            : uiLang === 'en' ? 'MMM DD, YYYY' : 'DD MMM, YYYY'
+  };
 
   const { isMobile } = useContext(DeviceInfoContext);
 
   const [month, setMonth] = useState(selectedDate);
   useEffect(() => setMonth(selectedDate), [selectedDate]);
-
-  useEffect(() => {
-    const selected = selectedDate || today().toDate();
-    setData({
-      selected,
-      selectedDate,
-      selectedToString: dayjs(selected).format('YYYY-MM-DD'),
-      selectedInLocaleFormat: dayjs(selected).format(getLocaleDateFormat()),
-      dateFormat: uiLang === 'en' ? 'MMM DD, YYYY' : 'DD MMM, YYYY',
-      DayPickerModifiers: {
-        selected: selectedDate
-      }
-    });
-  }, [selectedDate, uiLang]);
 
   const handleNativeDateInputChange = event => {
     if (event && event.target.value !== '') {
@@ -133,11 +115,11 @@ const SimpleModePage = (
               <div className="date-container">
                 <button type="button"
                   onClick={() => changeDay(-1, selectedDate, onDayClick)}>{t('simple-mode.prev')}</button>
-                {datePickerButton(handleNativeDateInputChange, data, isMobile)}
+                {datePickerButton(handleNativeDateInputChange, data, isMobile, isClient)}
                 <button
                   type="button"
-                  disabled={isToday(selectedDate)}
-                  className={isToday(selectedDate) ? 'disabled' : ''}
+                  disabled={isTodaySelected}
+                  className={isTodaySelected ? 'disabled' : ''}
                   onClick={() => changeDay(1, selectedDate, onDayClick)}>{t('simple-mode.next')}</button>
               </div>
             </div>

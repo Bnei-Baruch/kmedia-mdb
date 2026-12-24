@@ -22,7 +22,8 @@ const NAMESPACE = 'app-client';
 async function buildApp(kcInfo = null) {
   const initialState = window.__data ? { ...window.__data } : {};
   if (kcInfo) {
-    initialState.auth = kcInfo;
+    // Keeps the server's likelyLoggedIn: the hydrating render must match the server's.
+    initialState.auth = { ...initialState.auth, ...kcInfo };
   }
 
   const history = createBrowserHistory();
@@ -56,6 +57,9 @@ async function buildApp(kcInfo = null) {
     />
   );
   replayEarlyClick();
+  // The page works from here: Keycloak's check-sso is done (it may redirect before this) and React is in place.
+  // The iOS e2e tests wait for it (e2e/ios/helpers.ts).
+  window.__appReady = true;
 
   return store;
 }

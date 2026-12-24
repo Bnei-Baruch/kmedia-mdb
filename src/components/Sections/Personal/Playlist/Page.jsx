@@ -12,7 +12,6 @@ import AlertModal from '../../../shared/AlertModal';
 import PlaylistHeaderContainer from './HeaderContainer';
 import NeedToLogin from '../NeedToLogin';
 import { getMyItemKey } from '../../../../helpers/my';
-import { FrownSplash } from '../../../shared/Splash/Splash';
 import { stopBubbling } from '../../../../helpers/utils';
 import { withRouter } from '../../../../helpers/withRouterPatch';
 import { stringify } from '../../../../helpers/url';
@@ -129,7 +128,7 @@ const Page = () => {
           <div className="p-4">
             {items.map(renderItem)}
           </div>
-        ) : <FrownSplash text={t('messages.not-found')} />
+        ) : <h2 className="text-center w-full p-4">{t('personal.playlistNoResult')}</h2>
       }
     </>
   );
