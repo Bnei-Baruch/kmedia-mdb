@@ -1021,5 +1021,11 @@
         "auto-scroll": "Otomatik"
       }
     }
+  },
+  "pdf": {
+    "page-of": "Sayfa {{page}} / {{total}}",
+    "go-to-page": "Sayfaya git",
+    "zoom-in": "Yakınlaştır",
+    "zoom-out": "Uzaklaştır"
   }
 }

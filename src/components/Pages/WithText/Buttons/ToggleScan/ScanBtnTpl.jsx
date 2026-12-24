@@ -1,23 +1,22 @@
 import { useTranslation } from 'react-i18next';
 
-const ScanBtnTpl = ({ onClick, icon, textKey, text }) => {
+const ScanBtnTpl = ({ onClick, icon, textKey, text, label, disabled }) => {
   const { t } = useTranslation();
-
-  const handleClick = () => {
-    onClick && onClick();
-  };
 
   if (!text && textKey)
     text = t(`page-with-text.buttons.web.${textKey}`);
 
   return (
-    <div
+    <button
+      type="button"
       className="scan_btn"
-      onClick={handleClick}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={text ? undefined : label}
     >
-      <span className="material-symbols-outlined">{icon}</span>
-      {text && text}
-    </div>
+      <span className="material-symbols-outlined" aria-hidden="true">{icon}</span>
+      {text}
+    </button>
   );
 };
 

@@ -1059,6 +1059,17 @@
   }
 }
 
+.pdf_page {
+  overflow-x: auto;
+}
+
+.pdf_download {
+  display: block;
+  padding: 2em;
+  text-align: center;
+  color: colors-helpers.$blue;
+}
+
 .pdf_pagination {
   display: flex;
   justify-content: space-between;
@@ -1146,6 +1157,14 @@
       line-height: 36px;
     }
 
+    &>button {
+      background: none;
+      border: 0;
+      padding: 0 4px;
+      line-height: 36px;
+      color: colors-helpers.$blue;
+    }
+
     .material-symbols-outlined {
       cursor: pointer;
       font-size: 25px;
@@ -1214,16 +1233,26 @@
     }
 
     .text__scan_pdf {
-      width: variables.$max-readable-width;
+      // Narrower screens: the scan shrinks so the arrows on both sides stay on screen.
+      width: min(#{variables.$max-readable-width}, 100%);
+      min-width: 0;
+      flex: 0 1 auto;
     }
   }
 
   .text__scan_toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     background-color: colors-helpers.$white;
     align-items: center;
     padding: 8px 0;
+
+    .pdf_pagination {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
   }
 }
 
@@ -1246,8 +1275,15 @@
   align-items: center;
   cursor: pointer;
   color: colors-helpers.$blue;
+  background: none;
+  border: 0;
   padding: 0 8px;
   margin: 0 4px;
+
+  &:disabled {
+    cursor: default;
+    opacity: .4;
+  }
 
   .material-symbols-outlined {
     margin: 0 4px;

@@ -37,7 +37,7 @@ const ToggleScanBtn = () => {
   };
 
   return (
-    <ScanZoomContext.Provider value={{ zoom, setZoom }}>
+    <ScanZoomContext value={{ zoom, setZoom }}>
       <ToolbarBtnTooltip
         textKey="scan"
         icon={<span className="material-symbols-outlined">image</span>}
@@ -50,7 +50,7 @@ const ToggleScanBtn = () => {
           </Suspense>,
           container
         )}
-    </ScanZoomContext.Provider>
+    </ScanZoomContext>
   );
 };
 
