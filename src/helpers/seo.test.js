@@ -1,4 +1,4 @@
-import { absoluteUrl, bcp47, canonicalPath, compact, isoDuration, seoText, SITE_URL } from './seo';
+import { absoluteUrl, bcp47, canonicalPath, compact, hreflangLinks, isoDuration, seoText, SITE_URL, unitIdFromPath, unitUILanguages } from './seo';
 
 describe('seo helpers', () => {
   test('canonicalPath strips language, slashes and non-content params', () => {
@@ -49,5 +49,40 @@ describe('seo helpers', () => {
   test('compact drops empty values', () => {
     expect(compact({ a: 1, b: undefined, c: '', d: [], e: { f: null }, g: [{ h: 2, i: null }] }))
       .toEqual({ a: 1, e: {}, g: [{ h: 2 }] });
+  });
+});
+
+describe('unit languages', () => {
+  const file = (language, type = 'video') => ({ id: `${type}-${language}`, type, language });
+
+  test('unitIdFromPath', () => {
+    expect(unitIdFromPath('/en/lessons/cu/kImzMqfP?activeTab=sources')).toBe('kImzMqfP');
+    expect(unitIdFromPath('/he/events/cu/L2DdRcAf/')).toBe('L2DdRcAf');
+    expect(unitIdFromPath('/en/lessons/daily/c/qAzWjsD7')).toBeUndefined();
+    expect(unitIdFromPath('/en/sources/hFeGidcS')).toBeUndefined();
+  });
+
+  test('unitUILanguages: the UI languages among the unit files, in UI order', () => {
+    expect(unitUILanguages({ files: [file('en', 'text'), file('he'), file('he', 'audio'), file('fr')] })).toEqual(['he', 'en']);
+    // none of its languages is a UI language, or nothing known: every language, as before
+    expect(unitUILanguages({ files: [file('fr'), file('zh')] })).toBeNull();
+    expect(unitUILanguages({ files: [] })).toBeNull();
+    expect(unitUILanguages(undefined)).toBeNull();
+  });
+
+  const parse = html => [...html.matchAll(/href="([^"]+)" hreflang="([^"]+)"/g)].map(([, href, l]) => [l, href.replace(SITE_URL, '/')]);
+
+  test('hreflangLinks: every UI language and an unprefixed x-default by default', () => {
+    const links = parse(hreflangLinks('lessons/cu/x'));
+    expect(links).toHaveLength(13);
+    expect(links.at(-1)).toEqual(['x-default', '/lessons/cu/x']);
+    expect(links).toContainEqual(['uk', '/ua/lessons/cu/x']);
+  });
+
+  test('hreflangLinks: only the given languages; x-default is the original language among them', () => {
+    expect(parse(hreflangLinks('lessons/cu/x', ['he', 'en'], 'he'))).toEqual([
+      ['he', '/he/lessons/cu/x'], ['en', '/en/lessons/cu/x'], ['x-default', '/he/lessons/cu/x'],
+    ]);
+    expect(parse(hreflangLinks('lessons/cu/x', ['ru', 'en'], 'he')).at(-1)).toEqual(['x-default', '/ru/lessons/cu/x']);
   });
 });

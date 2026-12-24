@@ -13,15 +13,13 @@ import logger from '../src/logger/logger.js';
 import i18next from 'i18next';
 import i18nextBackend from 'i18next-fs-backend';
 import { options, registerDateFormats } from '../src/helpers/i18nnext';
-import {
-  KC_BOT_USER_NAME,
-  LANG_UI_LANGUAGES,
-} from '../src/helpers/consts';
+import { KC_BOT_USER_NAME } from '../src/helpers/consts';
 import { getDeviceInfo } from '../src/helpers/deviceInfo';
 import { EARLY_CLICK_SCRIPT } from '../src/helpers/earlyClick';
 import { getLanguageDirection, getLanguageLocaleWORegion } from '../src/helpers/i18n-utils';
 import { getUILangFromPath } from '../src/helpers/url';
-import { absoluteUrl, canonicalPath } from '../src/helpers/seo';
+import { absoluteUrl, canonicalPath, hreflangLinks, unitIdFromPath, unitUILanguages } from '../src/helpers/seo';
+import { mdbGetDenormContentUnitSelector } from '../src/redux/selectors';
 import { isNotFoundError } from '../src/helpers/errors';
 import { backendApi } from '../src/redux/api/backendApi';
 import { changeContentLanguages } from '../src/redux/api/contentLanguages';
@@ -265,7 +263,7 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
     .replace(/<title>.*<\/title>/, helmet.title.toString())
     .replace(
       /<\/head>/,
-      `${helmet.meta.toString()}${helmet.link.toString()}${helmet.script.toString()}${canonicalLink(req, uiLang)}${alternateLinks(req, uiLang)}${ogUrl(req, uiLang)}</head>`
+      `${helmet.meta.toString()}${helmet.link.toString()}${helmet.script.toString()}${canonicalLink(req, uiLang)}${unitLanguageLinks(req, uiLang, storeData)}${ogUrl(req, uiLang)}</head>`
     )
     .replace(/<body>/, `<body ${helmet.bodyAttributes.toString()}>`)
     .replace(/<div id="root"><\/div>/, rootDiv);
@@ -401,11 +399,20 @@ export function canonicalLink(req, lang) {
 
 // see https://yoast.com/hreflang-ultimate-guide/
 export function alternateLinks(req, lang) {
-  const cPath = canonicalPath(req.originalUrl, lang);
-  return `${LANG_UI_LANGUAGES.map(x => {
-    const l = getLanguageLocaleWORegion(x);
-    return `<link rel="alternate" href="${escapeAttr(absoluteUrl(x, cPath))}" hreflang="${l}" />`;
-  }).join('')  }<link rel="alternate" href="${escapeAttr(absoluteUrl('', cPath))}" hreflang="x-default" />`;
+  return hreflangLinks(canonicalPath(req.originalUrl, lang));
+}
+
+// The blocking render (bots) knows the page's data: a unit page offers only the languages the unit
+// has, and in any other UI language it is noindex (same lesson, only the menu translated).
+// The streamed render sends its head before the data, so it keeps alternateLinks().
+function unitLanguageLinks(req, lang, state) {
+  const id   = unitIdFromPath(req.originalUrl);
+  const unit = id && mdbGetDenormContentUnitSelector(state, id);
+  const langs = unitUILanguages(unit);
+  if (!langs) return alternateLinks(req, lang);
+
+  const noindex = langs.includes(lang) ? '' : '<meta name="robots" content="noindex, follow" />';
+  return noindex + hreflangLinks(canonicalPath(req.originalUrl, lang), langs, unit.original_language);
 }
 
 export function ogUrl(req, lang) {
