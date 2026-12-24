@@ -23,7 +23,7 @@ export class LessonsListPage extends BasePage {
   }
 
   get filterSidebar() {
-    return this.page.locator('.filters-aside, [class*="FiltersAside"], form').first();
+    return this.page.locator('.filters-aside-wrapper').first();
   }
 
   get items() {

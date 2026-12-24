@@ -20,7 +20,8 @@ export class WithTextPage extends BasePage {
   }
 
   get stickToolbar() {
-    return this.page.locator('.stick_toolbar').first();
+    // the toolbar with the text tools; on phones a second .stick_toolbar holds the breadcrumb
+    return this.page.locator('.stick_toolbar:has(.text_toolbar)');
   }
 
   get textToolbar() {
