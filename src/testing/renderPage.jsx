@@ -30,11 +30,11 @@ export const renderPage = (ui, { path = '/en/', preloadedState, device = {} } = 
   const utils = render(
     <Provider store={store}>
       <HelmetProvider>
-        <DeviceInfoContext.Provider value={{ ...deviceInfo, ...device }}>
+        <DeviceInfoContext value={{ ...deviceInfo, ...device }}>
           <HistoryRouter history={history}>
             {ui}
           </HistoryRouter>
-        </DeviceInfoContext.Provider>
+        </DeviceInfoContext>
       </HelmetProvider>
     </Provider>
   );

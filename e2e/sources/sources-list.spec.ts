@@ -28,14 +28,11 @@ test.describe('Sources homepage', () => {
     expect(count).toBeGreaterThan(0);
   });
 
-  test('no JS errors on page load', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('no JS errors on page load', async ({ page, pageErrors }) => {
     const sourcesPage = new SourcesPage(page);
     await sourcesPage.gotoHomepage();
 
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 
   test('clicking a source link navigates to source route', async ({ page }) => {

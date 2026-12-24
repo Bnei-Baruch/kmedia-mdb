@@ -78,6 +78,8 @@ module.exports = {
           '*google-analytics.com*',
           '*analytics.google.com*',
           '*chronicles.kli.one*',
+          // JW Player's analytics beacon only; the player library (cdn.jwplayer.com, *.jwpcdn.com) still loads
+          '*jwpltx.com*',
         ],
       },
     },

@@ -29,11 +29,11 @@ const renderContainer = (initialEntry = '/', storeOverride = null) => {
   const utils = render(
     <Provider store={store}>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <DeviceInfoContext.Provider value={deviceInfo}>
-          <ClientChroniclesContext.Provider value={null}>
+        <DeviceInfoContext value={deviceInfo}>
+          <ClientChroniclesContext value={null}>
             <SimpleModeContainer />
-          </ClientChroniclesContext.Provider>
-        </DeviceInfoContext.Provider>
+          </ClientChroniclesContext>
+        </DeviceInfoContext>
       </MemoryRouter>
     </Provider>
   );

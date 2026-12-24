@@ -6,6 +6,9 @@ describe('seo helpers', () => {
     expect(canonicalPath('/en/lessons/cu/x/?authorised=true&utm_source=fb&fbclid=1', 'en')).toBe('lessons/cu/x');
     expect(canonicalPath('/he/search?q=zohar&page=2&language=he', 'he')).toBe('search?q=zohar&page=2');
     expect(canonicalPath('/ru/lessons/gr-abc', 'ru')).toBe('lessons/abc');
+    // audio or video, and the collection whose playlist is shown, are views of the same unit
+    expect(canonicalPath('/en/lessons/cu/x?mediaType=video', 'en')).toBe('lessons/cu/x');
+    expect(canonicalPath('/en/lessons/cu/x?c=abc&mediaType=audio&activeTab=sources', 'en')).toBe('lessons/cu/x');
     expect(canonicalPath('/en/', 'en')).toBe('');
     expect(canonicalPath('/en', 'en')).toBe('');
     // a path that merely starts with the language letters is not a prefix

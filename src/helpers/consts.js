@@ -1,5 +1,7 @@
 // Collection Types
 export const CT_DAILY_LESSON       = 'DAILY_LESSON';
+// raw archive recordings: a file name as name, no collection, no description
+export const CT_TAPE               = 'TAPE';
 export const CT_SPECIAL_LESSON     = 'SPECIAL_LESSON';
 export const CT_FRIENDS_GATHERINGS = 'FRIENDS_GATHERINGS';
 export const CT_VIDEO_PROGRAM      = 'VIDEO_PROGRAM';

@@ -18,15 +18,12 @@ test.describe('Publications main page', () => {
   });
 
   for (const tab of PUBLICATIONS_TABS) {
-    test(`tab "${tab}" loads without errors`, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', err => errors.push(err.message));
-
+    test(`tab "${tab}" loads without errors`, async ({ page, pageErrors }) => {
       const publications = new PublicationsPage(page);
       await publications.gotoTab(tab);
 
       await expect(publications.sectionHeader).toBeVisible();
-      expect(errors).toHaveLength(0);
+      expect(pageErrors).toHaveLength(0);
     });
   }
 });

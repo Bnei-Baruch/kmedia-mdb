@@ -2,14 +2,11 @@ import { test, expect } from '../fixtures';
 import { BookmarksPage } from '../pages/BookmarksPage';
 
 test.describe('Bookmarks page', () => {
-  test('loads without JS errors', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('loads without JS errors', async ({ page, pageErrors }) => {
     const bookmarksPage = new BookmarksPage(page);
     await bookmarksPage.goto();
 
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 
   test('shows need-to-login prompt when unauthenticated', async ({ page }) => {

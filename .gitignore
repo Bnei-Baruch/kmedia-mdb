@@ -12,6 +12,8 @@ cc-test-reporter
 
 # misc
 .claude/
+# local https certificates (yarn certs)
+.certs/
 .DS_Store
 .env
 # Local env files (.env.local, .env.production, .env.<name>, ...); shared ones are listed below.

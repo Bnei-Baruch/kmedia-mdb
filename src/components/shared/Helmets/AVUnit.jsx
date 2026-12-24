@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import dayjs from '../../../helpers/dayjs';
 
-import { CT_DAILY_LESSON, getVideoRes } from '../../../helpers/consts';
+import { CT_DAILY_LESSON, CT_TAPE, getVideoRes } from '../../../helpers/consts';
 import { isEmpty, physicalFile } from '../../../helpers/utils';
 import { canonicalLink } from '../../../helpers/links';
 import { absoluteUrl, bcp47, isoDuration, seoText, SITE_URL } from '../../../helpers/seo';
@@ -11,6 +11,7 @@ import Basic from './Basic';
 import Image from './Image';
 import Video from './Video';
 import JsonLd from './JsonLd';
+import NoIndex from './NoIndex';
 import { useSelector } from 'react-redux';
 import {
   settingsGetContentLanguagesSelector,
@@ -70,9 +71,20 @@ export const unitDescription = (unit, t) => {
   return [head, coll].filter(Boolean).join(' — ');
 };
 
-const AVUnitWithDep = ({ unit, uiLang, contentLanguages }) => {
+// Title of a unit page: its name; without one (no name in this language, e.g. raw archive tapes)
+// the collection name or the content type, with the date — never an empty title.
+export const unitTitle = (unit, t) => {
+  if (!isEmpty(unit.name?.trim())) return unit.name;
+  const date = unit.film_date ? dayjs.utc(unit.film_date).format('LL') : '';
+  const coll = Object.values(unit.collections || {}).find(c => c.name)?.name;
+  const type = unit.content_type ? t(`constants.content-types.${unit.content_type}`, { defaultValue: '' }) : '';
+  return [coll || type, date].filter(Boolean).join(', ');
+};
+
+export const AVUnitWithDep = ({ unit, uiLang, contentLanguages }) => {
   const { t }       = useTranslation();
   const description = unitDescription(unit, t);
+  const title       = unitTitle(unit, t);
 
   const videoDate = dayjs.utc(unit.film_date).toDate();
 
@@ -93,11 +105,14 @@ const AVUnitWithDep = ({ unit, uiLang, contentLanguages }) => {
 
   return (
     <div>
-      <Basic title={unit.name} description={description}/>
+      <Basic title={title} description={description}/>
+      {/* raw archive tapes: open to readers, kept out of search results */}
+      {unit.content_type === CT_TAPE && <NoIndex/>}
       <Image unitOrUrl={unit}/>
       {videoFiles.map(file => <Video key={file.id} releaseDate={unit.film_date} {...file} />)}
       {
-        mediaFile && (
+        // Google rejects a VideoObject without a name ("Missing field name"); better none than an invalid one.
+        mediaFile && !isEmpty(unit.name?.trim()) && (
           <JsonLd id="unit" data={buildSchema({ unit, description, uiLang, mediaFile, isVideo: !!video })}/>
         )
       }

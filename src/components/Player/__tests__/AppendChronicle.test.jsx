@@ -28,7 +28,7 @@ const B = { id: 'b', src: 'https://cdn/b.mp3', name: 'b.mp3', type: 'audio' };
 
 let appends, rerender;
 const chronicles = { append: (ev, data) => appends.push(`${ev} ${data.file_uid}${ev === 'player-stop' ? ` ${data.start_trigger}` : ''}`) };
-const ui         = () => <ClientChroniclesContext.Provider value={chronicles}><AppendChronicle /></ClientChroniclesContext.Provider>;
+const ui         = () => <ClientChroniclesContext value={chronicles}><AppendChronicle /></ClientChroniclesContext>;
 const step       = s => {
   Object.assign(mockState, s);
   rerender(ui());

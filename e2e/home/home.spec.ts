@@ -18,15 +18,12 @@ test.describe('Home page', () => {
     await expect(home.blogPosts).toBeVisible();
   });
 
-  test('loads without page errors', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
-
+  test('loads without page errors', async ({ page, pageErrors }) => {
     const home = new HomePage(page);
     await home.goto();
 
     await expect(home.searchBar).toBeVisible();
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 });
 

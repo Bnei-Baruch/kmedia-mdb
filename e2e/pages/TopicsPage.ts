@@ -27,7 +27,8 @@ export class TopicsPage extends BasePage {
   }
 
   get searchInput() {
-    return this.page.locator('.search-omnibox');
+    // the topics filter; the site header's search box has the same class on a div
+    return this.page.locator('input.search-omnibox');
   }
 
   get topicSections() {
@@ -44,7 +45,7 @@ export class TopicsPage extends BasePage {
 
   // Topic detail selectors
   get breadcrumb() {
-    return this.page.locator('nav ol');
+    return this.page.locator('nav[aria-label="breadcrumb"]');
   }
 
   get filterSidebar() {
@@ -52,10 +53,10 @@ export class TopicsPage extends BasePage {
   }
 
   get mediaItems() {
-    return this.page.locator('.media_item');
+    return this.page.locator('.topics_media .cu_item');
   }
 
   get pagination() {
-    return this.page.locator('[aria-label="Pagination"]');
+    return this.page.locator('nav.pagination-menu');
   }
 }
