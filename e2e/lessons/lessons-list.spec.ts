@@ -35,15 +35,12 @@ test.describe('Lessons list page', () => {
   });
 
   for (const tab of LESSON_TABS) {
-    test(`tab "${tab}" loads without errors`, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', err => errors.push(err.message));
-
+    test(`tab "${tab}" loads without errors`, async ({ page, pageErrors }) => {
       const lessonsPage = new LessonsListPage(page);
       await lessonsPage.gotoTab(tab);
 
       await expect(lessonsPage.sectionHeader).toBeVisible();
-      expect(errors).toHaveLength(0);
+      expect(pageErrors).toHaveLength(0);
     });
   }
 });

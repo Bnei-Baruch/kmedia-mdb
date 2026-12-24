@@ -45,6 +45,17 @@ const pickSerial = () => {
   return serial;
 };
 
+// CookieYes throws this on every host not registered in its account (localhost, staging). It says
+// nothing about our code; on production it would mean the banner is misconfigured, so it counts there.
+const UNREGISTERED_HOST = /^Looks like your website URL has changed/;
+const isProduction      = new URL(BASE).hostname === 'kabbalahmedia.info';
+export const isOwnPageError = (message: string) => isProduction || !UNREGISTERED_HOST.test(message);
+
+type TestFixtures = {
+  // Uncaught errors on the page since the test started, without third-party noise (see isOwnPageError).
+  pageErrors: string[];
+};
+
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 const connectChrome = async (serial: string) => {
@@ -66,7 +77,13 @@ const reversePort = (serial: string) => {
   adb(serial, 'reverse', `tcp:${p}`, `tcp:${p}`);
 };
 
-export const test = base.extend<{}, WorkerFixtures>({
+export const test = base.extend<TestFixtures, WorkerFixtures>({
+  pageErrors: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => isOwnPageError(err.message) && errors.push(err.message));
+    await use(errors);
+  },
+
   androidDevice: [false, { option: true, scope: 'worker' }],
 
   _android: [async ({ androidDevice }, use) => {

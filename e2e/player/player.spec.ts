@@ -31,11 +31,9 @@ test.describe('Player — structure', () => {
     await expect(p.controls).toBeAttached();
   });
 
-  test('no JS errors on load', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', err => errors.push(err.message));
+  test('no JS errors on load', async ({ page, pageErrors }) => {
     await setup(page);
-    expect(errors).toHaveLength(0);
+    expect(pageErrors).toHaveLength(0);
   });
 });
 
