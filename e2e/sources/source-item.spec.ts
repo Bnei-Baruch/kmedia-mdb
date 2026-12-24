@@ -19,7 +19,6 @@ test.describe('Source route', () => {
     const sourcesPage = new SourcesPage(page);
     await sourcesPage.gotoSource();
 
-    await page.pause()
     await expect(sourcesPage.breadcrumb).toBeVisible();
   });
 

@@ -16,7 +16,7 @@ test.describe('Source item — desktop layout', () => {
     await sourcesPage.gotoSource();
 
     await expect(sourcesPage.textLayout).toBeVisible();
-    const box = await sourcesPage.textLayout.boundingBox();
+    const box = await sourcesPage.textColumn.boundingBox();
     expect(box!.width).toBeLessThan(page.viewportSize()!.width);
   });
 
@@ -74,7 +74,7 @@ for (const { name, width, height } of BREAKPOINTS) {
     test('text layout is narrower than viewport', async ({ page }) => {
       const sourcesPage = new SourcesPage(page);
       await sourcesPage.gotoSource();
-      const box = await sourcesPage.textLayout.boundingBox();
+      const box = await sourcesPage.textColumn.boundingBox();
       expect(box!.width).toBeLessThan(page.viewportSize()!.width);
     });
 
