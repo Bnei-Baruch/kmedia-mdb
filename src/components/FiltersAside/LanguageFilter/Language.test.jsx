@@ -1,10 +1,11 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 
 import Language from './Language';
 import { renderPage } from '../../../testing/renderPage';
 import { FN_LANGUAGES, LANGUAGES } from '../../../helpers/consts';
 
 const name = id => LANGUAGES[id].name;
+import { actions } from '../../../redux/modules/filters';
 import { asideState, values } from '../testing';
 
 const counts = { he: 10, en: 8, ru: 6, es: 4, fi: 2, xx: 1 };
@@ -41,5 +42,16 @@ describe('Language filter', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: name('en') }));
     expect(values(store, 'lessons', FN_LANGUAGES)).toEqual(['he']);
     expect(screen.getByText('(10)')).toBeInTheDocument();
+  });
+
+  it('a selected rare language shows in the short list too (from a link, after the url is read)', () => {
+    const { store } = renderPage(<Language namespace="lessons" />, { preloadedState: asideState('lessons', FN_LANGUAGES, counts) });
+    act(() => store.dispatch(actions.setFilterValueMulti('lessons', FN_LANGUAGES, ['fi'])));
+
+    expect(screen.getByRole('checkbox', { name: name('fi') })).toBeChecked();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: name('fi') }));
+    expect(screen.queryByRole('checkbox', { name: name('fi') })).not.toBeInTheDocument();
   });
 });
