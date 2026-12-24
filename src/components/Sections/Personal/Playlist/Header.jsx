@@ -69,8 +69,8 @@ const PlaylistHeader = ({ confirmSuccess, save, playlist }) => {
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <button className="clear_button border-none bg-transparent" onClick={toggleEditName}>
-            <span className="material-symbols-outlined text-2xl">edit</span>
+          <button aria-label={t('personal.editPlaylist')} className="clear_button border-none bg-transparent" onClick={toggleEditName}>
+            <span className="material-symbols-outlined text-2xl" data-icon="edit" aria-hidden="true" />
           </button>
           <Dialog open={!!confirm} onClose={handleConfirmCancel} className="relative">
             <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
@@ -94,15 +94,15 @@ const PlaylistHeader = ({ confirmSuccess, save, playlist }) => {
               </Dialog.Panel>
             </div>
           </Dialog>
-          <button className="clear_button border-none bg-transparent" onClick={remove}>
-            <span className="material-symbols-outlined text-2xl">delete</span>
+          <button aria-label={t('buttons.remove')} className="clear_button border-none bg-transparent" onClick={remove}>
+            <span className="material-symbols-outlined text-2xl" data-icon="delete" aria-hidden="true" />
           </button>
         </div>
       </div>
       {
         (playlist.total_items > 0) && (<Link to={`/${MY_NAMESPACE_PLAYLISTS}/${playlist.id}`}>
           <button className="clear_button inline-flex items-center border-none bg-transparent">
-            <span className="material-symbols-outlined text-3xl margin-left-8 margin-right-8">play_circle</span>
+            <span className="material-symbols-outlined text-3xl margin-left-8 margin-right-8" data-icon="play_circle" aria-hidden="true" />
             {t('personal.playAll')}
           </button>
         </Link>)

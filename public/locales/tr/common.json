@@ -178,7 +178,15 @@
     "save": "Save",
     "retry": "Tekrar dene",
     "remove": "Remove",
-    "edit": "Edit"
+    "edit": "Edit",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "back-to-top": "Başa dön",
+    "rss": "RSS beslemesi",
+    "page": "Sayfa {{n}}",
+    "move-up": "Yukarı taşı",
+    "move-down": "Aşağı taşı",
+    "expand": "Genişlet"
   },
   "player": {
     "messages": {

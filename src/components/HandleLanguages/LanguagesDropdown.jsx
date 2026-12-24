@@ -4,8 +4,10 @@ import { useClickOutside } from '../shared/useClickOutside';
 
 import { ALL_LANGUAGES, LANGUAGES } from '../../helpers/consts';
 import Link from '../Language/MultiLanguageLink';
+import { useTranslation } from 'react-i18next';
 
 const LanguagesDropdown = ({ disabled, trigger, language, selected, asLink }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -18,8 +20,8 @@ const LanguagesDropdown = ({ disabled, trigger, language, selected, asLink }) =>
         className={disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}
       >
         {trigger || (
-          <button disabled={disabled} className="flex items-center gap-1 px-2 py-1">
-            <span className="material-symbols-outlined small">arrow_drop_down</span>
+          <button aria-label={t('languages.language')} disabled={disabled} className="flex items-center gap-1 px-2 py-1">
+            <span className="material-symbols-outlined small" data-icon="arrow_drop_down" aria-hidden="true" />
           </button>
         )}
       </div>

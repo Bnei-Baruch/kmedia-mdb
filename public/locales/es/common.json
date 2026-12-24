@@ -177,7 +177,15 @@
     "save": "Guardar",
     "retry": "Intentar de nuevo",
     "remove": "Eliminar",
-    "edit": "Editar"
+    "edit": "Editar",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "back-to-top": "Volver arriba",
+    "rss": "Canal RSS",
+    "page": "Página {{n}}",
+    "move-up": "Subir",
+    "move-down": "Bajar",
+    "expand": "Ampliar"
   },
   "player": {
     "messages": {

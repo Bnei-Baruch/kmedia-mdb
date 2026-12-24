@@ -31,11 +31,12 @@ const BookmarkButton = ({ source, disabled }) => {
     <>
       <AlertModal message={alertMsg} open={!!alertMsg} onClose={handleAlertClose} />
       <button
+        aria-label={t('personal.bookmark.saveBookmark')}
         className="px-2 py-1 small border rounded hover:bg-gray-100 inline-flex items-center"
         onClick={handleOpen}
         disabled={disabled}
       >
-        <span className="material-symbols-outlined text-base">bookmark</span>
+        <span className="material-symbols-outlined text-base" data-icon="bookmark" aria-hidden="true" />
       </button>
       <Dialog open={!!open} onClose={handleClose} className="relative" dir={dir}>
         <div className="fixed inset-0 bg-black/30" aria-hidden="true" />

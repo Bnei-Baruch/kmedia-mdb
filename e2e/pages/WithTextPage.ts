@@ -40,8 +40,7 @@ export class WithTextPage extends BasePage {
   // Search — clicking the icon works for both desktop (.button wrapper) and mobile (flex div)
   get searchBtnIcon() {
     return this.page
-      .locator('.text_toolbar__buttons .material-symbols-outlined')
-      .filter({ hasText: 'search' });
+      .locator('.text_toolbar__buttons .material-symbols-outlined[data-icon="search"]');
   }
 
   get searchBar() {

@@ -165,12 +165,8 @@
 }
 
 .prev-next-btn-icon {
-  &::before {
-    content: '';
-    display: inline-block;
-    width: 7.41px;
-    height: 12px;
-  }
+  // the space the old ::before spacer kept; ::before now draws the icon (data-icon)
+  margin-inline-start: 7.41px;
 }
 
 .library-person {

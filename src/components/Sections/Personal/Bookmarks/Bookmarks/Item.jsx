@@ -32,7 +32,7 @@ const BookmarksItem = ({ bookmark }) => {
 
   const renderFolder = f => (
     <span key={f.id} className="inline-flex items-center gap-1 rounded border border-gray-300 px-2 py-0.5 small">
-      <span className="material-symbols-outlined small margin-left-4 margin-right-4">folder_open</span>
+      <span className="material-symbols-outlined small margin-left-4 margin-right-4" data-icon="folder_open" aria-hidden="true" />
       {f.name}
     </span>
   );

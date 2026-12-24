@@ -82,9 +82,8 @@ const FilterLabels = ({ namespace }) => {
       <span
         className="material-symbols-outlined large cursor-pointer ml-1 text-gray-500 text-xs"
         onClick={() => onRemove(name, val)}
-      >
-        cancel
-      </span>
+        data-icon="cancel"
+      />
     </span>
   );
 

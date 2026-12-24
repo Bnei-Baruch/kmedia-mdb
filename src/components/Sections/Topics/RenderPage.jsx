@@ -35,7 +35,7 @@ const RenderPage = () => {
         {breadCrumbSections.map((section, i) => (
           <Fragment key={section.key}>
             {i > 0 && (
-              <span className="material-symbols-outlined text-2xl text-gray-400 font-bold" aria-hidden="true">{breadCrumbIcon}</span>
+              <span className="material-symbols-outlined text-2xl text-gray-400 font-bold" aria-hidden="true" data-icon={breadCrumbIcon} />
             )}
             {section.active
               ? <h1 className={TOPIC_H1_CLASS} aria-current="page">{section.content}</h1>

@@ -14,11 +14,11 @@ const LanguagesBtn = ({ ref, ...props }) => {
   return (
     <div ref={ref} {...props} className='flex items-center'>
       {isMobile ? (
-        <span className="material-symbols-outlined text-3xl no-margin">language</span>
+        <span className="material-symbols-outlined text-3xl no-margin" data-icon="language" aria-hidden="true" />
       ) : (
         <div className="language-trigger">
-          {urlLang && <span className="material-symbols-outlined">link_off</span>}
-          {!urlLang && <span className="material-symbols-outlined">tune</span>}
+          {urlLang && <span className="material-symbols-outlined" data-icon="link_off" aria-hidden="true" />}
+          {!urlLang && <span className="material-symbols-outlined" data-icon="tune" aria-hidden="true" />}
           {t('languages.language')}
         </div>
       )}

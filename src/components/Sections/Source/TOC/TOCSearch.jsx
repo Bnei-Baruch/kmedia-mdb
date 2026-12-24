@@ -30,7 +30,7 @@ const TocSearch = () => {
         />
         {!match && (
           // icon font sets direction:ltr on itself, so logical end-* would resolve to the right side in RTL
-          <span className="material-symbols-outlined icon absolute top-0 ltr:right-0 rtl:left-0 w-12 h-full flex! items-center justify-center pointer-events-none">search</span>
+          <span className="material-symbols-outlined icon absolute top-0 ltr:right-0 rtl:left-0 w-12 h-full flex! items-center justify-center pointer-events-none" data-icon="search" aria-hidden="true" />
         )}
       </div>
     </div>

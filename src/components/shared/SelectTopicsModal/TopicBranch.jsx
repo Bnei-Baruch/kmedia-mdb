@@ -62,9 +62,7 @@ const TopicBranch = ({ leafs, selected, setSelected }) => {
               className="topics_button clear_button border border-gray-300 rounded px-3 py-1 small inline-flex items-center gap-1"
               onClick={handleShowAll}
             >
-              <span className="material-symbols-outlined text-blue-500 small">
-                {showAll ? 'remove' : 'add'}
-              </span>
+              <span className="material-symbols-outlined text-blue-500 small" data-icon={showAll ? 'remove' : 'add'} aria-hidden="true" />
               {t(`topics.show-${showAll ? 'less' : 'more'}`)}
             </button>
           )

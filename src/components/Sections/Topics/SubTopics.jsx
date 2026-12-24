@@ -81,7 +81,7 @@ const SubTopics = ({ namespace, rootID }) => {
               className="clear_button text-blue-500 inline-flex items-center gap-1"
               onClick={toggleOpen}
             >
-              <span className="material-symbols-outlined">add</span>
+              <span className="material-symbols-outlined" data-icon="add" aria-hidden="true" />
               {t('topics.show-more')}
             </button>
             <TagSourceItemModal

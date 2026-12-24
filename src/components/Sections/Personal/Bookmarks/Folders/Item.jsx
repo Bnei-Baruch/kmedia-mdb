@@ -57,7 +57,7 @@ const FolderItem = ({ folder, selectedId, selectFolder }) => {
   return (
     <div className={clsx('group flex flex_nowrap items-center justify-between min-h-[45px] p-[7px]', { 'bg-[rgba(66,131,202,.16)]': isSelect })} key={id}>
       <div className="flex-1 flex items-center gap-[3.5px] cursor-pointer" onClick={handleSelectFolder}>
-        {!edit && <span className="material-symbols-outlined text-[17px]!">folder_open</span>}
+        {!edit && <span className="material-symbols-outlined text-[17px]!" data-icon="folder_open" aria-hidden="true" />}
         {
           !edit ? folder.name : (
             <input
@@ -77,18 +77,18 @@ const FolderItem = ({ folder, selectedId, selectFolder }) => {
             {
               edit ?
                 (
-                  <button className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleUpdateFolder}>
-                    <span className="material-symbols-outlined text-[14px]!">check</span>
+                  <button aria-label={t('buttons.save')} className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleUpdateFolder}>
+                    <span className="material-symbols-outlined text-[14px]!" data-icon="check" aria-hidden="true" />
                   </button>
                 ) :
                 (
-                  <button className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleEditFolder}>
-                    <span className="material-symbols-outlined text-[14px]!">edit</span>
+                  <button aria-label={t('buttons.edit')} className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={handleEditFolder}>
+                    <span className="material-symbols-outlined text-[14px]!" data-icon="edit" aria-hidden="true" />
                   </button>
                 )
             }
-            <button className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={toggleConfirm}>
-              <span className="material-symbols-outlined text-[14px]!">delete</span>
+            <button aria-label={t('buttons.remove')} className="cursor-pointer rounded-[4px] p-[8.25px] leading-none text-black/60" onClick={toggleConfirm}>
+              <span className="material-symbols-outlined text-[14px]!" data-icon="delete" aria-hidden="true" />
             </button>
 
             <Dialog open={!!confirm} onClose={toggleConfirm} className="relative">

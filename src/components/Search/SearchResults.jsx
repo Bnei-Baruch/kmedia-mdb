@@ -97,7 +97,7 @@ const AGENTIC_TWEET_RESULT_TYPES = new Set(['twitter', 'tweet', 'tweets', 'tweet
 const SEARCH_DEEPER_HINT_DISMISS_DELAY_MS = 60 * 1000;
 
 const MsIcon = ({ name, className }) => (
-  <span className={clsx('material-symbols-outlined', className)} aria-hidden="true">{name}</span>
+  <span className={clsx('material-symbols-outlined', className)} aria-hidden="true" data-icon={name} />
 );
 
 const getAgenticResultMeta = result => {

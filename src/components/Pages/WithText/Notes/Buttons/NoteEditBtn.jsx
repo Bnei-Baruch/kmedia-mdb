@@ -1,9 +1,11 @@
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 import { actions, NOTE_STATUS } from '../../../../../redux/modules/myNotes';
 import { myNotesGetStatusSelector } from '../../../../../redux/selectors';
 
 const NoteEditBtn = () => {
+  const { t }    = useTranslation();
   const status   = useSelector(myNotesGetStatusSelector);
   const dispatch = useDispatch();
 
@@ -30,10 +32,11 @@ const NoteEditBtn = () => {
 
   return (
     <button
+      aria-label={t('buttons.edit')}
       className={`clear_button ${active ? 'active' : ''}`}
       onClick={handleEdit}
     >
-      <span className="material-symbols-outlined">edit</span>
+      <span className="material-symbols-outlined" data-icon="edit" aria-hidden="true" />
     </button>
   );
 };

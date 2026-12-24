@@ -24,16 +24,17 @@
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 import { noop } from '../../helpers/utils';
 import { isLanguageRtl } from '../../helpers/i18n-utils';
 import { settingsGetUILangSelector } from '../../redux/selectors';
 
 const TITLES = {
-  first: <span className="material-symbols-outlined">keyboard_double_arrow_left</span>,
-  prev : <span className="material-symbols-outlined">chevron_left</span>,
-  next : <span className="material-symbols-outlined">chevron_right</span>,
-  last : <span className="material-symbols-outlined">keyboard_double_arrow_right</span>
+  first: <span className="material-symbols-outlined" data-icon="keyboard_double_arrow_left" aria-hidden="true" />,
+  prev : <span className="material-symbols-outlined" data-icon="chevron_left" aria-hidden="true" />,
+  next : <span className="material-symbols-outlined" data-icon="chevron_right" aria-hidden="true" />,
+  last : <span className="material-symbols-outlined" data-icon="keyboard_double_arrow_right" aria-hidden="true" />
 };
 
 const getTitle = titles => key => titles[key] || TITLES[key];
@@ -56,12 +57,13 @@ const visibleRange = (current, total, windowSize) => {
   return Array.from(new Array((end - start) + 1), (val, index) => start + index);
 };
 
-const renderPage = (content, value, key, disabled, onChange, active = false, exClass = []) => {
+// label: the accessible name of an icon-only item (first, prev, next, last)
+const renderPage = (content, value, key, disabled, onChange, active = false, exClass = [], label = undefined) => {
   const classes = clsx(exClass, { 'pointer-events-none': disabled });
 
   if (disabled) {
     return (
-      <div key={key} className={clsx('pagination-menu-item disabled', classes)}>
+      <div key={key} className={clsx('pagination-menu-item disabled', classes)} aria-label={label} aria-disabled={label ? true : undefined} role={label ? 'button' : undefined}>
         {content}
       </div>
     );
@@ -71,6 +73,8 @@ const renderPage = (content, value, key, disabled, onChange, active = false, exC
     <div
       key={key}
       className={clsx('pagination-menu-item', classes, { active })}
+      role={label ? 'button' : undefined}
+      aria-label={label}
       onClick={() => onChange(value)}
     >
       {content}
@@ -79,6 +83,7 @@ const renderPage = (content, value, key, disabled, onChange, active = false, exC
 };
 
 const Pagination = ({ pageSize, total = 0, pageNo = 1, windowSize = 6, titles = TITLES, onChange = noop }) => {
+  const { t }    = useTranslation();
   const uiLang = useSelector(settingsGetUILangSelector);
   const isRTL  = isLanguageRtl(uiLang);
 
@@ -89,14 +94,17 @@ const Pagination = ({ pageSize, total = 0, pageNo = 1, windowSize = 6, titles = 
   }
 
   const title        = getTitle(titles);
+  // first and last are named by their page number
+  const prevLabel    = t('buttons.previous');
+  const nextLabel    = t('buttons.next');
   const prevDisabled = current === 1;
   const nextDisabled = current === totalBlocks;
 
   return (
     <div className="pagination-wrapper flex justify-center p-[14px]">
       <nav className="pagination-menu inline-flex items-stretch">
-        {renderPage(title(isRTL ? 'last' : 'first'), 1, 'first', prevDisabled, onChange)}
-        {renderPage(title(isRTL ? 'next' : 'prev'), current - 1, 'prev', prevDisabled, onChange, false, ['prev-page'])}
+        {renderPage(title(isRTL ? 'last' : 'first'), 1, 'first', prevDisabled, onChange, false, [], '1')}
+        {renderPage(title(isRTL ? 'next' : 'prev'), current - 1, 'prev', prevDisabled, onChange, false, ['prev-page'], prevLabel)}
 
         {
           vr.map(x => (
@@ -104,8 +112,8 @@ const Pagination = ({ pageSize, total = 0, pageNo = 1, windowSize = 6, titles = 
               x === current ? [] : [`distance-${Math.abs(x - current)}`])))
         }
 
-        {renderPage(title(isRTL ? 'prev' : 'next'), current + 1, 'next', nextDisabled, onChange, false, ['next-page'])}
-        {renderPage(title(isRTL ? 'first' : 'last'), totalBlocks, 'last', nextDisabled, onChange)}
+        {renderPage(title(isRTL ? 'prev' : 'next'), current + 1, 'next', nextDisabled, onChange, false, ['next-page'], nextLabel)}
+        {renderPage(title(isRTL ? 'first' : 'last'), totalBlocks, 'last', nextDisabled, onChange, false, [], String(totalBlocks))}
       </nav>
     </div>
   );

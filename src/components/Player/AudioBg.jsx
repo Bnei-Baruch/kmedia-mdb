@@ -7,7 +7,7 @@ const AudioBg = () => {
   if (type !== MT_AUDIO) return null;
   return (
     <div className="audio-backdrop">
-      <span className="material-symbols-outlined text-5xl">volume_up</span>
+      <span className="material-symbols-outlined text-5xl" data-icon="volume_up" aria-hidden="true" />
     </div>
   );
 };

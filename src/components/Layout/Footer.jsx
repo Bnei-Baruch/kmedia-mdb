@@ -45,10 +45,11 @@ const Footer = () => {
 
           <div className="flex items-center gap-2">
             <a
+              aria-label={t('buttons.rss')}
               href={getRSSLinkByLangs(contentLanguages)}
               className="inline-flex items-center px-2 py-1 border border-brand-orange text-brand-orange rounded text-xs hover:bg-brand-orange hover:text-white transition-colors"
             >
-              <span className="material-symbols-outlined small">rss_feed</span>
+              <span className="material-symbols-outlined small" data-icon="rss_feed" aria-hidden="true" />
             </a>
 
             {/* Reopens the CookieYes preferences; hides its floating widget where this footer is shown (not in embeds) */}

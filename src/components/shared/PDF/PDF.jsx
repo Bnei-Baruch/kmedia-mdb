@@ -6,7 +6,8 @@ export default function PDF(props) {
   const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   if (!isClient) {
-    return props?.file ? <a href={props.file}>Download PDF</a> : null;
+    // Without the app (bots, agents) the PDF is at least reachable.
+    return props?.pdfFile ? <a href={props.pdfFile}>Download PDF</a> : null;
   }
 
   return (

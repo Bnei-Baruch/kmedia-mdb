@@ -79,12 +79,13 @@ const LatestUpdatesCardList = ({ title, maxItems, cts, itemsByCT, itemsCount = 4
     const dir = uiDir === 'rtl' ? 'right' : 'left';
     return pageNo === 0 ? null : (
       <button
+        aria-label={t('buttons.previous')}
         type="button"
         onClick={onScrollLeft}
         className="scroll_intents absolute top-1/2 -translate-y-1/2 border border-gray-300 rounded bg-white p-2 hover:bg-gray-50 large"
         style={{ [dir]: '-41px' }}
       >
-        <span className={`material-symbols-outlined`}>chevron_{dir}</span>
+        <span className="material-symbols-outlined" data-icon={`chevron_${dir}`} aria-hidden="true" />
       </button>
     );
   };
@@ -92,12 +93,13 @@ const LatestUpdatesCardList = ({ title, maxItems, cts, itemsByCT, itemsCount = 4
   const renderScrollLeft = () =>
     (pageNo + 1) * itemsCount >= cardsArray.length ? null : (
       <button
+        aria-label={t('buttons.next')}
         type="button"
         onClick={onScrollRight}
         className="scroll_intents absolute top-1/2 -translate-y-1/2 border border-gray-300 rounded bg-white p-2 hover:bg-gray-50 large"
         style={{ [leftRight]: '-41px' }}
       >
-        <span className={`material-symbols-outlined`}>chevron_{leftRight}</span>
+        <span className="material-symbols-outlined" data-icon={`chevron_${leftRight}`} aria-hidden="true" />
       </button>
     );
 

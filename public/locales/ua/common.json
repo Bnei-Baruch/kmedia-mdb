@@ -176,7 +176,15 @@
     "save": "Save",
     "retry": "Спробувати знову",
     "remove": "Remove",
-    "edit": "Edit"
+    "edit": "Edit",
+    "previous": "Назад",
+    "next": "Вперед",
+    "back-to-top": "Нагору",
+    "rss": "RSS-стрічка",
+    "page": "Сторінка {{n}}",
+    "move-up": "Перемістити вгору",
+    "move-down": "Перемістити вниз",
+    "expand": "Розгорнути"
   },
   "player": {
     "messages": {

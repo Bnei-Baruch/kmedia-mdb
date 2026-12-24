@@ -19,7 +19,7 @@ const DownloadTextBtn = () => {
     <ToolbarBtnTooltip
       textKey="download"
       onClick={handleDownload}
-      icon={<span className="material-symbols-outlined">download</span>}
+      icon={<span className="material-symbols-outlined" data-icon="download" aria-hidden="true" />}
     />
   );
 };

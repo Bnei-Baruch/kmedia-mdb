@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
+import { useTranslation } from 'react-i18next';
 
 import { actions, addMy, loadMy, loadReactionsCount, removeMy } from '../../../../../redux/modules/my';
 import { MY_NAMESPACE_REACTIONS, MY_REACTION_KINDS } from '../../../../../helpers/consts';
@@ -20,6 +21,7 @@ import {
 } from '../../../../../redux/selectors';
 
 const PersonalInfo = ({ collection }) => {
+  const { t }                         = useTranslation();
   const [isNeedLogin, setIsNeedLogin] = useState();
 
   const { cuId }             = useSelector(playlistGetInfoSelector);
@@ -76,9 +78,11 @@ const PersonalInfo = ({ collection }) => {
           <Dialog.Panel className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 relative">
             <div
               className="absolute top-2 end-2 cursor-pointer"
+              role="button"
+              aria-label={t('buttons.close')}
               onClick={() => setIsNeedLogin(false)}
             >
-              <span className="material-symbols-outlined">close</span>
+              <span className="material-symbols-outlined" data-icon="close" aria-hidden="true" />
             </div>
             <NeedToLogin />
           </Dialog.Panel>
@@ -93,7 +97,7 @@ const PersonalInfo = ({ collection }) => {
             className="cursor-pointer flex items-center gap-1"
             onClick={() => toggleReaction(reaction)}
           >
-            <span className="material-symbols-outlined">{reaction ? 'favorite' : 'favorite_border'}</span>
+            <span className="material-symbols-outlined" data-icon={reaction ? 'favorite' : 'favorite_border'} aria-hidden="true" />
             <span>{reactionsCount}</span>
           </div>
         </div>

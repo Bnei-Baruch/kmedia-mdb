@@ -18,11 +18,11 @@ const ZoomSizeBtns = () => {
     <>
       <button onClick={handleSetPlus} className="flex-1 flex items-center justify-center px-4 py-[14.86px] hover:bg-black/3">
         <span className="font-bold text-[24px] leading-none">A</span>
-        <span className="material-symbols-outlined text-[14px]! [font-variation-settings:'wght'_700]">add</span>
+        <span className="material-symbols-outlined text-[14px]! [font-variation-settings:'wght'_700]" data-icon="add" aria-hidden="true" />
       </button>
       <button onClick={handleSetMinus} className="flex-1 flex items-center justify-center px-4 py-[14.86px] hover:bg-black/3">
         <span className="font-bold text-[24px] leading-none">A</span>
-        <span className="material-symbols-outlined text-[14px]! [font-variation-settings:'wght'_700]">remove</span>
+        <span className="material-symbols-outlined text-[14px]! [font-variation-settings:'wght'_700]" data-icon="remove" aria-hidden="true" />
       </button>
     </>
   );

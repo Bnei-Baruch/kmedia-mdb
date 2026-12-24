@@ -33,7 +33,7 @@ const datePickerButton = (handleNativeDateInputChange, data, isMobile, isClient)
             tabIndex={-1}
             value={data.selectedInLocaleFormat}
           />
-          <span className="material-symbols-outlined dropdown-icon">arrow_drop_down</span>
+          <span className="material-symbols-outlined dropdown-icon" data-icon="arrow_drop_down" aria-hidden="true" />
         </div>
         <input
           className="hide-native-date-input"
