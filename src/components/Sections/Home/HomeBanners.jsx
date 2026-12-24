@@ -1,4 +1,3 @@
-import * as shapes from '../../shapes';
 import LatestDailyLesson from './LatestDailyLesson';
 import LatestLessonBanner from './LatestLessonBanner';
 
@@ -17,7 +16,5 @@ const HomeBanners = ({ latestLesson = null }) => (
     </div>
   </div>
 );
-
-HomeBanners.propTypes = { latestLesson: shapes.LessonCollection };
 
 export default HomeBanners;

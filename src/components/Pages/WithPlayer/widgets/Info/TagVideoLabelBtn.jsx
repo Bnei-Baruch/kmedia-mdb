@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import SelectTopicsModal from '../../../../shared/SelectTopicsModal/SelectTopicsModal';
 import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
@@ -36,10 +35,6 @@ const TagVideoLabelBtn = ({ label, onClose }) => {
       }
     />
   );
-};
-
-TagVideoLabelBtn.propTypes = {
-  label: PropTypes.object,
 };
 
 export default TagVideoLabelBtn;

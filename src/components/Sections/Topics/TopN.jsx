@@ -1,12 +1,10 @@
 import { produce } from 'immer';
-import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SectionLogo } from '../../../helpers/images';
 import * as renderUnitHelper from '../../../helpers/renderUnitHelper';
 import { isNotEmptyArray, strCmp } from '../../../helpers/utils';
-import * as shapes from '../../shapes';
 
 const TopN = ({ units, N, sectionCount, section, topicUrl }) => {
   const { t } = useTranslation();
@@ -93,13 +91,5 @@ const renderUnit = (unit, t) =>
       </td>
     </tr>
   );
-
-TopN.propTypes = {
-  section: PropTypes.string.isRequired,
-  units: PropTypes.arrayOf(shapes.ContentUnit).isRequired,
-  N: PropTypes.number.isRequired,
-  sectionCount: PropTypes.number.isRequired,
-  topicUrl: PropTypes.string,
-};
 
 export default TopN;

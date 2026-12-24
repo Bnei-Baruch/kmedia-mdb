@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '@headlessui/react';
 
@@ -109,12 +108,6 @@ const PlaylistHeader = ({ confirmSuccess, save, playlist }) => {
       }
     </div>
   );
-};
-
-PlaylistHeader.propTypes = {
-  playlist: PropTypes.object.isRequired,
-  confirmSuccess: PropTypes.func,
-  save: PropTypes.func
 };
 
 export default PlaylistHeader;

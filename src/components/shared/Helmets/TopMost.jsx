@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Fragment } from 'react';
 import { Helmet } from './helmetESM';
 
@@ -15,9 +14,5 @@ const TopMost = ({ titlePostfix }) => (
     <Basic />
   </Fragment>
 );
-
-TopMost.propTypes = {
-  titlePostfix: PropTypes.string.isRequired,
-};
 
 export default TopMost;

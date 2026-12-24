@@ -1,6 +1,5 @@
 import { useContext, createContext } from 'react';
 import { useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 import { settingsGetUIDirSelector, textPageGetFileSelector } from '../../../../redux/selectors';
@@ -66,8 +65,4 @@ const ToolbarBtnTooltip = ({ textKey, disabled, icon, className: extraClass, act
   );
 };
 
-ToolbarBtnTooltip.propTypes = {
-  textKey: PropTypes.string.isRequired,
-  as: PropTypes.elementType,
-};
 export default ToolbarBtnTooltip;

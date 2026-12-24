@@ -1,5 +1,4 @@
 import { Children, cloneElement } from 'react';
-import PropTypes from 'prop-types';
 
 import { copyText } from '../../helpers/clipboard';
 
@@ -16,12 +15,6 @@ const CopyToClipboard = ({ text, onCopy, children }) => {
   };
 
   return cloneElement(child, { onClick });
-};
-
-CopyToClipboard.propTypes = {
-  text    : PropTypes.string.isRequired,
-  onCopy  : PropTypes.func,
-  children: PropTypes.element.isRequired
 };
 
 export default CopyToClipboard;

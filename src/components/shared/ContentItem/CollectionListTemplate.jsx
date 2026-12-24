@@ -1,5 +1,4 @@
 import { useContext, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { DeviceInfoContext } from '../../../helpers/app-contexts';
 import UnitLogo from '../Logo/UnitLogo';
@@ -58,10 +57,6 @@ const CollectionListTemplate = ({ cID, size = 'big' }) => {
       </div>
     </Link>
   );
-};
-
-CollectionListTemplate.propTypes = {
-  cID: PropTypes.string
 };
 
 export default CollectionListTemplate;

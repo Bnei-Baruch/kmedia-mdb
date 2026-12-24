@@ -1,5 +1,4 @@
 import dayjs from '../../../helpers/dayjs';
-import PropTypes from 'prop-types';
 import { Component, createRef } from 'react';
 import { clsx } from 'clsx';
 import { DayPicker } from 'react-day-picker';
@@ -15,13 +14,6 @@ import { DeviceInfoContext } from '../../../helpers/app-contexts';
 
 class FastDayPicker extends Component {
   static contextType = DeviceInfoContext;
-
-  static propTypes = {
-    value      : PropTypes.instanceOf(Date),
-    label      : PropTypes.string,
-    onDayChange: PropTypes.func,
-    language   : PropTypes.string.isRequired,
-  };
 
   static defaultProps = {
     value      : null,

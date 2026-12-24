@@ -1,6 +1,5 @@
 import LocalDateTime from '../../../../../shared/LocalDateTime';
 
-import * as shapes from '../../../../../shapes';
 import Helmets from '../../../../../shared/Helmets/index';
 import { getWipErr } from '../../../../../shared/WipErr/WipErr';
 import Share from '../../../../../Pages/WithText/Buttons/ShareTextBtn';
@@ -57,12 +56,6 @@ export const BlogPostPage = ({ post = null, wip = false, err = null }) => {
       </div>
     </div>
   );
-};
-
-BlogPostPage.propTypes = {
-  post: shapes.BlogPost,
-  wip: shapes.WIP,
-  err: shapes.Error,
 };
 
 export default BlogPostPage;

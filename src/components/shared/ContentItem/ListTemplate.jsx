@@ -1,5 +1,4 @@
 import { clsx } from 'clsx';
-import PropTypes from 'prop-types';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -7,7 +6,6 @@ import { DeviceInfoContext } from '../../../helpers/app-contexts';
 import { NO_NAME } from '../../../helpers/consts';
 
 import Link from '../../Language/MultiLanguageLink';
-import * as shapes from '../../shapes';
 import { imageWidthBySize } from './helper';
 import UnitLogoWithDuration from '../UnitLogoWithDuration';
 import UnitLogo from '../Logo/UnitLogo';
@@ -123,17 +121,6 @@ const ListTemplate = (
       }
     </Link>
   );
-};
-
-ListTemplate.propTypes = {
-  unit: shapes.ContentUnit,
-  source: shapes.Source,
-  tag: shapes.Topic,
-  link: PropTypes.any.isRequired,
-  withCCUInfo: PropTypes.bool,
-  ccu: shapes.Collection,
-  description: PropTypes.array,
-  position: PropTypes.number
 };
 
 export default ListTemplate;

@@ -1,9 +1,7 @@
 import isEqual from 'lodash/isEqual';
-import PropTypes from 'prop-types';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import * as shapes from '../../shapes';
 import Helmets from '../../shared/Helmets';
 import { Helmet } from '../../shared/Helmets/helmetESM';
 import BlogFeed from '../Publications/tabs/Blog/Feed';
@@ -83,13 +81,6 @@ const HomePage = ({ uiLang, latestItems = [], latestLesson = null, latestBlogPos
       {renderBlogPostsAndTweets(latestBlogPosts, latestTweets, uiLang, t)}
     </div>
   );
-};
-
-HomePage.propTypes = {
-  latestLesson: shapes.LessonCollection,
-  latestItems: PropTypes.arrayOf(PropTypes.oneOfType([shapes.ContentUnit, shapes.Collection])),
-  latestBlogPosts: PropTypes.arrayOf(shapes.BlogPost),
-  latestTweets: PropTypes.arrayOf(shapes.Tweet),
 };
 
 const arePropsEqual = (prevProps, nextProps) =>

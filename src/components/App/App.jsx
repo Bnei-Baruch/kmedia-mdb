@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Provider } from 'react-redux';
 import { unstable_HistoryRouter as HistoryRouter } from 'react-router-dom';
@@ -22,7 +21,6 @@ import '../../stylesheets/tailwind.css';
 import '../../stylesheets/Kmedia.scss';
 import Layout from '../Layout/Layout';
 import PlayerContainer from '../Player/PlayerContainer';
-import * as shapes from '../shapes';
 import ScrollToTop from '../shared/ScrollToTop/ScrollToTop';
 
 faConfig.autoAddCss = false;
@@ -56,13 +54,6 @@ const App = props => {
       </Provider>
     </I18nextProvider>
   );
-};
-
-App.propTypes = {
-  i18n: PropTypes.object.isRequired,
-  store: PropTypes.object.isRequired,
-  history: shapes.History.isRequired,
-  deviceInfo: PropTypes.object.isRequired,
 };
 
 export default App;

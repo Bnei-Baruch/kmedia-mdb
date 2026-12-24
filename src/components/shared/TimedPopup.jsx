@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import { Popover, PopoverPanel } from '@headlessui/react';
 import { isLanguageRtl } from '../../helpers/i18n-utils';
-import { Reference } from '../shapes';
 import { POPOVER_CONFIRMATION_TIMEOUT } from '../../helpers/consts';
 
 const TimedPopup = ({
@@ -54,16 +52,6 @@ const TimedPopup = ({
       </PopoverPanel>
     </Popover>
   );
-};
-
-TimedPopup.propTypes = {
-  message: PropTypes.string.isRequired,
-  downward: PropTypes.bool,
-  openOnInit: PropTypes.bool,
-  timeout: PropTypes.number,
-  language: PropTypes.string.isRequired,
-  refElement: Reference,
-  updateTrigger: PropTypes.string
 };
 
 export default TimedPopup;

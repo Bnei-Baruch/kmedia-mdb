@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector, useStore } from 'react-redux';
@@ -26,7 +25,6 @@ import {
   tagsGetTagByIdSelector
 } from '../../../../../../redux/selectors';
 import Link from '../../../../../Language/MultiLanguageLink';
-import * as shapes from '../../../../../shapes';
 import { getWipErr } from '../../../../../shared/WipErr/WipErr';
 import DisplayRecommended from './DisplayRecommended';
 import useRecommendedUnits from './UseRecommendedUnits';
@@ -278,11 +276,6 @@ const Recommended = ({ filterOutUnits = [], displayTitle = true, cuId }) => {
   }
 
   return null;
-};
-
-Recommended.propTypes = {
-  filterOutUnits: PropTypes.arrayOf(shapes.EventItem),
-  displayTitle: PropTypes.bool
 };
 
 export default Recommended;

@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import { useLocation, Link } from 'react-router-dom';
 
 import { getQuery } from '../../helpers/url';
@@ -60,16 +59,6 @@ const TabsMenu = ({ items = [], active = '', onSelect }) => {
       {activeItem ? activeItem.component : null}
     </div>
   );
-};
-
-TabsMenu.propTypes = {
-  items: PropTypes.arrayOf(PropTypes.shape({
-    name: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-    component: PropTypes.node.isRequired,
-  })),
-  active: PropTypes.string,
-  onSelect: PropTypes.func,
 };
 
 export default TabsMenu;

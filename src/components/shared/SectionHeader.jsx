@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 
@@ -47,11 +46,6 @@ const SectionHeader = ({ section, submenuItems }) => {
       </div>
     </div>
   );
-};
-
-SectionHeader.propTypes = {
-  section: PropTypes.string.isRequired,
-  submenuItems: PropTypes.arrayOf(PropTypes.node),
 };
 
 export default SectionHeader;

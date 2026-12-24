@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 
 import { assetUrl, cLogoUrl, imaginary } from '../../../helpers/urls';
@@ -64,14 +63,6 @@ const UnitLogo = props => {
       force16x9={force16x9}
     />
   );
-};
-
-UnitLogo.propTypes = {
-  unitId      : PropTypes.string,
-  collectionId: PropTypes.string,
-  width       : PropTypes.number,
-  className   : PropTypes.string,
-  fallbackImg : PropTypes.any
 };
 
 export default UnitLogo;

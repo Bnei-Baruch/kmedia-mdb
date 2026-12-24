@@ -6771,7 +6771,6 @@ __metadata:
     npm-run-all: "npm:^4.1.5"
     postcss: "npm:^8.5.23"
     postinstall-postinstall: "npm:^2.1.0"
-    prop-types: "npm:^15.8.1"
     qs: "npm:^6.16.1"
     react: "npm:^19.2.7"
     react-day-picker: "npm:^10.0.1"

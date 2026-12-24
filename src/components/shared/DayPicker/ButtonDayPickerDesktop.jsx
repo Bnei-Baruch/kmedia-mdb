@@ -1,6 +1,5 @@
 import { faCalendarDays } from '@fortawesome/free-solid-svg-icons';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
-import PropTypes from 'prop-types';
 import { useCallback, useEffect, useState } from 'react';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/style.css';
@@ -54,12 +53,6 @@ const ButtonDayPickerDesktop = ({ value = null, label = '', onDayChange = noop }
       </PopoverPanel>
     </Popover>
   );
-};
-
-ButtonDayPickerDesktop.propTypes = {
-  value: PropTypes.instanceOf(Date),
-  label: PropTypes.string,
-  onDayChange: PropTypes.func,
 };
 
 export default ButtonDayPickerDesktop;

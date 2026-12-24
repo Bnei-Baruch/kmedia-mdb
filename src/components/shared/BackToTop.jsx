@@ -1,6 +1,5 @@
 /* This component __HAVE__ to be __BEFORE__ content */
 import { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 
 const BackToTop = ({ isRTL }) => {
   const [backToTop, setBackToTop] = useState(false);
@@ -47,9 +46,5 @@ const BackToTop = ({ isRTL }) => {
 };
 
 BackToTop.isBrowser = () => (typeof window !== 'undefined' && window.document);
-
-BackToTop.propTypes = {
-  isRTL: PropTypes.bool.isRequired,
-};
 
 export default BackToTop;

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { isEmpty } from '../../../helpers/utils';
 import { Helmet } from './helmetESM';
 
@@ -27,13 +26,5 @@ const Video = ({ url, releaseDate = undefined, duration = undefined, mimetype = 
       {/* {tags.map((tag, index) => <meta name="og:video:tag" content={tag} key={index} />)} */}
     </Helmet>
   );
-Video.propTypes = {
-  url: PropTypes.string.isRequired,
-  releaseDate: PropTypes.string,
-  duration: PropTypes.number,
-  mimetype: PropTypes.string,
-  width: PropTypes.number,
-  height: PropTypes.number,
-};
 
 export default Video;

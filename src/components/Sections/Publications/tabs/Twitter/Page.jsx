@@ -1,6 +1,4 @@
-import PropTypes from 'prop-types';
 
-import * as shapes from '../../../../shapes';
 import Pagination from '../../../../Pagination/Pagination';
 import ResultsPageHeader from '../../../../Pagination/ResultsPageHeader';
 import FilterLabels from '../../../../FiltersAside/FilterLabels';
@@ -42,17 +40,5 @@ const TwitterPage = ({
     />
   </div>
 );
-
-TwitterPage.propTypes = {
-  namespace: PropTypes.string.isRequired,
-  items: PropTypes.arrayOf(shapes.Tweet),
-  wip: shapes.WIP,
-  err: shapes.Error,
-  pageNo: PropTypes.number.isRequired,
-  total: PropTypes.number.isRequired,
-  pageSize: PropTypes.number.isRequired,
-  onPageChange: PropTypes.func.isRequired,
-  limitLength: PropTypes.number,
-};
 
 export default TwitterPage;
