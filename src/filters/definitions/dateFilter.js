@@ -15,9 +15,10 @@ const dateFilter = {
     return `${dayjs(from).format(DATE_FORMAT)}_${dayjs(to).format(DATE_FORMAT)}`;
   },
   queryToValue: queryValue => {
-    // a broken range from a link is left out, not sent to the backend as "Invalid Date"
+    // a broken or reversed range from a link is left out: the backend answers 500 to "Invalid Date"
+    // and to a start after the end
     const [from, to] = `${queryValue}`.split('_').map(x => dayjs(x, DATE_FORMAT, true));
-    if (!from?.isValid() || !to?.isValid()) {
+    if (!from?.isValid() || !to?.isValid() || from.isAfter(to)) {
       return null;
     }
 
