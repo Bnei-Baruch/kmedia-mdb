@@ -1,6 +1,9 @@
 import { Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
+export const MIDDLE_PART_ID = '3FAm42KT';
+export const MIDDLE_PART_COLLECTION_ID = 'ZFyb288B';
+
 export class LessonItemPage extends BasePage {
   constructor(page: Page) {
     super(page);
@@ -8,6 +11,11 @@ export class LessonItemPage extends BasePage {
 
   async goto(id: string) {
     await super.goto(`/lessons/cu/${id}`);
+  }
+
+  // The middle part of a past daily lesson: it has a part before it and one after it.
+  async gotoLessonMiddlePart() {
+    await super.goto(`/lessons/cu/${MIDDLE_PART_ID}?c=${MIDDLE_PART_COLLECTION_ID}`);
   }
 
   async gotoDailyLatest() {

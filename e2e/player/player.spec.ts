@@ -71,11 +71,12 @@ test.describe('Player — controls bar elements', () => {
   });
 
   test('prev/next buttons are present', async ({ page }) => {
-    const p = await setupReady(page);
-    // Prev/Next are null when there is no adjacent playlist item — just check one exists
-    const prevCount = await p.prevBtn.count();
-    const nextCount = await p.nextBtn.count();
-    expect(prevCount + nextCount).toBeGreaterThan(0);
+    // Not the latest lesson: it may have one part only, and then there is no prev or next.
+    const p = new PlayerPage(page);
+    await p.gotoLessonMiddlePart();
+    await p.waitForPlayerReady();
+    await expect(p.prevBtn).toBeAttached();
+    await expect(p.nextBtn).toBeAttached();
   });
 });
 
