@@ -49,12 +49,12 @@ const TranscriptionTabToolbarWeb = () => {
             <MoreOptionsBtn />
           </div>
           {menuOpen && (
-            <ToolbarMenuContext.Provider value={true}>
+            <ToolbarMenuContext value={true}>
               <div className="menu">
                 <div className="item"><DownloadTextBtn /></div>
                 <div className="item"><AdditionsModeBtn /></div>
               </div>
-            </ToolbarMenuContext.Provider>
+            </ToolbarMenuContext>
           )}
         </div>
       </div>

@@ -87,7 +87,7 @@ const loadTaxonomies = store => act(() => {
 const chronicles = { autocompleteSelected: vi.fn(), searchSelected: vi.fn() };
 
 const renderSearch = (path = '/en/search?q=love', ui = <SearchResults/>) => {
-  const page = renderPage(<ClientChroniclesContext.Provider value={chronicles}>{ui}<Location/></ClientChroniclesContext.Provider>, { path });
+  const page = renderPage(<ClientChroniclesContext value={chronicles}>{ui}<Location/></ClientChroniclesContext>, { path });
   loadTaxonomies(page.store);
   return page;
 };
@@ -225,7 +225,7 @@ describe('Search page', () => {
     server = mockServer(routes([hit('u1', 'units')]));
     const chronicles = { searchSelected: vi.fn() };
     const { store }  = renderSearch('/en/search?q=love', (
-      <ClientChroniclesContext.Provider value={chronicles}><SearchResults/></ClientChroniclesContext.Provider>
+      <ClientChroniclesContext value={chronicles}><SearchResults/></ClientChroniclesContext>
     ));
 
     await screen.findByText(/A unit about love/);

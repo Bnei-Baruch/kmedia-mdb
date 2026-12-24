@@ -30,9 +30,9 @@ const preloaded = () => {
 // No experiment: the default variant.
 const abTesting = { getVariant: () => '' };
 const widget    = props => (
-  <AbTestingContext.Provider value={abTesting}>
+  <AbTestingContext value={abTesting}>
     <Recommended cuId="cu0" filterOutUnits={[{ id: 'onPage' }]} {...props}/>
-  </AbTestingContext.Provider>
+  </AbTestingContext>
 );
 
 describe('Recommended widget', () => {
