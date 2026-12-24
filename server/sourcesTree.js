@@ -36,6 +36,8 @@ const remember = ({ byId, roots, uiLang }) => {
   return tree;
 };
 
+const SOURCES_FETCH_TIMEOUT_MS = 10000;
+
 export const sourcesTreeUrl = sources => `${SOURCES_TREE_PATH}${sources.uiLang}.${remember(sources).hash}.json`;
 
 /**
@@ -50,7 +52,8 @@ export const splitSources = state => {
   const url = sourcesTreeUrl(sources);
   return {
     state : { ...state, sources: { ...sources, byId: {}, roots: [], loaded: false } },
-    script: `window.__sources=fetch(${serialize(url)}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});`
+    // A stalled request gives up after 10 s, so hydration falls back to asking the backend instead of never starting.
+    script: `window.__sources=fetch(${serialize(url)},typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(${SOURCES_FETCH_TIMEOUT_MS})}:{}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});`
   };
 };
 

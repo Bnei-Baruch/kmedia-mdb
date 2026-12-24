@@ -50,7 +50,7 @@ describe('splitSources', () => {
 
     expect(page.tags).toBe(state.tags);
     expect(page.sources).toEqual({ byId: {}, roots: [], loaded: false, uiLang: 'en' });
-    expect(script).toMatch(/^window\.__sources=fetch\("\\u002Fsources-tree\\u002Fen\.[0-9a-f]{16}\.json"\)/);
+    expect(script).toMatch(/^window\.__sources=fetch\("\\u002Fsources-tree\\u002Fen\.[0-9a-f]{16}\.json",/);
   });
 
   it('keeps the same name while the tree is the same, a new one when it changes', async () => {
@@ -60,6 +60,33 @@ describe('splitSources', () => {
 
     const changed = reducer(loaded(), actions.hydrateSources({ ...loaded(), roots: ['bs', 'rb'] }));
     expect(sourcesTreeUrl(changed)).not.toBe(a);
+  });
+
+  it('gives up on a stalled tree request after 10 s, so the page asks the backend', async () => {
+    const { splitSources } = await load();
+    const { script } = splitSources({ sources: loaded() });
+
+    vi.useFakeTimers();
+    try {
+      // A request that never answers, but stops when its signal aborts, like the browser's fetch
+      const fetch = vi.fn((url, { signal }) => new Promise((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason));
+      }));
+      // Node's AbortSignal.timeout runs on timers the fake ones do not replace
+      const timeout = vi.fn(ms => {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(new Error('timeout')), ms);
+        return controller.signal;
+      });
+      const win = {};
+      new Function('window', 'fetch', 'AbortSignal', script)(win, fetch, { timeout });
+
+      expect(timeout).toHaveBeenCalledWith(10000);
+      await vi.advanceTimersByTimeAsync(10000);
+      await expect(win.__sources).resolves.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('leaves the state alone when the server has no tree', async () => {
