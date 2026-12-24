@@ -9,14 +9,14 @@ describe('textFileLinks', () => {
     expect(links.map(l => l.type)).toEqual(['text/html', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
     expect(links[0].href).toMatch(/api\/doc2html\/JUV08Vhm$/);
     expect(links[1].href).toMatch(/JUV08Vhm\.docx$/);
-    expect(links[0].hreflang).toBe('en');
+    // hreflang belongs to the page's own alternates (server), not to these files
+    links.forEach(l => expect(l).not.toHaveProperty('hreflang'));
   });
 
   it('links only the pdf when the text is a pdf', () => {
     const links = textFileLinks({ id: 'vXsQGaXi', language: 'he', name: 'a.pdf', ext: 'pdf', isPdf: true });
     expect(links).toHaveLength(1);
-    expect(links[0]).toMatchObject({ type: 'application/pdf', hreflang: 'he' });
-    expect(links[0].href).toMatch(/vXsQGaXi\.pdf$/);
+    expect(links[0]).toEqual({ type: 'application/pdf', href: expect.stringMatching(/vXsQGaXi\.pdf$/) });
   });
 
   it('has nothing without a file', () => {
