@@ -174,11 +174,16 @@ export const kcUpdateToken = async () => {
     });
 };
 
+const KC_HEALTH_TIMEOUT_MS = 5000;
+
 // Reads the body too: a response whose body is never read stays "in progress" in the browser,
 // so the page never goes network-idle (e2e waits for that).
+// A Keycloak that does not answer counts as down after 5 s, so the page does not wait for it forever.
 export const healthCheckKC = async () => {
+  const options = { cache: 'no-store' };
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) options.signal = AbortSignal.timeout(KC_HEALTH_TIMEOUT_MS);
   try {
-    const resp = await fetch(`${KC_API_WITH_REALM}/.well-known/openid-configuration`, { cache: 'no-store' });
+    const resp = await fetch(`${KC_API_WITH_REALM}/.well-known/openid-configuration`, options);
     await resp.text();
     if (!resp.ok) {
       throw new Error(`keycloak server returned ${resp.status}`);
