@@ -1,12 +1,11 @@
 import { clsx } from 'clsx';
 import { useContext, useRef, useState, useSyncExternalStore } from 'react';
-import Headroom from 'react-headroom';
-
 import { faBars, faSearch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { useLocation, useMatch } from 'react-router-dom';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
+import Headroom from './Headroom';
 import { Logo } from '../../images/icons';
 import { textPageGetIsFullscreenSelector } from '../../redux/selectors';
 import HandleLanguages from '../HandleLanguages/HandleLanguages';

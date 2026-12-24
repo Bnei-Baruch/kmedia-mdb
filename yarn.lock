@@ -6776,7 +6776,6 @@ __metadata:
     react-day-picker: "npm:^10.0.1"
     react-dom: "npm:^19.2.7"
     react-fast-compare: "npm:^3.2.2"
-    react-headroom: "npm:^3.2.1"
     react-helmet-async: "npm:2.0.5"
     react-i18next: "npm:^17.0.8"
     react-image-gallery: "npm:^2.1.2"
@@ -7917,13 +7916,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"performance-now@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "performance-now@npm:2.1.0"
-  checksum: 10c0/22c54de06f269e29f640e0e075207af57de5052a3d15e360c09b9a8663f393f6f45902006c1e71aa8a5a1cdfb1a47fe268826f8496d6425c362f00f5bc3e85d9
-  languageName: node
-  linkType: hard
-
 "picocolors@npm:1.1.1, picocolors@npm:^1.1.1":
   version: 1.1.1
   resolution: "picocolors@npm:1.1.1"
@@ -8116,7 +8108,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prop-types@npm:^15.5.8, prop-types@npm:^15.7.2, prop-types@npm:^15.8.1":
+"prop-types@npm:^15.7.2, prop-types@npm:^15.8.1":
   version: 15.8.1
   resolution: "prop-types@npm:15.8.1"
   dependencies:
@@ -8179,15 +8171,6 @@ __metadata:
   version: 1.0.1
   resolution: "query-selector-shadow-dom@npm:1.0.1"
   checksum: 10c0/f36de03f170ff1da69c3eecfa7f8b01e450a46dd266c921e17f36076ec59862eee00179489f30cb17c118bb56e868436578c01ea66f671fb358750d6ae474125
-  languageName: node
-  linkType: hard
-
-"raf@npm:^3.3.0":
-  version: 3.4.1
-  resolution: "raf@npm:3.4.1"
-  dependencies:
-    performance-now: "npm:^2.1.0"
-  checksum: 10c0/337f0853c9e6a77647b0f499beedafea5d6facfb9f2d488a624f88b03df2be72b8a0e7f9118a3ff811377d534912039a3311815700d2b6d2313f82f736f9eb6e
   languageName: node
   linkType: hard
 
@@ -8261,19 +8244,6 @@ __metadata:
   version: 3.2.2
   resolution: "react-fast-compare@npm:3.2.2"
   checksum: 10c0/0bbd2f3eb41ab2ff7380daaa55105db698d965c396df73e6874831dbafec8c4b5b08ba36ff09df01526caa3c61595247e3269558c284e37646241cba2b90a367
-  languageName: node
-  linkType: hard
-
-"react-headroom@npm:^3.2.1":
-  version: 3.2.1
-  resolution: "react-headroom@npm:3.2.1"
-  dependencies:
-    prop-types: "npm:^15.5.8"
-    raf: "npm:^3.3.0"
-    shallowequal: "npm:^1.1.0"
-  peerDependencies:
-    react: ^16.3.0 || ^17 || ^18
-  checksum: 10c0/4c9ed0b0f2f95ef820def788df3a178f47af7304c99d8df2012cfda9f58075c534a62f3fdd7f6440c7f1eaeeb98958f932cfed9ebec30271bed9b9343a0ec894
   languageName: node
   linkType: hard
 
