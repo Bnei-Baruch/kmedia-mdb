@@ -118,6 +118,17 @@ describe('TaasBook', () => {
     expect(url(history)).toBe('/he/sources/7scSATcZ?page=8');
   });
 
+  it('in a lesson\'s Sources tab, turns pages in place and opens another chapter on its source page', async () => {
+    const { history } = book('/he/lessons/cu/abcdefgh?activeTab=sources&page=11');
+    await drawn();
+    fireEvent.click(screen.getAllByRole('button', { name: /simple-mode.next/ })[0]);
+    expect(url(history)).toBe('/he/lessons/cu/abcdefgh?activeTab=sources&page=12');
+
+    await drawn();
+    fireEvent.click(screen.getAllByRole('button', { name: /simple-mode.next/ })[0]);
+    expect(url(history)).toBe('/he/sources/rhRuFdIP?page=13');
+  });
+
   it('goes to a typed book page, in another chapter too', async () => {
     const { history } = book('/he/sources/LIMg3y94');
     await drawn();
