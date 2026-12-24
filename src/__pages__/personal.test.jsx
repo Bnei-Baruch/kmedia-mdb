@@ -29,6 +29,16 @@ describe('Personal pages', () => {
     expect(screen.queryByText('messages.server-error')).toBeNull();
   });
 
+  // A new playlist is empty: it exists, so it is not "not found".
+  it('an empty playlist shows its header and says there is nothing in it', async () => {
+    server = mockServer([[/rest\/playlists\/1\?/, { id: 1, name: 'Mine', items: [] }]]);
+    playlist();
+
+    expect(await screen.findByText('personal.playlistNoResult')).toBeTruthy();
+    expect(screen.getAllByText('Mine').length).toBeGreaterThan(0);
+    expect(screen.queryByText('messages.not-found')).toBeNull();
+  });
+
   it('a failing server says so, with the status', async () => {
     server = mockServer([[/rest\/playlists\/1\?/, () => reply(500, {})]]);
     playlist();

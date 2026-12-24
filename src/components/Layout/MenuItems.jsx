@@ -11,7 +11,7 @@ import Icon from '../Icon';
 import DonateNow, { VirtualHomeButton } from './DonateNow';
 import FeedBurner from './FeedBurner';
 import { MY_NAMESPACE_BOOKMARKS } from '../../helpers/consts';
-import useIsLoggedIn from '../shared/useIsLoggedIn';
+import useLoginState from '../shared/useLoginState';
 import { login } from '../../pkg/ksAdapter/adapter';
 import { settingsGetContentLanguagesSelector } from '../../redux/selectors';
 
@@ -33,7 +33,8 @@ const ITEMS = [
 const MenuItems = ({ simple = false, visible = false, onItemClick = identity }) => {
   const { t } = useTranslation();
   const contentLanguages = useSelector(settingsGetContentLanguagesSelector);
-  const loggedIn         = useIsLoggedIn();
+  // 'pending' (logged in last time, Keycloak not answered yet) shows the logged-in link.
+  const loginState       = useLoginState();
 
   const items = ITEMS.map(x => (
     <NavLink
@@ -47,7 +48,7 @@ const MenuItems = ({ simple = false, visible = false, onItemClick = identity }) 
     </NavLink>
   ));
 
-  const personal = !loggedIn ? (
+  const personal = loginState === false ? (
     <div key="personal" className="sidebar-nav__personal p-2">
       <h3 className="text-[18px] font-normal">
         {t('nav.sidebar.personal')}
@@ -75,7 +76,7 @@ const MenuItems = ({ simple = false, visible = false, onItemClick = identity }) 
     </NavLink>
   );
 
-  const bookmark = loggedIn ? (
+  const bookmark = loginState !== false ? (
     <NavLink
       key={MY_NAMESPACE_BOOKMARKS}
       to={`/${MY_NAMESPACE_BOOKMARKS}`}

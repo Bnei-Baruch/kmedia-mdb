@@ -191,8 +191,9 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
-  const initialState = { settings: initialSettings, ...extraInitialState };
+  const { settings: initialSettings, auth, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  // The bot and embed renders pass their own auth (server/renderer.js): it replaces the cookie's guess.
+  const initialState = { settings: initialSettings, auth, ...extraInitialState };
 
   const store = createStore(initialState, history);
 
@@ -219,6 +220,15 @@ async function renderSSRInLanguage(uiLang, req, extraInitialState) {
   // A missing entity (NotFoundError) still renders the page, but with HTTP 404; the catch-all route is a 404 too.
   let status = branch.some(b => b.route.notFound) ? 404 : 200;
   if (await awaitDataPromises(promises)) status = 404;
+
+  // An alias page (today's lesson) answers bots with a redirect to the page it stands for.
+  // Only for bots: a viewer's choice may depend on their history; embeds keep their own logic.
+  const isBotRender = extraInitialState.auth?.user?.name === KC_BOT_USER_NAME;
+  if (store.ssrRedirect && isBotRender && !req.query?.embed) {
+    logger.info(NAMESPACE, 'SSR redirect', req.originalUrl, '->', store.ssrRedirect);
+    return { redirect: store.ssrRedirect, status: 302 };
+  }
+
   await settleQueries(store);
   // Thunks the loaders did not wait for (and what those started).
   if (!await store.settled()) logger.error(NAMESPACE, 'data fetches still pending after %d ms, rendering anyway', SETTLE_TIMEOUT_MS);
@@ -316,8 +326,9 @@ async function renderSSRStreamInLanguage(uiLang, req, res, extraInitialState) {
   const history = createMemoryHistory({ initialEntries: [req.originalUrl] });
   const cookies = cookieParse(req.headers.cookie || '');
 
-  const { settings: initialSettings, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
-  const initialState = { settings: initialSettings, ...extraInitialState };
+  const { settings: initialSettings, auth, cookieUILang, cookieContentLanguages } = ssrSettings(uiLang, cookies);
+  // The bot and embed renders pass their own auth (server/renderer.js): it replaces the cookie's guess.
+  const initialState = { settings: initialSettings, auth, ...extraInitialState };
 
   const store = createStore(initialState, history);
   logger.info(NAMESPACE, 'dispatching languages change', cookieUILang, cookieContentLanguages);

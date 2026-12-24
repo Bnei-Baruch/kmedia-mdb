@@ -176,7 +176,7 @@ const buildRoutes = playerContainer => ([
   { path: 'help', component: <Help/> },
   { path: 'simple-mode', component: <SimpleModeContainer/>, ssrData: ssrDataLoaders.simpleMode },
   { path: 'excerpt', component: <ExcerptContainer/> },
-  { path: 'likutim', component: <LikutimMain/> },
+  { path: 'likutim', component: <LikutimMain/>, ssrData: ssrDataLoaders.likutimPage },
   { path: 'likutim/:id', component: <Likut/>, ssrData: ssrDataLoaders.likutPage },
   { path: 'sketches', component: <Sketches/>, ssrData: ssrDataLoaders.sketchesPage },
   { path: 'about', component: <AboutPage/>, ssrData: ssrDataLoaders.aboutPage },

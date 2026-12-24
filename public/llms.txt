@@ -1,0 +1,37 @@
+# Kabbalah Media
+
+> The archive of Bnei Baruch Kabbalah Education & Research Institute: lessons of Kabbalist Dr. Michael Laitman (a new daily lesson every morning), the primary sources of Kabbalah (Baal HaSulam, Rabash, the Zohar, the ARI), talks, programs, conventions, music and articles, in Hebrew, English, Russian, Spanish and other languages. Every page is server-rendered: fetch it as plain HTML, no JavaScript needed.
+
+## How the site is organized
+
+- Every URL starts with the interface language: `/he`, `/en`, `/ru`, `/es`, `/ua` (Ukrainian), `/de`, `/it`, `/tr`, `/pt`, `/bg`, `/cs`, `/ar`. Titles, descriptions and navigation follow it.
+- The language of a text or recording can differ from the interface: add `?source_language=<lang>` to a source or likut page (for example `/en/sources/XlukqLH8?source_language=ru` shows the Russian text with English navigation).
+- Content ids are 8 characters (`f5tbqRfb`). `/cu/<id>` is a single content unit (one lesson part, one talk, one article); `/c/<id>` is a collection (a whole daily lesson, a series, a convention, a program).
+- Each page has a canonical URL and `hreflang` links to all its language versions. Media pages carry schema.org `VideoObject` / `AudioObject` JSON-LD with the direct media file (`contentUrl`), duration and date.
+
+## Texts
+
+- [Sources library](https://kabbalahmedia.info/en/sources): the books and articles of Baal HaSulam, Rabash, the Zohar and others, as a tree. A source page `/<lang>/sources/<id>` contains the full text in the HTML. Some Hebrew originals exist only as PDF and are not in the HTML.
+- [Baal HaSulam](https://kabbalahmedia.info/en/persons/baal-hasulam) and [Rabash](https://kabbalahmedia.info/en/persons/rabash): biographies.
+- [Likutim](https://kabbalahmedia.info/en/likutim): collections of quotes from the sources on one topic, used as study material for lessons. A likut page `/<lang>/likutim/<id>` contains the full text.
+- [Articles](https://kabbalahmedia.info/en/publications/articles): articles based on talks of Dr. Michael Laitman.
+- [Topics](https://kabbalahmedia.info/en/topics): lessons, talks and texts grouped by subject (`/<lang>/topics/<id>`).
+
+## Lessons and media
+
+- [Latest daily lesson](https://kabbalahmedia.info/en/lessons/daily/latest): the morning lesson of today, with all its parts.
+- [Daily lessons](https://kabbalahmedia.info/en/lessons/daily), [lesson series](https://kabbalahmedia.info/en/lessons/series) (a source studied over many lessons), [lectures](https://kabbalahmedia.info/en/lessons/lectures), [virtual lessons](https://kabbalahmedia.info/en/lessons/virtual), [women's lessons](https://kabbalahmedia.info/en/lessons/women).
+- [Programs](https://kabbalahmedia.info/en/programs/main) and [clips](https://kabbalahmedia.info/en/programs/clips): TV programs and short videos.
+- [Events](https://kabbalahmedia.info/en/events): conventions and other events.
+- [Music](https://kabbalahmedia.info/en/music): songs and melodies.
+- [Sketches](https://kabbalahmedia.info/en/sketches): illustrations of Kabbalah concepts.
+
+## Search
+
+- `https://kabbalahmedia.info/<lang>/search?q=<words>` returns lessons, sources and other materials matching the words, in the given language. Example: [bread of shame](https://kabbalahmedia.info/en/search?q=bread%20of%20shame).
+- For a known source text, search by its name (`Introduction to the Book of Zohar`, `Talmud Eser Sefirot`) or open it from the [sources library](https://kabbalahmedia.info/en/sources).
+
+## Optional
+
+- [About the site](https://kabbalahmedia.info/en/about)
+- [Help](https://kabbalahmedia.info/en/help)

@@ -963,6 +963,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} min de lectura",
+    "added-at": "Versión del: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "A todas las lecciones sobre el artículo",

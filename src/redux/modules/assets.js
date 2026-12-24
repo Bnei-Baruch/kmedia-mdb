@@ -105,16 +105,6 @@ const assetsSlice = createSlice({
   initialState,
 
   reducers     : {
-    unzip       : (state, action) => onFetchById(state, action),
-    unzipSuccess: {
-      prepare,
-      reducer: (state, action) => onFetchByIdSuccess(state, action)
-    },
-    unzipFailure: {
-      prepare,
-      reducer: (state, action) => onFetchByIdFailure(state, action)
-    },
-
     unzipList       : (state, action) => onFetchList(state, action),
     unzipListSuccess: {
       prepare,
@@ -173,11 +163,13 @@ const assetsSlice = createSlice({
       state.person.wip = false;
       state.person.err = action.payload;
     },
+    // languages: the content languages the page is asked for.
     fetchAbout            : {
-      prepare: withRequestId,
+      prepare: languages => ({ payload: { requestId: nanoid(), languages } }),
       reducer: (state, { payload }) => {
         state.about.wip       = true;
         state.about.requestId = payload.requestId;
+        state.about.languages = payload.languages;
       }
     },
     fetchAboutSuccess     : (state, action) => {
@@ -191,7 +183,11 @@ const assetsSlice = createSlice({
     },
     fetchTimeCode         : {
       prepare: withRequestId,
-      reducer: (state, { payload }) => void (state.timeCodeRequestId = payload.requestId)
+      // Another unit's or language's times: the old ones go, also when the new request fails.
+      reducer: (state, { payload }) => {
+        state.timeCodeRequestId = payload.requestId;
+        state.timeCode          = {};
+      }
     },
     fetchTimeCodeSuccess  : (state, { payload }) => {
       state.timeCode = {};
@@ -232,9 +228,6 @@ const assetsSlice = createSlice({
 
 const getActionKey = type => {
   switch (type) {
-    case 'assets/unzip':
-    case 'assets/unzipSuccess':
-    case 'assets/unzipFailrue':
     case 'assets/unzipList':
     case 'assets/unzipListSuccess':
     case 'assets/unzipListFailure':
@@ -315,8 +308,8 @@ export const loadPerson = ({ sourceId, contentLanguages }) => async (dispatch, g
 };
 
 export const loadAbout = () => async (dispatch, getState) => {
-  const isLatest = startLatest(dispatch, getState, actions.fetchAbout, a => a.about.requestId);
   const langs    = settingsSelectors.getContentLanguages(getState().settings);
+  const isLatest = startLatest(dispatch, getState, () => actions.fetchAbout(langs), a => a.about.requestId);
   try {
     const { data } = await Api.getCMS('about', { contentLanguages: [...langs, DEFAULT_CONTENT_LANGUAGE] });
     isLatest() && dispatch(actions.fetchAboutSuccess(data));

@@ -1,11 +1,12 @@
 import { useContext, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { ulid } from 'ulid';
-import { chroniclesBackendEnabled } from './urls';
+import { CHRONICLES_BACKEND, chroniclesBackendEnabled } from './urls';
 import { noop, partialAssign } from './utils';
 import logger from '../logger/logger.js';
 
 import { actions, CHRONICLES_AUTOCOMPLETE, CHRONICLES_RECOMMEND, CHRONICLES_SEARCH } from '../redux/modules/chronicles';
+import { actions as searchActions, SEARCH_TYPES } from '../redux/modules/search';
 import { types as authTypes } from '../redux/modules/auth';
 import { ClientChroniclesContext } from './app-contexts';
 import {
@@ -25,26 +26,27 @@ const FLOWS = [
   {
     start   : 'page-enter',
     end     : 'page-leave',
-    subFlows: ['recommend', 'search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download']
   },
   {
     start   : 'unit-page-enter',
     end     : 'unit-page-leave',
-    subFlows: ['player-play', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['player-play', 'recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   {
     start   : 'collection-page-enter',
     end     : 'collection-page-leave',
-    subFlows: ['collection-unit-selected', 'recommend', 'search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['collection-unit-selected', 'recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   { start: 'collection-unit-selected', end: 'collection-unit-unselected', subFlows: ['player-play', 'user-inactive'] },
   { start: 'player-play', end: 'player-stop', subFlows: ['mute-unmute', 'user-inactive'] },
   { start: 'recommend', end: '', subFlows: ['recommend-selected'] },
   { start: 'search', end: '', subFlows: ['search-selected'] },
+  { start: 'reasoning-search', end: '', subFlows: ['reasoning-search-selected'] },
   { start: 'autocomplete', end: '', subFlows: ['autocomplete-selected'] }
 ];
 
-const PREV_HREF_EVENTS = ['page-leave', 'unit-page-leave', 'collection-page-leave', 'recommend-selected', 'search-selected'];
+const PREV_HREF_EVENTS = ['page-leave', 'unit-page-leave', 'collection-page-leave', 'recommend-selected', 'search-selected', 'reasoning-search-selected'];
 
 const FLOWS_BY_END = new Map(FLOWS.filter(flow => flow.end).map(flow => [flow.end, flow]));
 const SUBFLOWS     = new Map(Object.entries(FLOWS.reduce((acc, flow) => {
@@ -60,8 +62,29 @@ const SUBFLOWS     = new Map(Object.entries(FLOWS.reduce((acc, flow) => {
   return acc;
 }, {})));
 
+// A run is one answer: the first one of a session, or a follow-up on it.
+const reasoningRunKey = (sessionId, followupsUsed) => `${sessionId}:${followupsUsed}`;
+
+// Compact reasoning (AI) search result: no highlights, summary or reasons.
+// session_id joins this event with the backend run log and with reasoning-search-selected events.
+export const reduceReasoningSearch = ({ searchResults = {}, query, searchType, requestKind, restored }) => ({
+  state         : 'completed',
+  session_id    : searchResults.session_id || '',
+  query         : query || searchResults.query || '',
+  is_rapid      : searchType === SEARCH_TYPES.AGENTIC_RAPID,
+  request_kind  : requestKind || 'initial',
+  restored      : !!restored,
+  cache_hit     : !!searchResults.cache_hit,
+  no_results    : !!searchResults.no_results,
+  followups_used: searchResults.followups_used || 0,
+  results       : (Array.isArray(searchResults.results) ? searchResults.results : [])
+    .map(({ mdb_uid, result_type, content_type, relevance }) => ({ mdb_uid, result_type, content_type, relevance }))
+});
+
 const MAX_INACTIVITY_MS = 60 * 1000; // Minute in milliseconds.
 const APPENDS_FLUSH_MS  = 60 * 1000; // Minute in milliseconds.
+// Browsers cap the total body of keepalive requests at 64KB.
+const KEEPALIVE_MAX_BYTES = 60 * 1024;
 
 export default class ClientChronicles {
   constructor(history, store) {
@@ -110,7 +133,8 @@ export default class ClientChronicles {
       }
     }, APPENDS_FLUSH_MS);
 
-    window.addEventListener('beforeunload', () => {
+    // pagehide (unlike beforeunload) also fires on mobile when the tab is closed or put in the background.
+    window.addEventListener('pagehide', () => {
       this.sessionActivities.add('beforeunload');
       if (this.currentPathname) {
         // Sync is false here because it will be sent together with user-inactive append.
@@ -123,8 +147,18 @@ export default class ClientChronicles {
         }
       }
 
-      this.append('user-inactive', { activities: Array.from(this.sessionActivities) }, /* sync= */ true);
+      this.append('user-inactive', { activities: Array.from(this.sessionActivities) });
+      this.flushAppendsOnUnload();
       store.dispatch(actions.userInactive());
+    }, true);
+
+    // Back from the bfcache: the page didn't reload, so this instance lives on after pagehide
+    // closed the session and left the page. Start over as a user back from inactivity does.
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && this.currentPathname) {
+        this.initSession(/* reinit */ true);
+        this.appendPage('enter');
+      }
     }, true);
 
     // Handle events to update activity.
@@ -147,7 +181,7 @@ export default class ClientChronicles {
     this.currentPathname = window.location.pathname;
     this.appendPage('enter');
     history.listen(historyEvent => {
-      if (historyEvent.pathname !== this.currentPathname) {
+      if (historyEvent.location.pathname !== this.currentPathname) {
         if (this.currentPathname) {
           store.dispatch(actions.pauseOnLeave());
           this.appendPage('leave');
@@ -223,6 +257,23 @@ export default class ClientChronicles {
       this.append('search', appendData);
     }
 
+    if (searchActions.reasoningSearchSuccess.match(action)) {
+      const data    = reduceReasoningSearch(action.payload);
+      const eventId = this.append('reasoning-search', data);
+      // Clicks on this answer join it, even after a follow-up or a cancel (reasoningSearchSelected).
+      this.reasoningRuns ||= new Map();
+      this.reasoningRuns.set(reasoningRunKey(data.session_id, data.followups_used), eventId);
+    }
+
+    if (searchActions.reasoningCanceled.match(action) && action.payload?.sessionId) {
+      this.append('reasoning-search', { state: 'canceled', session_id: action.payload.sessionId });
+    }
+
+    // Only a failed run (agenticSearch's reportFailure) carries a payload.
+    if (searchActions.reasoningFailure.match(action) && action.payload) {
+      this.append('reasoning-search', { state: 'failed', session_id: action.payload.sessionId || '' });
+    }
+
     if (action.type === CHRONICLES_AUTOCOMPLETE) {
       const { suggestions, request } = action.payload;
       const reducedSuggestions       = partialAssign({}, suggestions, {
@@ -270,6 +321,16 @@ export default class ClientChronicles {
     this.append('search-selected', data);
   }
 
+  // The click's flow is the run whose answer was clicked, not the latest reasoning-search: earlier answers
+  // stay on screen after a follow-up. A rapid preview has no run yet (no followups_used): no flow, it joins
+  // by session_id.
+  reasoningSearchSelected(data) {
+    const runEventId = data.followups_used === undefined
+      ? ''
+      : this.reasoningRuns?.get(reasoningRunKey(data.session_id, data.followups_used)) || '';
+    this.append('reasoning-search-selected', data, false, undefined, runEventId);
+  }
+
   autocompleteSelected(title, autocompleteId) {
     this.append('autocomplete-selected', { title, autocompleteId });
   }
@@ -282,7 +343,7 @@ export default class ClientChronicles {
     let prefix = 'collection-';
     let match  = this.currentPathname.match(/\/(latest)$|\/c\/([a-zA-Z0-9]{8})$/);
     if (match) {
-      data.collection_uid = match[1];
+      data.collection_uid = match[1] || match[2];
     } else {
       match  = this.currentPathname.match(/\/cu\/([a-zA-Z0-9]{8})$/);
       prefix = 'unit-';
@@ -338,7 +399,7 @@ export default class ClientChronicles {
     return this.isPlayerPlaying() || this.lastEventType().eventType !== 'user-inactive';
   }
 
-  async flushAppends(sync = false) {
+  takeAppends() {
     const nowTimestampMs           = Date.now();
     const appends                  = {
       append_requests: this.timestampedAppends.map(timestampAppend => ({
@@ -348,14 +409,38 @@ export default class ClientChronicles {
     };
     // Clear bulk without checking whether post worked or not.
     this.timestampedAppends.length = 0;
+    return appends;
+  }
 
+  // A regular request is cancelled when the page goes away; keepalive lets it finish.
+  flushAppendsOnUnload() {
+    if (!this.timestampedAppends.length) {
+      return;
+    }
+
+    const appends = this.takeAppends();
+    const body    = JSON.stringify(appends);
+    if (new TextEncoder().encode(body).length > KEEPALIVE_MAX_BYTES) {
+      this.store.dispatch(chroniclesApi.endpoints.appends.initiate(appends));
+      return;
+    }
+
+    const url = `${CHRONICLES_BACKEND.replace(/\/$/, '')}/appends`;
+    fetch(url, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'application/json' } })
+      .catch(err => logger.error(NAMESPACE, 'flushAppendsOnUnload', err));
+  }
+
+  async flushAppends(sync = false) {
+    const appends = this.takeAppends();
     const promise = this.store.dispatch(chroniclesApi.endpoints.appends.initiate(appends));
     if (sync) {
       await promise;
     }
   }
 
-  append(eventType, data, sync = false, onBeforeUnloadClosure = undefined) {
+  // flowEventId: the flow start to join, instead of the latest one of this type ('' for none).
+  // Returns the event's id.
+  append(eventType, data, sync = false, onBeforeUnloadClosure = undefined, flowEventId = undefined) {
     data.ab               = this.abTesting;
     data.ui_language      = this.uiLanguage;
     data.contentLanguages = this.contentLanguages;
@@ -365,7 +450,10 @@ export default class ClientChronicles {
     let flowId            = '';
     let flowType          = '';
 
-    if (FLOWS_BY_END.has(eventType)) {
+    if (flowEventId !== undefined) {
+      flowId   = flowEventId;
+      flowType = flowEventId ? (SUBFLOWS.get(eventType) || [])[0] || '' : '';
+    } else if (FLOWS_BY_END.has(eventType)) {
       // Ending event of a flow.
       // 1. We don't set flowType for end, just for subflow (see else).
       // 2. We delete the start event so that other events won't use it as flow-event.
@@ -410,6 +498,8 @@ export default class ClientChronicles {
     if (sync) {
       this.flushAppends(sync);
     }
+
+    return eventId;
   }
 }
 

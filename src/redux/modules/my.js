@@ -269,7 +269,7 @@ export const loadMy = (namespace, params = {}) => async (dispatch, getState) => 
     return;
   }
 
-  let cuIds;
+  let viewIds;
   try {
     const data = await callMy(dispatch, namespace, query);
     if (!data?.items) {
@@ -280,7 +280,8 @@ export const loadMy = (namespace, params = {}) => async (dispatch, getState) => 
     const refs    = referencedIds(namespace, data.items);
     const { mdb } = getState();
     const coIds   = mdbSelectors.skipFetchedCO(mdb, refs.coIds || []);
-    cuIds         = mdbSelectors.skipFetchedCU(mdb, (refs.cuIds || []).filter(Boolean), with_files);
+    viewIds       = (refs.cuIds || []).filter(Boolean);
+    const cuIds   = mdbSelectors.skipFetchedCU(mdb, viewIds, with_files);
 
     await loadUnits(dispatch, getState, cuIds, { with_files, with_derivations: !!refs.withDerivations });
     await loadCollections(dispatch, getState, coIds);
@@ -292,8 +293,9 @@ export const loadMy = (namespace, params = {}) => async (dispatch, getState) => 
     return;
   }
 
+  // Every unit's views, also of units already loaded: loadViews asks only for counts it lacks.
   try {
-    await dispatch(loadViews(cuIds));
+    await dispatch(loadViews(viewIds));
   } catch (err) {
     logger.error(NAMESPACE, 'error on recommendation service', err);
   }
@@ -310,6 +312,7 @@ export const loadMyOne = (namespace, params) => async (dispatch, getState) => {
     const cuIds = namespace === MY_NAMESPACE_PLAYLISTS ? (item.items?.map(x => x.content_unit_uid) || []) : [];
     await loadUnits(dispatch, getState, cuIds, { with_files: true });
     dispatch(actions.fetchOneSuccess({ namespace, item }));
+    await dispatch(loadViews(cuIds));
   } catch (err) {
     logger.error(NAMESPACE, err);
     dispatch(actions.fetchFailure({ namespace, err: storedError(err) }));

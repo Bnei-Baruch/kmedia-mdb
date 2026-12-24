@@ -1072,6 +1072,7 @@
   },
   "page-with-text": {
     "reading-time": "~{{mins}} мин. чтения",
+    "added-at": "Версия от: {{date, ll}}",
     "buttons": {
       "web": {
         "lessons": "Ко всем урокам по статье",
