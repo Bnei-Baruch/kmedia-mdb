@@ -13,8 +13,8 @@ const ContentTypeItemGroup = ({ namespace, group }) => {
   const selectedItems = useSelector(state => filtersAsideGetTreeSelector(state, namespace, FN_CONTENT_TYPE));
   const items         = selectedItems.filter(ct => cts.includes(ct));
 
-  let selected    = useSelector(state => filtersGetFilterByNameSelector(state, namespace, FN_CONTENT_TYPE))?.values || [];
-  selected        = selected.filter(ct => cts.includes(ct));
+  const allSelected = useSelector(state => filtersGetFilterByNameSelector(state, namespace, FN_CONTENT_TYPE))?.values || [];
+  const selected    = allSelected.filter(ct => cts.includes(ct));
   const statsById = useSelector(state => filtersAsideGetStatsSelector(state, namespace, FN_CONTENT_TYPE));
   const stats     = cts.reduce((acc, x) => acc + statsById(x), 0);
 
@@ -35,7 +35,8 @@ const ContentTypeItemGroup = ({ namespace, group }) => {
     return null;
 
   const handleSelect = e => {
-    const val = [...selected].filter(x => !cts.includes(x));
+    // the other groups' types stay selected
+    const val = allSelected.filter(x => !cts.includes(x));
     if (e.target.checked) {
       val.push(...cts.filter(ct => items.includes(ct)));
     }
