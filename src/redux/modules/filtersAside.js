@@ -147,8 +147,9 @@ const onReceiveSingleTypeStats = (state, {
   state[namespace] = { ...state[namespace], [fn]: statsByFN };
 };
 
+// byId counts cities, byCountry their countries: a city may have its country's name (Turkey).
 const onReceiveLocationsStats = (status, { payload: { locations, namespace, isPrepare } }) => {
-  const stats = status[namespace]?.[FN_LOCATIONS] || { byId: {}, citiesByCountry: {}, tree: [] };
+  const stats = status[namespace]?.[FN_LOCATIONS] || { byId: {}, byCountry: {}, citiesByCountry: {}, tree: [] };
 
   if (isPrepare && locations) {
     Object.values(locations)
@@ -160,18 +161,17 @@ const onReceiveLocationsStats = (status, { payload: { locations, namespace, isPr
           stats.tree.push(country);
         }
 
-        stats.citiesByCountry[country].push(city);
+        !stats.citiesByCountry[country].includes(city) && stats.citiesByCountry[country].push(city);
       });
   } else {
     Object.keys(stats.byId).forEach(id => {
-      if (!stats.citiesByCountry[id])
-        stats.byId[id] = locations[id]?.count || 0;
+      stats.byId[id] = locations?.[id]?.count || 0;
     });
   }
 
+  stats.byCountry = {};
   for (const k in stats.citiesByCountry) {
-    const c       = stats.citiesByCountry[k].reduce((acc, v) => acc + stats.byId[v], 0);
-    stats.byId[k] = c;
+    stats.byCountry[k] = stats.citiesByCountry[k].reduce((acc, v) => acc + stats.byId[v], 0);
   }
 
   status[namespace] = { ...status[namespace], [FN_LOCATIONS]: stats };
@@ -230,6 +230,7 @@ const filtersAsideSlice = createSlice({
     getWipErr       : (state, ns) => ({ wip: state[ns]?.wip || false, err: state[ns]?.err || null }),
     isReady         : (state, ns) => !!state[ns]?.isReady,
     citiesByCountry : (state, ns) => id => state[ns]?.[FN_LOCATIONS]?.citiesByCountry[id] || [],
+    countryStats    : (state, ns) => id => state[ns]?.[FN_LOCATIONS]?.byCountry?.[id] || 0,
     getMultipleStats: (state, ns, fn) => ids => {
       const func = getStats(state, ns, fn);
       return ids.map(id => func(id));
@@ -292,13 +293,17 @@ const languagesOf = getState => {
   };
 };
 
-// Requests.get hands back an error answer too. Its body has no counts: every filter value would
-// show 0 and be disabled. Throw instead, so the counts on the page stay.
+// Requests.get hands back an error answer too, and undefined when there was no answer at all (a
+// network error). Neither has counts: every filter value would show 0 and be disabled. Throw
+// instead, so the counts on the page stay. null stands for a request that was not made.
 const assertAnswered = responses => {
-  const failed = responses.find(r => r && r.status >= 400);
-  if (failed) {
-    throw new Error(`Request failed with status code ${failed.status}`);
+  const failed = responses.findIndex(r => r === undefined || r?.status >= 400);
+  if (failed === -1) {
+    return;
   }
+
+  const { status } = responses[failed] ?? {};
+  throw new Error(status ? `Request failed with status code ${status}` : 'Request got no answer');
 };
 
 /*

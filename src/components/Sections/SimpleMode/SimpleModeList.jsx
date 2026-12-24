@@ -5,7 +5,8 @@ import { useSelector } from 'react-redux';
 
 import { getWipErr } from '../../shared/WipErr/WipErr';
 import { FrownSplash } from '../../shared/Splash/Splash';
-import { isEmpty, isToday, noop } from '../../../helpers/utils';
+import { isEmpty, isToday } from '../../../helpers/utils';
+import dayjs from '../../../helpers/dayjs';
 import { SectionLogo } from '../../../helpers/images';
 import logger from '../../../logger/logger.js';
 import {
@@ -22,13 +23,15 @@ const SimpleModeList = ({ filesLanguages, renderUnit, selectedDate }) => {
   const { t } = useTranslation();
   const uiLanguage = useSelector(settingsGetUILangSelector);
 
+  // The date as the server render asks it, so the browser reuses its answer.
   const { isError, isLoading, isSuccess, error, data, refetch } = useSimpleModeQuery({
-    date: selectedDate,
+    date: dayjs(selectedDate).format('YYYY-MM-DD'),
     uiLanguage,
     contentLanguages: filesLanguages
   });
 
-  const callback = useCallback(() => isToday(selectedDate) ? refetch : noop, [selectedDate, refetch]);
+  // Today's list grows during the day: ask again every minute.
+  const callback = useCallback(() => isToday(selectedDate) && refetch(), [selectedDate, refetch]);
   useInterval(callback, 60 * 1000);
 
   const dataLessons = isSuccess ? data.lessons : [];

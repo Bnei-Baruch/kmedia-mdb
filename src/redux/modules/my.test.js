@@ -14,6 +14,8 @@ import {
 } from '../../helpers/consts';
 import { mockServer, reply } from '../../testing/server';
 import * as fx from '../../testing/fixtures';
+import { selectors as recommended } from './recommended';
+import { actions as mdbActions } from './mdb';
 
 const MY = 'http://personal.test/rest/';
 
@@ -104,6 +106,34 @@ describe('my thunks', () => {
     expect(server.calls[1]).toContain('with_files=true');
     expect(my(s, MY_NAMESPACE_PLAYLISTS).byKey[5].name).toBe('p');
     expect(my(s, MY_NAMESPACE_PLAYLISTS).wip).toBe(false);
+  });
+
+  it('loadMyOne gets the views of the playlist\'s units', async () => {
+    server = mockServer([
+      [/rest\/playlists\/5\?/, { id: 5, name: 'p', items: [{ id: 1, content_unit_uid: 'u1' }, { id: 2, content_unit_uid: 'u2' }] }],
+      [/content_units\?/, { content_units: [fx.unit('u1'), fx.unit('u2')] }],
+      [/views/, { views: [5, 6] }]
+    ]);
+    const s = store();
+
+    await s.dispatch(loadMyOne(MY_NAMESPACE_PLAYLISTS, { id: 5 }));
+
+    expect(recommended.getViews(s.getState().recommended, 'u2')).toBe(6);
+  });
+
+  // The units came with another page; their views did not.
+  it('loadMy gets the views of units already loaded', async () => {
+    server = mockServer([
+      [/rest\/history\?/, { items: [{ id: 1, content_unit_uid: 'u1' }] }],
+      [/views/, { views: [7] }]
+    ]);
+    const s = store();
+    s.dispatch(mdbActions.receiveContentUnits([fx.unit('u1')]));
+
+    await s.dispatch(loadMy(MY_NAMESPACE_HISTORY, {}));
+
+    expect(server.calls.some(u => u.includes('content_units'))).toBe(false);
+    expect(recommended.getViews(s.getState().recommended, 'u1')).toBe(7);
   });
 
   it('loadMyOne keeps the status of a failure', async () => {

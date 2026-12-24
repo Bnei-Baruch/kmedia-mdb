@@ -5,21 +5,25 @@ import { createMemoryHistory, createPath } from 'history';
 
 import LessonsPage from '../components/Sections/Lessons/MainPage';
 import SketchesPage from '../components/Sections/Sketches/MainPage';
+import LikutimPage from '../components/Sections/Likutim/MainPage';
+import SimpleModeList from '../components/Sections/SimpleMode/SimpleModeList';
 import ArticlesList from '../components/Sections/Publications/tabs/Articles/MainPage';
 import { PAGE_NS_LESSONS } from '../helpers/consts';
 import { selectors as filters } from '../redux/modules/filters';
 import { actions as authActions } from '../redux/modules/auth';
-import { lessonsPage, publicationsPage } from '../route/routesSSRData';
+import { lessonsPage, publicationsPage, simpleMode } from '../route/routesSSRData';
 import appRoutes from '../route/routes';
 import { createStore } from '../redux/createStore';
 import { mockServer } from '../testing/server';
 import { renderPage } from '../testing/renderPage';
 import * as fx from '../testing/fixtures';
 import { actions as sourcesActions } from '../redux/modules/sources';
+import { actions as settingsActions } from '../redux/modules/settings';
 
 // The filters asides need the whole taxonomy; these tests are about the lists.
 vi.mock('../components/Sections/Lessons/Filters', () => ({ default: () => null }));
 vi.mock('../components/Sections/Sketches/Filters', () => ({ default: () => null }));
+vi.mock('../components/Sections/Likutim/Filters', () => ({ default: () => null }));
 vi.mock('../components/FiltersAside/FilterLabels', () => ({ default: () => null }));
 
 const routes = () => [
@@ -27,6 +31,8 @@ const routes = () => [
   [/api\.test\/collections\?.*id=c1/, { collections: [fx.collection('c1', { content_units: [fx.unit('u1', { name: 'Lesson part A' })] })], total: 1 }],
   [/api\.test\/collections\?/, { collections: [], total: 0 }],
   [/api\.test\/content_units\?.*media_type=image/, { content_units: [fx.unit('s1', { name: 'A sketch', files: [] })], total: 1 }],
+  [/api\.test\/content_units\?.*content_type=LIKUTIM/, { content_units: [fx.unit('l1', { name: 'A likut', content_type: 'LIKUTIM' })], total: 1 }],
+  [/api\.test\/simple\?/, { lessons: [], others: [] }],
   [/api\.test\/content_units\?.*content_type=ARTICLE/, { content_units: [fx.unit('a1', { name: 'An article', content_type: 'ARTICLE' })], total: 1 }],
   [/feed\.test\/views/, { views: [] }],
   [/personal\.test\/rest\/history/, { items: [] }],
@@ -202,6 +208,67 @@ describe('SSR of other lists', () => {
     await new Promise(r => setTimeout(r, 50));
     expect(callsTo(server, 'content_units')[0]).toContain('media_type=image');
     expect(callsTo(server, 'content_units')).toHaveLength(1);
+  });
+
+  it('likutim: the server renders the list and the client reuses it', async () => {
+    server         = mockServer(routes());
+    const path     = '/en/likutim';
+    const loader   = appRoutes(null).find(r => r.path === 'likutim').ssrData;
+    const ssrStore = await ssrRun(loader, path);
+    expect(callsTo(server, 'content_units')).toHaveLength(1);
+
+    renderPage(<Routes><Route path="/:lang/likutim" element={<LikutimPage/>}/></Routes>, { path, preloadedState: ssrState(ssrStore) });
+
+    expect(await screen.findByText('A likut')).toBeTruthy();
+    await new Promise(r => setTimeout(r, 50));
+    expect(callsTo(server, 'content_units')).toHaveLength(1);
+  });
+
+  // The server asks for the day as text; the page has a Date.
+  it('simple mode: the client reuses the server result', async () => {
+    server         = mockServer(routes());
+    const ssrStore = await ssrRun(simpleMode, '/en/simple-mode?date=2026-01-05');
+    expect(callsTo(server, 'simple')).toHaveLength(1);
+
+    renderPage(<SimpleModeList filesLanguages={['en']} renderUnit={() => null} selectedDate={new Date(2026, 0, 5)}/>, { preloadedState: ssrState(ssrStore) });
+
+    await new Promise(r => setTimeout(r, 50));
+    expect(callsTo(server, 'simple')).toHaveLength(1);
+  });
+
+  // The loader read the languages from a match field the server never sets, so it always asked in English.
+  it('simple mode: the server asks in the page\'s languages', async () => {
+    server      = mockServer(routes());
+    const path  = '/ru/simple-mode?date=2026-01-05';
+    const store = createStore(undefined, createMemoryHistory({ initialEntries: [path] }));
+    store.dispatch(settingsActions.setURLLanguage('ru'));
+    store.dispatch(settingsActions.setContentLanguages({ contentLanguages: ['ru'] }));
+
+    await simpleMode(store, { params: {}, parsedURL: new URL(`http://kmedia.test${path}`) });
+
+    expect(callsTo(server, 'simple')).toHaveLength(1);
+    expect(callsTo(server, 'simple')[0]).toMatch(/ui_language=ru/);
+    expect(callsTo(server, 'simple')[0]).toMatch(/content_languages=ru(&|$)/);
+  });
+
+  it('simple mode: today\'s list is asked again every minute, another day\'s is not', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      server = mockServer(routes());
+      const { unmount } = renderPage(<SimpleModeList filesLanguages={['en']} renderUnit={() => null} selectedDate={new Date()}/>);
+      await waitFor(() => expect(callsTo(server, 'simple')).toHaveLength(1));
+      await act(async () => vi.advanceTimersByTime(60 * 1000));
+      await waitFor(() => expect(callsTo(server, 'simple')).toHaveLength(2));
+      unmount();
+
+      renderPage(<SimpleModeList filesLanguages={['en']} renderUnit={() => null} selectedDate={new Date(2026, 0, 5)}/>);
+      await waitFor(() => expect(callsTo(server, 'simple')).toHaveLength(3));
+      await act(async () => vi.advanceTimersByTime(60 * 1000));
+      await new Promise(r => setTimeout(r, 50));
+      expect(callsTo(server, 'simple')).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('articles: the client reuses the server result', async () => {

@@ -522,6 +522,8 @@ export const RABASH_PERSON_UID = 'KxApZ4pI';
 export const COOKIE_UI_LANG          = 'archive_UIlang';
 export const COOKIE_CONTENT_LANGS    = 'archive_ContentLang';
 export const COOKIE_SHOW_ALL_CONTENT = 'archive_ShowAllContent';
+// Set while a user is logged in: the server renders the header logged in until Keycloak answers.
+export const COOKIE_LOGGED_IN        = 'archive_LoggedIn';
 export const LANG_UI_LANGUAGES       = [LANG_HEBREW, LANG_ENGLISH, LANG_RUSSIAN, LANG_SPANISH, LANG_ARABIC, LANG_GERMAN, LANG_UKRAINIAN, LANG_ITALIAN, LANG_TURKISH, LANG_CZECH, LANG_BULGARIAN, LANG_PORTUGUESE];
 
 // Search
