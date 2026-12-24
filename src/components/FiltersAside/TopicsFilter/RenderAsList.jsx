@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { FN_TOPICS_MULTI } from '../../../helpers/consts';
 import TagSourceItem from './TagSourceItem';
 import { sourcesGetSourceByIdSelector, tagsGetTagByIdSelector } from '../../../redux/selectors';
+import escapeRegExp from 'lodash/escapeRegExp';
 
 const RenderAsList = ({ namespace, filterName, baseItems, query }) => {
   const getTagById    = useSelector(tagsGetTagByIdSelector);
@@ -13,7 +14,7 @@ const RenderAsList = ({ namespace, filterName, baseItems, query }) => {
   const field   = isTag ? 'label' : 'name';
 
   const items = useMemo(() => baseItems.filter(id => {
-    const reg = new RegExp(query, 'i');
+    const reg = new RegExp(escapeRegExp(query), 'i');
     const n   = getById(id)?.[field];
     return n && reg.test(n);
   }), [baseItems, query, field, getById]);

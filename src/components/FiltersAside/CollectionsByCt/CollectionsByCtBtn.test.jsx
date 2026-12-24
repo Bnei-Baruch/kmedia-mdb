@@ -52,6 +52,12 @@ describe('CollectionsByCtBtn', () => {
 
     fireEvent.change(dialog.getByPlaceholderText('sources-library.filter'), { target: { value: 'ara' } });
     expect(dialog.getAllByRole('checkbox')).toHaveLength(1);
+
+    // taken literally
+    fireEvent.change(dialog.getByPlaceholderText('sources-library.filter'), { target: { value: '2026)' } });
+    expect(dialog.queryAllByRole('checkbox')).toEqual([]);
+    fireEvent.change(dialog.getByPlaceholderText('sources-library.filter'), { target: { value: 'a 2' } });
+    expect(dialog.getAllByRole('checkbox').map(x => x.parentElement.textContent)).toEqual(['Arava 2026']);
   });
 
   it('a chosen collection makes the type half-checked', async () => {
