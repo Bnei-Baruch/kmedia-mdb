@@ -115,6 +115,26 @@ $transparent: rgba(colors-helpers.$fullBlack, 0) !default;
   display: flex;
 }
 
+// The library translates the track as if it runs left to right. In an RTL page
+// the flex track would run the other way and the selected slide would be moved
+// out of view, so keep the track LTR.
+.image-gallery-slides {
+  direction: ltr;
+}
+
+// With `isRTL` the library reverses arrows and swipe, so mirror the track (and
+// flip each slide back) to get a right-to-left order which matches them.
+.image-gallery-rtl {
+  .image-gallery-slides,
+  .image-gallery-slide {
+    transform: scaleX(-1);
+  }
+
+  .image-gallery-slide {
+    direction: rtl;
+  }
+}
+
 .image-gallery-slide {
   background: colors-helpers.$white;
   flex: 0 0 100%;
