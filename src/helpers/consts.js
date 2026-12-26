@@ -231,7 +231,7 @@ export const LANGUAGES = {
   [LANG_DANISH]     : { value: LANG_DANISH, locale: 'da_DK', lang3: 'DAN', name: 'Dansk' },
   [LANG_ESTONIAN]   : { value: LANG_ESTONIAN, locale: 'et_EE', lang3: 'EST', name: 'Eesti Keel' },
   [LANG_GREEK]      : { value: LANG_GREEK, locale: 'el_GR', lang3: 'GRE', name: 'Ελληνικά' },
-  [LANG_TAGALOG]    : { value: LANG_TAGALOG, locale: 'tl_PH', lang3: 'TGL', name: 'ᜏᜒᜃᜅ᜔ ᜆᜄᜎᜓᜄ᜔' },
+  [LANG_TAGALOG]    : { value: LANG_TAGALOG, locale: 'tl_PH', lang3: 'TGL', name: 'Tagalog' },
   [LANG_AZERBAIJANI]: { value: LANG_AZERBAIJANI, locale: 'az_AZ', lang3: 'AZE', name: 'Азәрбајҹан Дили' },
   [LANG_ORIGINAL]   : { value: LANG_ORIGINAL, locale: 'he_IL', lang3: 'ORI', name: 'Original' },
 };
