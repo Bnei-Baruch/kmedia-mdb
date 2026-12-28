@@ -1,13 +1,7 @@
 import { Component } from 'react';
-import PropTypes from 'prop-types';
 import { Dialog, DialogPanel } from '@headlessui/react';
 
 class ScoreDebug extends Component {
-  static propTypes = {
-    name: PropTypes.oneOfType([PropTypes.string, PropTypes.object]).isRequired,
-    score: PropTypes.number.isRequired,
-    explanation: PropTypes.shape({}),
-  };
 
   static defaultProps = {
     explanation: null,

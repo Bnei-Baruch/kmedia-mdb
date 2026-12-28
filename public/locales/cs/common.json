@@ -1032,5 +1032,11 @@
         "auto-scroll": "Auto-scroll"
       }
     }
+  },
+  "pdf": {
+    "page-of": "Strana {{page}} z {{total}}",
+    "go-to-page": "Přejít na stranu",
+    "zoom-in": "Přiblížit",
+    "zoom-out": "Oddálit"
   }
 }

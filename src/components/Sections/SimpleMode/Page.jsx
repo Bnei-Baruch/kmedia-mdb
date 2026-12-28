@@ -1,5 +1,4 @@
 import dayjs from '../../../helpers/dayjs';
-import PropTypes from 'prop-types';
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/style.css';
@@ -149,14 +148,6 @@ const SimpleModePage = (
       </div>
     </div>
   );
-};
-
-SimpleModePage.propTypes = {
-  selectedDate: PropTypes.objectOf(Date),
-  filesLanguages: PropTypes.arrayOf(PropTypes.string).isRequired,
-  renderUnit: PropTypes.func.isRequired,
-  onDayClick: PropTypes.func.isRequired,
-  onLanguageChange: PropTypes.func.isRequired,
 };
 
 export default SimpleModePage;

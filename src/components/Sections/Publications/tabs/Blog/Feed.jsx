@@ -1,8 +1,6 @@
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-import * as shapes from '../../../../shapes';
 import { renderBlogItemForHomepage, renderBlogItemForPublications } from './renderFeedHelpers';
 import { settingsGetUILangSelector } from '../../../../../redux/selectors';
 
@@ -20,12 +18,6 @@ const BlogFeed = ({ items = [], snippetVersion = false, limitLength = null }) =>
       }
     </div>
   );
-};
-
-BlogFeed.propTypes = {
-  items         : PropTypes.arrayOf(shapes.BlogPost),
-  snippetVersion: PropTypes.bool,
-  limitLength   : PropTypes.number,
 };
 
 export default BlogFeed;

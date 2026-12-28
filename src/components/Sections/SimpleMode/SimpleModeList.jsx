@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
@@ -74,12 +73,6 @@ const SimpleModeList = ({ filesLanguages, renderUnit, selectedDate }) => {
       }
     </div>
   );
-};
-
-SimpleModeList.propTypes = {
-  filesLanguages: PropTypes.arrayOf(PropTypes.string).isRequired,
-  renderUnit: PropTypes.func.isRequired,
-  selectedDate: PropTypes.string.isRequired,
 };
 
 export default SimpleModeList;

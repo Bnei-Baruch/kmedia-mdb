@@ -11,7 +11,6 @@ import {
   DERIVED_UNITS_CONTENT_TYPE,
   MT_TEXT
 } from '../../../../../helpers/consts';
-import * as shapes from '../../../../shapes';
 import TabsMenu from '../../../../shared/TabsMenu';
 import Summary from './Summary/Summary';
 import { showSummaryTab } from './Summary/helper';
@@ -136,10 +135,6 @@ const Materials = () => {
   const onTabSelect = tab => chroniclesAppend('tab-select', { unit_uid: unit.id, tab });
 
   return <TabsMenu items={items.filter(x => !!x)} onSelect={onTabSelect}/>;
-};
-
-Materials.propTypes = {
-  unit: shapes.ContentUnit,
 };
 
 export default Materials;

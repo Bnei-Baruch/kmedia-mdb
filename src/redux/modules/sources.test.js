@@ -19,7 +19,8 @@ const sel  = state => state; // the slice's selectors take the slice state
 describe('sources slice', () => {
   it('normalizes the tree once, in book order, with children as ids', () => {
     const state = load();
-    expect(Object.keys(state).sort()).toEqual(['byId', 'loaded', 'roots']);
+    expect(Object.keys(state).sort()).toEqual(['byId', 'loaded', 'roots', 'uiLang']);
+    expect(state.uiLang).toBe('en');
     expect(state.roots).toEqual(['rb', 'bs']);
     expect(state.byId.bs.children).toEqual(['z2', 'z1']);
     expect(selectors.areSourcesLoaded(sel(state))).toBe(true);
@@ -36,5 +37,11 @@ describe('sources slice', () => {
     const state = load();
     expect(selectors.getSourceById(sel(state))('z1').name).toBe('A');
     expect(selectors.getPathByID(sel(state))('z1').map(s => s.id)).toEqual(['bs', 'z1']);
+  });
+
+  it('takes the tree the server built as it is', () => {
+    const { byId, roots } = load('he');
+    const state = reducer(undefined, actions.hydrateSources({ byId, roots, uiLang: 'he' }));
+    expect(state).toEqual(load('he'));
   });
 });

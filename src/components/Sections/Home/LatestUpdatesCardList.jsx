@@ -1,6 +1,5 @@
 import { clsx } from 'clsx';
 import dayjs from '../../../helpers/dayjs';
-import PropTypes from 'prop-types';
 import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
@@ -129,12 +128,6 @@ const LatestUpdatesCardList = ({ title, maxItems, cts, itemsByCT, itemsCount = 4
       {swipCards}
     </>
   );
-};
-
-LatestUpdatesCardList.propTypes = {
-  title: PropTypes.string,
-  cts: PropTypes.array,
-  itemsByCT: PropTypes.any,
 };
 
 export default LatestUpdatesCardList;

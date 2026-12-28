@@ -1114,5 +1114,11 @@
         "auto-scroll": "Auto-scroll"
       }
     }
+  },
+  "pdf": {
+    "page-of": "Pagina {{page}} di {{total}}",
+    "go-to-page": "Vai alla pagina",
+    "zoom-in": "Ingrandisci",
+    "zoom-out": "Riduci"
   }
 }

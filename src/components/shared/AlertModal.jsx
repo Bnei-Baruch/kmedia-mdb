@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Dialog, DialogPanel } from '@headlessui/react';
 import { useSelector } from 'react-redux';
 import { settingsGetUIDirSelector } from '../../redux/selectors';
@@ -22,11 +21,6 @@ const AlertModal = ({ message, open, onClose }) => {
       </div>
     </Dialog>
   );
-};
-
-AlertModal.propTypes = {
-  message: PropTypes.string,
-  open   : PropTypes.bool
 };
 
 export default AlertModal;

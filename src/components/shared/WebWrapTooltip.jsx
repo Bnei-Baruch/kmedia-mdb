@@ -1,5 +1,4 @@
 import { cloneElement, useContext, useState } from 'react';
-import PropTypes from 'prop-types';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
 
 const WebWrapTooltip = ({ trigger, content }) => {
@@ -23,11 +22,6 @@ const WebWrapTooltip = ({ trigger, content }) => {
       </>
     ),
   });
-};
-
-WebWrapTooltip.propTypes = {
-  content: PropTypes.string,
-  trigger: PropTypes.object.isRequired
 };
 
 export default WebWrapTooltip;

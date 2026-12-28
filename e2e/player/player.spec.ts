@@ -71,11 +71,12 @@ test.describe('Player — controls bar elements', () => {
   });
 
   test('prev/next buttons are present', async ({ page }) => {
-    const p = await setupReady(page);
-    // Prev/Next are null when there is no adjacent playlist item — just check one exists
-    const prevCount = await p.prevBtn.count();
-    const nextCount = await p.nextBtn.count();
-    expect(prevCount + nextCount).toBeGreaterThan(0);
+    // Not the latest lesson: it may have one part only, and then there is no prev or next.
+    const p = new PlayerPage(page);
+    await p.gotoLessonMiddlePart();
+    await p.waitForPlayerReady();
+    await expect(p.prevBtn).toBeAttached();
+    await expect(p.nextBtn).toBeAttached();
   });
 });
 
@@ -111,11 +112,11 @@ test.describe('Player — settings panel', () => {
     await expect(p.settingsPanel.locator('.settings__pane').first()).toBeVisible({ timeout: 3000 });
   });
 
-  test('settings panel closes on second click', async ({ page }) => {
+  test('settings panel closes on second click (phones: its close button)', async ({ page, isMobile }) => {
     const p = await setupReady(page);
     await p.showControls();
     await p.settingsBtn.click({ force: true });
-    await p.settingsBtn.click({ force: true });
+    await (isMobile ? p.settingsCloseBtn : p.settingsBtn).click({ force: true });
     await expect(p.settingsPanel.locator('.settings__pane').first()).not.toBeVisible({ timeout: 3000 });
   });
 });
@@ -128,12 +129,12 @@ test.describe('Player — share panel', () => {
     await expect(p.sharingPanel).toBeVisible({ timeout: 3000 });
   });
 
-  test('sharing panel disappears on second click', async ({ page }) => {
+  test('sharing panel disappears on second click (phones: the close button)', async ({ page, isMobile }) => {
     const p = await setupReady(page);
     await p.showControls();
     await p.shareBtn.click({ force: true });
     await expect(p.sharingPanel).toBeVisible({ timeout: 3000 });
-    await p.shareBtn.click({ force: true });
+    await (isMobile ? p.shareCloseBtn : p.shareBtn).click({ force: true });
     await expect(p.sharingPanel).not.toBeAttached({ timeout: 3000 });
   });
 });

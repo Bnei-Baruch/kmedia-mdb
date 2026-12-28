@@ -1,7 +1,6 @@
 import { useContext, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
 
 import { loadUnit } from '../../../redux/modules/mdb';
 import {
@@ -196,19 +195,6 @@ const ContentItemContainer = (
     showImg
   };
   return (asList ? <ListTemplate {...props} /> : <CardTemplate {...props} />);
-};
-
-ContentItemContainer.propTypes = {
-  id: PropTypes.string.isRequired,
-  link: PropTypes.object,
-  asList: PropTypes.bool,
-  playTime: PropTypes.number
-};
-
-SourceItemContainerHook.propTypes = {
-  id: PropTypes.string.isRequired,
-  link: PropTypes.object,
-  asList: PropTypes.bool
 };
 
 export default ContentItemContainer;

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 
 const iconNameMap = {
   'circle notch': 'progress_activity',
@@ -32,15 +31,6 @@ export const Splash = props => {
       </h2>
     </div>
   );
-};
-
-Splash.propTypes = {
-  icon: PropTypes.string.isRequired,
-  text: PropTypes.node.isRequired,
-  subtext: PropTypes.node,
-  color: PropTypes.string,
-  isLoading: PropTypes.bool,
-  item: PropTypes.func,
 };
 
 export const LoadingSplash = props => (<Splash isLoading icon="progress_activity" color="blue" {...props} />);

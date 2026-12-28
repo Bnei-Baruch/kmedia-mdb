@@ -1,10 +1,8 @@
 import { Fragment } from 'react';
 import LocalDateTime from '../../../../shared/LocalDateTime';
-import PropTypes from 'prop-types';
 import dayjs from '../../../../../helpers/dayjs';
 
 import { isEmpty } from '../../../../../helpers/utils';
-import * as shapes from '../../../../shapes';
 import twitterAvatar from '../../../../../images/ml_twitter_avatar.jpeg';
 import { getTwitterLanguage, isLanguageRtl } from '../../../../../helpers/i18n-utils';
 
@@ -180,13 +178,6 @@ const TwitterFeed = ({ snippetVersion = false, withDivider = true, twitter = nul
       }
     </Fragment>
   );
-};
-
-TwitterFeed.propTypes = {
-  twitter: shapes.Tweet,
-  snippetVersion: PropTypes.bool,
-  withDivider: PropTypes.bool,
-  highlight: PropTypes.string
 };
 
 export default TwitterFeed;

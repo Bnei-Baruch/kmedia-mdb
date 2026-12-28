@@ -1,7 +1,6 @@
 import { useContext, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
 
 import { loadMy } from '../../../../redux/modules/my';
 import {
@@ -89,12 +88,6 @@ const ItemsContainer = ({ pageSize = 8, pageNo = 1, namespace, withSeeAll }) => 
   }
 
   return <ItemTemplate namespace={namespace} children={children} withSeeAll={withSeeAll} />;
-};
-
-ItemsContainer.propTypes = {
-  namespace: PropTypes.string.isRequired,
-  pageSize: PropTypes.number,
-  pageNo: PropTypes.number
 };
 
 export default ItemsContainer;

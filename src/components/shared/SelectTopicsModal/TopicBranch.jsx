@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const ITEMS_NUMBER = 5;
@@ -72,12 +71,6 @@ const TopicBranch = ({ leafs, selected, setSelected }) => {
       </div>
     </>
   );
-};
-
-TopicBranch.propTypes = {
-  leafs: PropTypes.arrayOf(PropTypes.object).isRequired,
-  selected: PropTypes.arrayOf(PropTypes.string),
-  setSelected: PropTypes.func.isRequired
 };
 
 export default TopicBranch;

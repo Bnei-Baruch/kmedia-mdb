@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import * as shapes from '../../../../shapes';
 
 const SECTION = 'publications';
 
@@ -38,10 +37,6 @@ const ArticleHeader = ({ unit }) => {
       </div>
     </div>
   );
-};
-
-ArticleHeader.propTypes = {
-  unit: shapes.ContentUnit,
 };
 
 export default ArticleHeader;

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import {
   CT_CLIP,
@@ -19,7 +18,6 @@ import { fromToLocalized } from '../../../helpers/date';
 import { canonicalLink, canonicalSectionByLink } from '../../../helpers/links';
 import { sourcesGetPathByIDSelector } from '../../../redux/selectors';
 import Link from '../../Language/MultiLanguageLink';
-import * as shapes from '../../shapes';
 import ContentItemContainer from '../../shared/ContentItem/ContentItemContainer';
 import UnitLogo from '../../shared/Logo/UnitLogo';
 import { getRandomLatestLesson } from './LatestDailyLesson';
@@ -84,12 +82,6 @@ const LatestUpdate = ({ item, t, label }) => {
       </div>
     </Link>
   );
-};
-
-LatestUpdate.propTypes = {
-  item : PropTypes.oneOfType([shapes.ContentUnit, shapes.Collection]).isRequired,
-  label: PropTypes.string,
-  t    : PropTypes.func.isRequired
 };
 
 export default LatestUpdate;

@@ -1,5 +1,4 @@
 import { Fragment } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 import { ErrorSplash, FrownSplash, LoadingSplash } from './Splash/Splash';
@@ -20,13 +19,6 @@ const Loading = props => {
   }
 
   return <Fragment />;
-};
-
-Loading.propTypes = {
-  error: PropTypes.bool,
-  timedOut: PropTypes.bool,
-  pastDelay: PropTypes.bool,
-  retry: PropTypes.func,
 };
 
 export default Loading;

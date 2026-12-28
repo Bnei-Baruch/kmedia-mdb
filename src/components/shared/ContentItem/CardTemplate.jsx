@@ -1,9 +1,7 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
-import PropTypes from 'prop-types';
 
 import { NO_NAME } from '../../../helpers/consts';
 import { formatDuration } from '../../../helpers/utils';
-import * as shapes from '../../shapes';
 
 import Link from '../../Language/MultiLanguageLink';
 import UnitLogo from '../Logo/UnitLogo';
@@ -52,15 +50,6 @@ const CardTemplate = ({ unit, withCCUInfo, link, ccu, description, children, pla
       {children ? <div className="cu_item_footer">{children}</div> : null}
     </Link>
   );
-};
-
-CardTemplate.propTypes = {
-  unit: shapes.ContentUnit.isRequired,
-  link: PropTypes.object.isRequired,
-  withCCUInfo: PropTypes.bool,
-  ccu: shapes.Collection,
-  description: PropTypes.array,
-  children: PropTypes.any
 };
 
 export default CardTemplate;

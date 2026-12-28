@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import PropTypes from 'prop-types';
 import { request } from '../../../helpers/http';
 
 const fileDownload = (data, path, mimeType, filename = path.split('/').slice(-1)[0]) => {
@@ -77,16 +76,6 @@ const Download = props => {
     </button>,
     mountPoint,
   );
-};
-
-Download.propTypes = {
-  path: PropTypes.string,
-  mimeType: PropTypes.string,
-  children: PropTypes.oneOfType([
-    PropTypes.arrayOf(PropTypes.node),
-    PropTypes.node
-  ]),
-  downloadAllowed: PropTypes.bool.isRequired,
 };
 
 export default Download;

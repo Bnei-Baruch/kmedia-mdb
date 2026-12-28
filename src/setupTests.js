@@ -28,7 +28,10 @@ window.matchMedia = vi.fn().mockImplementation(query => ({
   media         : query,
   onchange      : null,
   addListener   : vi.fn(),
-  removeListener: vi.fn()
+  removeListener: vi.fn(),
+  // Headless UI's dialogs listen for changes (use-is-touch-device)
+  addEventListener   : () => {},
+  removeEventListener: () => {}
 }));
 
 // Node 25 has a global localStorage that is undefined without
