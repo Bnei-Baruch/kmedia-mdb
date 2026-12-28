@@ -21,7 +21,6 @@
  *
  */
 
-import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -117,20 +116,6 @@ const Pagination = ({ pageSize, total = 0, pageNo = 1, windowSize = 6, titles = 
       </nav>
     </div>
   );
-};
-
-Pagination.propTypes = {
-  pageSize  : PropTypes.number.isRequired,
-  total     : PropTypes.number,
-  pageNo    : PropTypes.number,
-  onChange  : PropTypes.func,
-  windowSize: PropTypes.number,
-  titles    : PropTypes.shape({
-    first: PropTypes.node,
-    prev : PropTypes.node,
-    next : PropTypes.node,
-    last : PropTypes.node
-  })
 };
 
 export default Pagination;

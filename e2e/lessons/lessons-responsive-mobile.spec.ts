@@ -24,11 +24,12 @@ test.describe('Lessons list — mobile', () => {
     });
   }
 
-  test('filter sidebar visible on mobile', async ({ page }) => {
+  test('filters open from the filter button on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     const lessonsPage = new LessonsListPage(page);
     await lessonsPage.gotoTab();
 
+    await lessonsPage.filterButton.click();
     await expect(lessonsPage.filterSidebar).toBeVisible();
   });
 });

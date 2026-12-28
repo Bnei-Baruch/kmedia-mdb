@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { Dialog } from '@headlessui/react';
+import escapeRegExp from 'lodash/escapeRegExp';
 
 import { FN_TOPICS_MULTI } from '../../../helpers/consts';
 import { isEmpty } from '../../../helpers/utils';
@@ -42,7 +43,7 @@ const TagSourceItemModal = props => {
 
   let children = parent.children?.filter(r => baseItems.includes(r)).map(getById);
   if (query) {
-    const reg = new RegExp(query, 'i');
+    const reg = new RegExp(escapeRegExp(query), 'i');
     children = baseItems.filter(id => id !== parent.id && getPath(id).some(x => !!x && x.id === parent.id))
       .map(id => getById(id))
       .filter(x => x?.[field] && reg.test(x[field]));

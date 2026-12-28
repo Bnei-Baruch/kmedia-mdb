@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useDispatch } from 'react-redux';
 
-import * as shapes from '../../shapes';
 import NavLink from '../../Language/MultiLanguageNavLink';
 import portraitBS from '../../../images/portrait_bs.png';
 import portraitRB from '../../../images/portrait_rb.png';
@@ -53,7 +51,8 @@ const Kabbalist = ({ author: { name, full_name: fullName, children: volumes, id 
                     const { id: _id, name, description } = getSourceById(x);
                     return (
                       <li key={_id} onClick={handleClick}>
-                        <NavLink to={`/sources/${_id}`}>
+                        {/* on phones each link is at least 24px tall, a comfortable target for a finger */}
+                        <NavLink to={`/sources/${_id}`} className="max-md:block max-md:min-h-6 max-md:py-0.5">
                           {name}
                           {description ? ` - ${description}` : ''}
                         </NavLink>
@@ -68,16 +67,6 @@ const Kabbalist = ({ author: { name, full_name: fullName, children: volumes, id 
       </div>
     </div>
   );
-};
-
-Kabbalist.propTypes = {
-  getSourceById: PropTypes.func.isRequired,
-  author: shapes.Author.isRequired,
-  index: PropTypes.string,
-};
-
-Kabbalist.defaultProps = {
-  portrait: '',
 };
 
 export default Kabbalist;

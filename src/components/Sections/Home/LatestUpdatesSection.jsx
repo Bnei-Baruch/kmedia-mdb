@@ -1,11 +1,9 @@
 import isEqual from 'lodash/isEqual';
 import dayjs from '../../../helpers/dayjs';
-import PropTypes from 'prop-types';
 import { memo, useContext } from 'react';
 
 import { DeviceInfoContext } from '../../../helpers/app-contexts';
 import * as consts from '../../../helpers/consts';
-import * as shapes from '../../shapes';
 import LatestUpdatesCardList from './LatestUpdatesCardList';
 import Section from './Section';
 
@@ -129,11 +127,6 @@ const LatestUpdatesSection = ({ latestItems = [], t }) => {
       </div>
     </div>
   );
-};
-
-LatestUpdatesSection.propTypes = {
-  latestUnits: PropTypes.arrayOf(shapes.ContentUnit),
-  t: PropTypes.func.isRequired,
 };
 
 const arePropsEqual = (prevProps, nextProps) => {

@@ -6,6 +6,8 @@ import { KC_BOT_USER_NAME } from '../src/helpers/consts.js';
 import { renderSSR, renderSSRStream } from './rendererUtils.jsx';
 import logger from '../src/logger/logger.js';
 
+export { sourcesTreeFile } from './sourcesTree';
+
 const NAMESPACE = 'renderer';
 const ADDITIONAL_BOTS = ['Google-InspectionTool', 'Storebot-Google', 'GoogleOther'];
 

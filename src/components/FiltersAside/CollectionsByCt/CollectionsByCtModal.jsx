@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useMemo, useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
+import escapeRegExp from 'lodash/escapeRegExp';
 
 import CollectionItem from '../CollectionFilter/CollectionItem';
 import {
@@ -22,7 +23,7 @@ const CollectionsByCtModal = ({ namespace, onClose, ct }) => {
   const ids     = useSelector(state => mdbGetCollectionsByCt(state, ct));
 
   const collections = useMemo(() => {
-    const reg = new RegExp(query, 'i');
+    const reg = new RegExp(escapeRegExp(query), 'i');
     return ids
       .map(getById)
       .filter(x => !!x)

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -17,6 +18,7 @@ import {
   LANGUAGES, FN_PART_OF_DAY
 } from '../../helpers/consts';
 import { actions } from '../../redux/modules/filters';
+import { loadCollection } from '../../redux/modules/mdb';
 import { getTitle } from './LocationsFilter/helper';
 import { filtersGetFiltersSelector, mdbGetPersonByIdSelector, publicationsGetPublisherByIdSelector, sourcesGetSourceByIdSelector, tagsGetTagByIdSelector, mdbNestedGetCollectionByIdSelector } from '../../redux/selectors';
 
@@ -30,6 +32,20 @@ const FilterLabels = ({ namespace }) => {
   const publisherById = useSelector(publicationsGetPublisherByIdSelector);
 
   const dispatch = useDispatch();
+
+  // A page opened from a link with ?collection= has not loaded the collections it names
+  const missingCollections = (list.find(f => f.name === FN_COLLECTION_MULTI)?.values || [])
+    .filter(id => id && !getCById(id))
+    .join(',');
+  const askedCollections = useRef(new Set());
+  useEffect(() => {
+    missingCollections.split(',')
+      .filter(id => id && !askedCollections.current.has(id))
+      .forEach(id => {
+        askedCollections.current.add(id);
+        dispatch(loadCollection(id));
+      });
+  }, [dispatch, missingCollections]);
 
   const titleByFilterType = (fn, val) => {
     switch (fn) {
@@ -47,7 +63,8 @@ const FilterLabels = ({ namespace }) => {
       case FN_PERSON:
         return getPersonById(val)?.name;
       case FN_COLLECTION_MULTI:
-        return getCById(val).name;
+        // loaded above when the page came from a link: nameless until then
+        return getCById(val)?.name;
       case FN_PUBLISHER:
         return publisherById[val]?.name;
       case FN_MEDIA_TYPE:

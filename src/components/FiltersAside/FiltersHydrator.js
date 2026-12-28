@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { actions } from '../../redux/modules/filters';
 import { filtersGetIsHydratedSelector } from '../../redux/selectors';
@@ -24,11 +23,6 @@ const FiltersHydrator = ({ namespace, onHydrated }) => {
   }, [dispatch, isHydrated, namespace]);
 
   return null;
-};
-
-FiltersHydrator.propTypes = {
-  namespace : PropTypes.string.isRequired,
-  onHydrated: PropTypes.func
 };
 
 export default FiltersHydrator;

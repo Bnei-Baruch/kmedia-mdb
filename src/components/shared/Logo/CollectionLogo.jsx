@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 
 import { assetUrl, cLogoUrl, imaginary } from '../../../helpers/urls';
 import FallbackImage from '../FallbackImage';
@@ -21,10 +20,6 @@ const CollectionLogo = props => {
       {...rest}
     />
   );
-};
-
-CollectionLogo.propTypes = {
-  collectionId: PropTypes.string,
 };
 
 export default CollectionLogo;

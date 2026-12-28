@@ -1,6 +1,5 @@
 /* This component __HAVE__ to be __BEFORE__ content */
 import { useState, useEffect, useRef } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const BackToTop = ({ isRTL }) => {
@@ -50,9 +49,5 @@ const BackToTop = ({ isRTL }) => {
 };
 
 BackToTop.isBrowser = () => (typeof window !== 'undefined' && window.document);
-
-BackToTop.propTypes = {
-  isRTL: PropTypes.bool.isRequired,
-};
 
 export default BackToTop;

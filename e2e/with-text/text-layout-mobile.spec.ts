@@ -41,6 +41,7 @@ test.describe('WithText layout — mobile', () => {
     await textPage.goto();
 
     await textPage.searchBtnIcon.tap();
+    await expect(textPage.searchBar).toBeVisible();
     await textPage.searchCloseBtn.tap();
     await expect(textPage.searchBar).not.toBeVisible();
   });

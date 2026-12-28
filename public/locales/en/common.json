@@ -1034,5 +1034,11 @@
         "auto-scroll": "Auto scroll"
       }
     }
+  },
+  "pdf": {
+    "page-of": "Page {{page}} of {{total}}",
+    "go-to-page": "Go to page",
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out"
   }
 }

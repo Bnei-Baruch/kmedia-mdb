@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const ResultsPageHeader = ({ pageNo, pageSize, total }) => {
@@ -20,12 +19,6 @@ const ResultsPageHeader = ({ pageNo, pageSize, total }) => {
   }
 
   return <div className="p-[14px]">{content}</div>;
-};
-
-ResultsPageHeader.propTypes = {
-  pageNo: PropTypes.number.isRequired,
-  pageSize: PropTypes.number.isRequired,
-  total: PropTypes.number.isRequired,
 };
 
 

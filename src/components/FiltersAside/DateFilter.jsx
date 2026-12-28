@@ -1,5 +1,4 @@
 import { clsx } from 'clsx';
-import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -185,10 +184,6 @@ const DateFilter = ({ namespace }) => {
     />
 
   );
-};
-
-DateFilter.propTypes = {
-  namespace: PropTypes.string.isRequired,
 };
 
 export default DateFilter;

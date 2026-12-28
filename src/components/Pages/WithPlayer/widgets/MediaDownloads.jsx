@@ -1,5 +1,4 @@
 import { Component } from 'react';
-import PropTypes from 'prop-types';
 import { withTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 import CopyToClipboard from '../../../shared/CopyToClipboard';
@@ -26,7 +25,6 @@ import { selectSuitableLanguage } from '../../../../helpers/language';
 import { downloadLink } from '../../../../helpers/utils';
 import { selectors as settings } from '../../../../redux/modules/settings';
 import { selectors } from '../../../../redux/modules/publications';
-import * as shapes from '../../../shapes';
 import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import classNames from 'classnames';
 import MenuLanguageSelector from '../../../Language/Selector/MenuLanguageSelector';
@@ -43,16 +41,6 @@ const MEDIA_ORDER = [
 
 class MediaDownloads extends Component {
   static contextType = DeviceInfoContext;
-
-  static propTypes = {
-    unit: shapes.ContentUnit,
-    publisherById: PropTypes.objectOf(shapes.Publisher).isRequired,
-    uiLang: PropTypes.string.isRequired,
-    contentLanguages: PropTypes.arrayOf(PropTypes.string).isRequired,
-    t: PropTypes.func.isRequired,
-    displayDivider: PropTypes.bool,
-    chroniclesAppend: PropTypes.func.isRequired,
-  };
 
   static defaultProps = {
     unit: undefined

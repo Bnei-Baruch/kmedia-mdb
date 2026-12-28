@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { memo, useContext, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -11,7 +10,6 @@ import {
   recommendedGetManyWatchingNowSelector
 } from '../../../../../../redux/selectors';
 import Link from '../../../../../Language/MultiLanguageLink';
-import * as shapes from '../../../../../shapes';
 import ContentItemContainer, {
   SourceItemContainer,
   TagItemContainer
@@ -216,14 +214,6 @@ const DisplayRecommended = (
       {<RecommendedPlaylist {...props} />}
     </div>
   );
-};
-
-DisplayRecommended.propTypes = {
-  unit            : shapes.EventItem,
-  recommendedUnits: PropTypes.arrayOf(shapes.EventItem),
-  feedItems       : PropTypes.arrayOf(PropTypes.shape({ uid: PropTypes.string, suggester: PropTypes.string })),
-  t               : PropTypes.func.isRequired,
-  displayTitle    : PropTypes.bool
 };
 
 const areEqual = (prevProps, nextProps) =>

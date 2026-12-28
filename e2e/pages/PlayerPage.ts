@@ -32,7 +32,8 @@ export class PlayerPage extends LessonItemPage {
   }
 
   get playPauseBtn() {
-    return this.page.locator('.controls__play');
+    // phones have no .controls__play: the play/pause button in the middle is .controls__pause
+    return this.page.locator('.controls__play').or(this.page.locator('.controls__pause')).first();
   }
 
   get prevBtn() {
@@ -74,6 +75,15 @@ export class PlayerPage extends LessonItemPage {
   }
 
   // Settings panel — always in DOM once player ready, shown via CSS when mode=settings
+  // phones: the settings panel and the share panel cover their own buttons and have a close button
+  get settingsCloseBtn() {
+    return this.page.locator('.settings__close');
+  }
+
+  get shareCloseBtn() {
+    return this.page.locator('.controls__close');
+  }
+
   get settingsPanel() {
     return this.page.locator('.settings');
   }

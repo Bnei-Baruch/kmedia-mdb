@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
@@ -30,11 +29,6 @@ const SimpleListTemplate = ({ cuID, icon }) => {
       </div>
     </div>
   );
-};
-
-SimpleListTemplate.propTypes = {
-  cuID: PropTypes.string,
-  icon: PropTypes.string
 };
 
 export default SimpleListTemplate;

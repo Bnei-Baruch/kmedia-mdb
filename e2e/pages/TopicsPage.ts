@@ -45,7 +45,8 @@ export class TopicsPage extends BasePage {
 
   // Topic detail selectors
   get breadcrumb() {
-    return this.page.locator('nav[aria-label="breadcrumb"]');
+    // desktop: nav[aria-label=breadcrumb] with links; phones: a nav with a list
+    return this.page.locator('nav[aria-label="breadcrumb"], .layout__content nav:has(> ol)').first();
   }
 
   get filterSidebar() {
