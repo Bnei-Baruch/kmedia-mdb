@@ -1,5 +1,4 @@
 import { clsx } from 'clsx';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
@@ -57,12 +56,6 @@ const TextListTemplate = ({ cuID, lID, withCCUInfo = false }) => {
       </div>
     </div>
   );
-};
-
-TextListTemplate.propTypes = {
-  cuID: PropTypes.string,
-  lID: PropTypes.string
-
 };
 
 export default TextListTemplate;

@@ -7,7 +7,8 @@ import { actions as settings } from './settings';
 const initialState = {
   byId: {},
   roots: [],
-  loaded: false
+  loaded: false,
+  uiLang: null
 };
 
 export const NotToFilter = [BS_TAAS];
@@ -62,6 +63,15 @@ const sourcesSlice = createSlice({
       state.byId   = setById(sources, uiLang);
       state.loaded = true;
       state.roots  = sources?.map(x => x.id) || [];
+      state.uiLang = uiLang;
+    },
+    // The tree as the server built it (server/sourcesTree.js): the same on every page, so it comes in its own,
+    // cached file instead of with each page's data.
+    hydrateSources: (state, { payload: { byId, roots, uiLang } }) => {
+      state.byId   = byId;
+      state.roots  = roots;
+      state.loaded = true;
+      state.uiLang = uiLang;
     }
   },
   extraReducers: builder => {

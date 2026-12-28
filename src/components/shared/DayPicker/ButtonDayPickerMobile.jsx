@@ -1,7 +1,6 @@
 import { faCalendarDays } from '@fortawesome/free-solid-svg-icons';
 import { clsx } from 'clsx';
 import dayjs from '../../../helpers/dayjs';
-import PropTypes from 'prop-types';
 import { useCallback, useState } from 'react';
 
 import { today } from '../../../helpers/date';
@@ -39,13 +38,6 @@ const ButtonDayPickerMobile = ({ value = null, label = '', onDayChange = noop, w
       />
     </div>
   );
-};
-
-ButtonDayPickerMobile.propTypes = {
-  value: PropTypes.instanceOf(Date),
-  label: PropTypes.string,
-  onDayChange: PropTypes.func,
-  withLabel: PropTypes.bool,
 };
 
 export default ButtonDayPickerMobile;

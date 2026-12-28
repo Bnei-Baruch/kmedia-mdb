@@ -1,5 +1,4 @@
 import { clsx } from 'clsx';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import identity from 'lodash/identity';
 import { useSelector } from 'react-redux';
@@ -130,12 +129,6 @@ const MenuItems = ({ simple = false, visible = false, onItemClick = identity }) 
       {items}
     </aside>
   );
-};
-
-MenuItems.propTypes = {
-  simple     : PropTypes.bool,
-  visible    : PropTypes.bool,
-  onItemClick: PropTypes.func
 };
 
 export default MenuItems;

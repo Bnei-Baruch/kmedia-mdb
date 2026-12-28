@@ -1,9 +1,8 @@
 /* eslint-disable quotes -- CSP tokens such as "'self'" must stay double-quoted */
 import helmet from 'helmet';
 
-// Security headers (CSP, frameguard, etc.).
 // Kept in a dedicated module so the allow-lists stay easy to review and update.
-export const securityHeaders = helmet({
+const options = {
   frameguard: false, // we want to allow embed in iframes
   dnsPrefetchControl: false, // we use dns prefetch in index.html to speed things up.
   crossOriginEmbedderPolicy: false,
@@ -98,4 +97,22 @@ export const securityHeaders = helmet({
     },
     browserSniff: false, // we're not targeting really old browsers
   },
+};
+
+const withUpgrade    = helmet(options);
+// WebKit (Safari, the iPhone e2e projects) applies upgrade-insecure-requests to http://localhost too,
+// asks for every script over https://localhost and the page stays blank. Chrome exempts localhost.
+const withoutUpgrade = helmet({
+  ...options,
+  contentSecurityPolicy: {
+    ...options.contentSecurityPolicy,
+    directives: { ...options.contentSecurityPolicy.directives, 'upgrade-insecure-requests': null },
+  },
 });
+
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1]|[\w.-]+\.localhost)(:\d+)?$/i;
+export const isLocalHost = (host = '') => LOCAL_HOST.test(host);
+
+// Security headers (CSP, frameguard, etc.); a local build leaves out upgrade-insecure-requests.
+export const securityHeaders = (req, res, next) =>
+  (isLocalHost(req.headers.host) ? withoutUpgrade : withUpgrade)(req, res, next);

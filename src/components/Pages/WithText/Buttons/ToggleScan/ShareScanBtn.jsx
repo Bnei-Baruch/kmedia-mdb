@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import CopyToClipboard from '../../../../shared/CopyToClipboard';
 import { Popover } from '@headlessui/react';
 import { useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
 import ShareBar from '../../../../Share/ShareBar';
 import { DeviceInfoContext } from '../../../../../helpers/app-contexts';
 import useStateWithCallback from '../../../../../helpers/use-state-with-callback';
 import { textPageGetUrlInfoSelector } from '../../../../../redux/selectors';
 import { POPOVER_CONFIRMATION_TIMEOUT } from '../../../../../helpers/consts';
-import ScanBtnTpl from './ScanBtnTpl';
+import { getQuery } from '../../../../../helpers/url';
 
 let timeout;
 const ShareScanBtn = () => {
@@ -22,10 +23,12 @@ const ShareScanBtn = () => {
     }
   });
 
+  const { scanPage } = getQuery(useLocation());
   let { url } = useSelector(textPageGetUrlInfoSelector);
   if (url) {
     const _url = new URL(url);
     _url.searchParams.set('scan', true);
+    if (Number(scanPage) > 1) _url.searchParams.set('scanPage', scanPage);
     url = _url.toString();
   }
 
@@ -45,11 +48,9 @@ const ShareScanBtn = () => {
 
   return (
     <Popover className="share-bar relative">
-      <Popover.Button as="div">
-        <ScanBtnTpl
-          icon="share"
-          textKey="share"
-        />
+      <Popover.Button className="scan_btn">
+        <span className="material-symbols-outlined" aria-hidden="true">share</span>
+        {t('page-with-text.buttons.web.share')}
       </Popover.Button>
       <Popover.Panel className="absolute z-10 mt-2">
         <ShareBar

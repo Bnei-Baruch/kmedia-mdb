@@ -1,5 +1,4 @@
 import { useContext, useState } from 'react';
-import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogPanel } from '@headlessui/react';
 
@@ -55,10 +54,6 @@ const BookmarkButton = ({ source, disabled }) => {
       </Dialog>
     </>
   );
-};
-
-BookmarkButton.propTypes = {
-  source: PropTypes.object.isRequired
 };
 
 export default BookmarkButton;

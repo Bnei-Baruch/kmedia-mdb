@@ -47,6 +47,18 @@ async function createServer() {
     res.status(200).send({ status: 'ok' });
   });
 
+  // The sources tree, in its own file instead of in every page (server/sourcesTree.js)
+  app.get('/sources-tree/:file', async (req, res, next) => {
+    try {
+      const { sourcesTreeFile } = isProd
+        ? await import(path.resolve(__dirname, '..', 'build/server/renderer.js'))
+        : await vite.ssrLoadModule('/server/renderer.js');
+      await sourcesTreeFile(req, res, next);
+    } catch (e) {
+      next(e);
+    }
+  });
+
   // legacy kmedia URLs -> 301 redirects to canonical links (before language redirect)
   // loaded through Vite (dev) / SSR build (prod) so its src/ imports resolve
   const { kmediaContainer, kmediaSearch } = isProd

@@ -1,16 +1,9 @@
 import { Component } from 'react';
-import PropTypes from 'prop-types';
 import logger from '../logger/logger.js';
 
 const NAMESPACE = 'ErrorBoundary';
 
 class ErrorBoundary extends Component {
-  static propTypes = {
-    children: PropTypes.oneOfType([
-      PropTypes.arrayOf(PropTypes.node),
-      PropTypes.node
-    ]).isRequired
-  };
 
   constructor(props) {
     super(props);

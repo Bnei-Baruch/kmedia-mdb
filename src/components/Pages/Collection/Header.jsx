@@ -1,7 +1,5 @@
-import PropTypes from 'prop-types';
 
 import { assetUrl } from '../../../helpers/urls';
-import * as shapes from '../../shapes';
 import CollectionLogo from '../../shared/Logo/CollectionLogo';
 import Helmets from '../../shared/Helmets';
 import { getRSSLinkByTopic } from '../../../helpers/utils';
@@ -48,11 +46,6 @@ const CollectionPageHeader = ({ collection = null }) => {
       </div>
     </div>
   );
-};
-
-CollectionPageHeader.propTypes = {
-  collection: shapes.GenericCollection,
-  namespace: PropTypes.string.isRequired,
 };
 
 export default CollectionPageHeader;

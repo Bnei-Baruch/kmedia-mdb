@@ -7,6 +7,7 @@ import { CreateAbTesting } from '../../helpers/ab-testing';
 import ClientChronicles from '../../helpers/clientChronicles';
 import { DEFAULT_UI_LANGUAGE } from '../../helpers/consts';
 import { replayEarlyClick } from '../../helpers/earlyClick';
+import { receiveSourcesTree } from '../../helpers/sourcesTree';
 import { initializeI18n } from '../../helpers/i18nnext';
 import { initKC } from '../../pkg/ksAdapter/adapter';
 import logger from '../../logger/logger.js';
@@ -30,6 +31,7 @@ async function buildApp(kcInfo = null) {
   const store = createStore(initialState, history);
   setupListeners(store.dispatch);
   store.dispatch(ssr.hydrate());
+  const sourcesReady = receiveSourcesTree(store.dispatch, window.__sources);
 
   const { initialLanguage, initialI18nStore } = window.__i18n || { initialLanguage: DEFAULT_UI_LANGUAGE, initialI18nStore: {} };
   setDayjsLocale(initialLanguage);
@@ -44,6 +46,7 @@ async function buildApp(kcInfo = null) {
 
   // Hydrate with the route's chunk already loaded — see lazyPreload in routes.jsx.
   await preloadRoute(window.location.pathname).catch(err => logger.error(NAMESPACE, 'preloadRoute', err));
+  await sourcesReady;
 
   hydrateRoot(
     document.getElementById('root'),

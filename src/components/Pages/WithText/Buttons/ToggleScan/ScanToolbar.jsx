@@ -1,41 +1,17 @@
-import { useState, useEffect } from 'react';
-import AddScanBookmarkBtn from './AddScanBookmarkBtn';
-import DownloadScanBtn from './DownloadScanBtn';
-import ScanZoom from './ScanZoom';
-import ShareScanBtn from './ShareScanBtn';
-import ScanBtnTpl from './ScanBtnTpl';
 import { useTranslation } from 'react-i18next';
 
-const ScanToolbar = ({ numPages, page = 1, goToPage, close }) => {
-  const [inputValue, setInputValue] = useState(page);
-  const { t }                       = useTranslation();
+import PdfPager from '../../../../shared/PDF/PdfPager';
+import AddScanBookmarkBtn from './AddScanBookmarkBtn';
+import DownloadScanBtn from './DownloadScanBtn';
+import ScanBtnTpl from './ScanBtnTpl';
+import ScanZoom from './ScanZoom';
+import ShareScanBtn from './ShareScanBtn';
 
-  useEffect(() => {
-    setInputValue('');
-  }, [page]);
-
-  const onKeyDown = e => {
-    if (e.keyCode === 13) {
-      handleSubmit();
-      setInputValue(null);
-    }
-  };
-
-  const handleSubmit = () => {
-    let val = inputValue;
-    if (val > numPages)
-      val = numPages;
-    else if (val < 0)
-      val = 0;
-
-    goToPage(val);
-  };
-
-  const handleChange = ({ currentTarget: { value } }) => setInputValue(parseInt(value));
+const ScanToolbar = ({ numPages, page, goToPage, close }) => {
+  const { t } = useTranslation();
 
   return (
     <div className="text__scan_toolbar">
-
       <div className="btn_group">
         <DownloadScanBtn/>
         <div className="divider"></div>
@@ -43,14 +19,7 @@ const ScanToolbar = ({ numPages, page = 1, goToPage, close }) => {
         <div className="divider"></div>
         <ShareScanBtn/>
       </div>
-      <div className="pdf_input_wrapper">
-        <input
-          value={inputValue}
-          onChange={handleChange}
-          placeholder={`${page}/${numPages}`}
-          onKeyDown={onKeyDown}
-        />
-      </div>
+      <PdfPager page={page} last={numPages} onPage={goToPage} withButtons={false}/>
       <div className="btn_group">
         <ScanZoom/>
         <ScanBtnTpl

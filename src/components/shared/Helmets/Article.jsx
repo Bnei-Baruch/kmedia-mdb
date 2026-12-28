@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Helmet } from './helmetESM';
 
 import { isEmpty } from '../../../helpers/utils';
@@ -24,12 +23,6 @@ const Article = props => {
       {tags.map(tag => <meta property="article:tag" key={tag} content={tag} />)}
     </Helmet>
   );
-};
-
-Article.propTypes = {
-  publishedTime: PropTypes.string,
-  tags: PropTypes.arrayOf(PropTypes.string),
-  section: PropTypes.string, // A high-level section name. E.g. Technology
 };
 
 export default Article;

@@ -1,4 +1,3 @@
-import * as shapes from '../../shapes';
 import { formatError } from '../../../helpers/utils';
 import { ErrorSplash, FrownSplash, LoadingSplash } from '../Splash/Splash';
 import { useTranslation } from 'react-i18next';
@@ -33,9 +32,5 @@ const WipErr = ({ wip = false, err = null }) => {
   return null;
 };
 
-WipErr.propTypes = {
-  wip: shapes.WIP,
-  err: shapes.Error,
-};
 export const getWipErr = (wip, err) => wip || err ? <WipErr wip={wip} err={err} /> : null;
 export default WipErr;

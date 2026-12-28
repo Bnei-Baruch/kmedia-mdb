@@ -9,8 +9,7 @@ import NoteMarks from '../Notes/NoteMarks';
 import ContentHtml from './ContentHtml';
 import { useLabels } from '../hooks/useLabels';
 import LabelMarks from '../Labels/LabelMarks';
-import PDF from '../../../shared/PDF/PDF';
-import { startsFrom } from '../../../shared/PDF/helper';
+import TaasBook from '../../../shared/PDF/TaasBook';
 import { physicalFile, isEmpty } from '../../../../helpers/utils';
 import {
   textPageGetSettings,
@@ -76,10 +75,7 @@ const TextContentWeb = ({ playerPage }) => {
       <div className={clsx('font_settings text__content', { 'text_pdf': !!pdf })}>
         {
           pdf ? (
-            <PDF
-              pdfFile={physicalFile(pdf)}
-              startsFrom={startsFrom(subject.id) || 1}
-            />
+            <TaasBook file={physicalFile(pdf)} uid={subject.id}/>
           ) : (
             <div ref={handleDataRef} className="position_relative">
               <ContentHtml labels={labels}/>

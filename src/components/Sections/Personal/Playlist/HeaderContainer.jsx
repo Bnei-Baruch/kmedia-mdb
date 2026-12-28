@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
 
 import { editMy, removeMy } from '../../../../redux/modules/my';
 import { MY_NAMESPACE_PLAYLISTS } from '../../../../helpers/consts';
@@ -33,10 +32,6 @@ const PlaylistHeaderContainer = ({ playlist }) => {
     playlist
   };
   return isMobile ? <PlaylistHeaderMobile {...props} /> : <PlaylistHeader {...props} />;
-};
-
-PlaylistHeaderContainer.propTypes = {
-  playlist: PropTypes.object.isRequired
 };
 
 export default PlaylistHeaderContainer;

@@ -6,7 +6,6 @@ import { actions, addMy, loadMy, loadReactionsCount, removeMy } from '../../../.
 import { MY_NAMESPACE_REACTIONS, MY_REACTION_KINDS } from '../../../../../helpers/consts';
 import { getMyItemKey } from '../../../../../helpers/my';
 import SubscribeBtn from '../../../../shared/SubscribeBtn';
-import * as shapes from '../../../../shapes';
 import NeedToLogin from '../../../../Sections/Personal/NeedToLogin';
 import { TaggingBtn } from './TaggingBtn';
 import { ToPlaylistBtn } from './ToPlaylistBtn';
@@ -106,10 +105,6 @@ const PersonalInfo = ({ collection }) => {
       </div>
     </>
   );
-};
-
-PersonalInfo.propTypes = {
-  collection: shapes.Collection
 };
 
 export default PersonalInfo;
