@@ -21,3 +21,4 @@
 @.claude/upgrade_dep.md
 @.claude/e2e.md
 @.claude/design-compare.md
+@.claude/lighthouse.md
