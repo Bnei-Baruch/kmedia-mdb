@@ -78,6 +78,7 @@ const chronicles = createSlice({
       .addCase(player.playerToggleMute, state => void (state.event = 'mute-unmute'))
 
       // AI (reasoning) search: a delivered result, a cancel and a failure.
+      .addCase(search.reasoningStarted, onAction)
       .addCase(search.reasoningSearchSuccess, onAction)
       .addCase(search.reasoningCanceled, onAction)
       .addCase(search.reasoningFailure, onAction)

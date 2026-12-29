@@ -41,6 +41,7 @@ const initialState = {
     previousSearches: [],
     status          : null,
     requestKind     : null,
+    finishedEarly   : false,
     wip             : false
   }
 };
@@ -59,8 +60,9 @@ const searchSlice = createSlice({
         r.previousSearches = [];
       }
 
-      r.requestKind = payload?.requestKind || 'initial';
-      r.status      = {
+      r.requestKind   = payload?.requestKind || 'initial';
+      r.finishedEarly = false;
+      r.status        = {
         session_id: payload?.sessionId,
         state     : 'pending',
         phase     : 'pending',
@@ -68,7 +70,10 @@ const searchSlice = createSlice({
         query     : payload?.query
       };
     },
-    reasoningCanceled: state => {
+    // Only for Chronicles: the backend started the run.
+    reasoningStarted      : () => {},
+    reasoningFinishPressed: state => void (state.reasoning.finishedEarly = true),
+    reasoningCanceled     : state => {
       const r  = state.reasoning;
       r.wip    = false;
       r.status = { ...r.status, state: 'canceled', phase: 'canceled', done: true };

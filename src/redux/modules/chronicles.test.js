@@ -7,6 +7,7 @@ describe('chronicles slice', () => {
   const initial = reducer(undefined, { type: '@@init' });
 
   test.each([
+    ['a started AI run', search.reasoningStarted({ sessionId: 's1' })],
     ['a delivered AI run', search.reasoningSearchSuccess({ searchResults: { session_id: 's1' }, query: 'q', requestKind: 'initial' })],
     ['a canceled AI run', search.reasoningCanceled({ sessionId: 's1' })],
     ['a failed AI run', search.reasoningFailure({ sessionId: 's1' })]

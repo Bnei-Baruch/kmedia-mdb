@@ -360,4 +360,173 @@ describe('agentic search', () => {
     expect(requestsTo('cancel')[0].body).toEqual({ session_id: 's1' });
     expect(urlQuery(history).session_id).toBeUndefined();
   });
+
+  describe('what Chronicles gets', () => {
+    // Every action the chronicles slice forwards, as [type, payload].
+    const recordActions = store => {
+      const sent = [];
+      let count  = store.getState().chronicles.actionsCount;
+      store.subscribe(() => {
+        const { actionsCount, lastAction } = store.getState().chronicles;
+        if (actionsCount !== count) {
+          count = actionsCount;
+          sent.push([lastAction.type.replace('search/', ''), lastAction.payload]);
+        }
+      });
+      return sent;
+    };
+
+    const running = sessionId => ({ session_id: sessionId, state: 'running', phase: 'thinking', done: false });
+    const search  = (query, extra) => agenticSearch({ query, searchType: SEARCH_TYPES.AGENTIC_RAPID, ...extra });
+
+    it('a run: started, then the result', async () => {
+      server = mockServer([
+        [/reasoning\/cache/, { cache_hit: false }],
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, completed('s1')],
+        [/reasoning\/result/, resultFor('s1', 'love')]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('love'));
+      await waitFor(store, s => s.search.reasoning.result);
+
+      expect(sent).toMatchObject([
+        ['reasoningStarted', { sessionId: 's1', query: 'love', requestKind: 'initial', searchType: SEARCH_TYPES.AGENTIC_RAPID }],
+        ['reasoningSearchSuccess', { finishedEarly: false, restored: false }]
+      ]);
+    });
+
+    it('a cached answer has no started event', async () => {
+      server = mockServer([
+        [/reasoning\/cache/, { cache_hit: true, session_id: 'cached' }],
+        [/reasoning\/result/, resultFor('cached', 'love')]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('love'));
+
+      expect(sent.map(([type]) => type)).toEqual(['reasoningSearchSuccess']);
+    });
+
+    it.each([
+      ['a new run', { cache_hit: false }],
+      ['a cached answer', { cache_hit: true, session_id: 'new' }]
+    ])('a running search replaced by %s is canceled', async (_, cache) => {
+      server = mockServer([
+        [/reasoning\/cache/, (url, { body }) => (body.q === 'old' ? { cache_hit: false } : cache)],
+        [/reasoning\/start/, (url, { body }) => ({ session_id: body.q })],
+        [/reasoning\/status\?session_id=old/, running('old')],
+        [/reasoning\/status\?session_id=new/, completed('new')],
+        [/reasoning\/result/, resultFor('new', 'new')],
+        [/reasoning\/cancel/, {}]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('old'));
+      await store.dispatch(search('new'));
+      await waitFor(store, s => s.search.reasoning.result);
+
+      expect(sent.filter(([type]) => type === 'reasoningCanceled'))
+        .toEqual([['reasoningCanceled', { sessionId: 'old', query: 'old', requestKind: 'initial' }]]);
+      expect(sent.at(-1)[0]).toBe('reasoningSearchSuccess');
+      expect(reasoning(store).result.session_id).toBe('new');
+    });
+
+    it('a run that ended while the new search checked the cache is not canceled', async () => {
+      let releaseCache;
+      let oldStatus = running('old');
+      server        = mockServer([
+        [/reasoning\/cache/, (url, { body }) => (body.q === 'old' ? { cache_hit: false } : new Promise(r => {
+          releaseCache = () => r({ cache_hit: false });
+        }))],
+        [/reasoning\/start/, (url, { body }) => ({ session_id: body.q })],
+        [/reasoning\/status\?session_id=old/, () => oldStatus],
+        [/reasoning\/status\?session_id=new/, completed('new')],
+        [/reasoning\/result\?session_id=old/, resultFor('old', 'old')],
+        [/reasoning\/result\?session_id=new/, resultFor('new', 'new')]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('old'));
+      const newer = store.dispatch(search('new'));
+      oldStatus   = completed('old');
+      await waitFor(store, s => s.search.reasoning.result?.session_id === 'old');
+      releaseCache();
+      await newer;
+      await waitFor(store, s => s.search.reasoning.result?.session_id === 'new');
+
+      expect(sent.map(([type]) => type))
+        .toEqual(['reasoningStarted', 'reasoningSearchSuccess', 'reasoningStarted', 'reasoningSearchSuccess']);
+    });
+
+    it('a failed follow-up says so', async () => {
+      server = mockServer([[/reasoning\/start/, reply(409, { error: 'busy' })]]);
+      const { store } = makeStore();
+      store.dispatch(actions.reasoningSearchStart({ query: 'love' }));
+      store.dispatch(actions.reasoningSearchSuccess({ searchResults: resultFor('s1', 'love'), query: 'love' }));
+      const sent = recordActions(store);
+
+      await store.dispatch(search('love', { followupQuery: 'and peace?' }));
+
+      expect(sent).toEqual([
+        ['reasoningFailure', { sessionId: 's1', query: 'and peace?', requestKind: 'followup', restored: false }]
+      ]);
+    });
+
+    it('a failed restore says so', async () => {
+      server = mockServer([
+        [/reasoning\/status/, completed('url-session')],
+        [/reasoning\/result/, reply(422, { error: 'no result' })]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('love', { restoreSessionId: 'url-session' }));
+
+      expect(sent).toEqual([
+        ['reasoningFailure', { sessionId: 'url-session', query: 'love', requestKind: 'initial', restored: true }]
+      ]);
+    });
+
+    it('finish now marks the run, also when the polling delivers the result', async () => {
+      let status = running('s1');
+      server     = mockServer([
+        [/reasoning\/cache/, { cache_hit: false }],
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, () => status],
+        [/reasoning\/finish-now/, () => {
+          status = completed('s1');
+          return new Promise(() => {});
+        }],
+        [/reasoning\/result/, resultFor('s1', 'love')]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('love'));
+      store.dispatch(finishAgenticSearchNow(SEARCH_TYPES.AGENTIC));
+      await waitFor(store, s => s.search.reasoning.result);
+
+      expect(sent.at(-1)).toMatchObject(['reasoningSearchSuccess', { finishedEarly: true }]);
+      store.dispatch(actions.reasoningSearchStart({ query: 'next' }));
+      expect(reasoning(store).finishedEarly).toBe(false);
+    });
+
+    it('a cancel whose request fails is logged once, and the error is shown', async () => {
+      server = mockServer([[/reasoning\/cancel/, reply(500, { error: 'boom' })]]);
+      const { store } = makeStore();
+      store.dispatch(actions.reasoningSearchStart({ sessionId: 's1', query: 'love' }));
+      const sent = recordActions(store);
+
+      await store.dispatch(cancelAgenticSearch());
+
+      expect(sent).toEqual([['reasoningCanceled', { sessionId: 's1', query: 'love', requestKind: 'initial' }]]);
+      expect(reasoning(store)).toMatchObject({ wip: false, status: { state: 'failed', message: 'boom' } });
+    });
+  });
 });
