@@ -42,6 +42,7 @@ const initialState = {
     status          : null,
     requestKind     : null,
     finishedEarly   : false,
+    runId           : 0,
     wip             : false
   }
 };
@@ -55,6 +56,7 @@ const searchSlice = createSlice({
     reasoningSearchStart: (state, { payload } = {}) => {
       const r = state.reasoning;
       r.wip   = true;
+      r.runId += 1;   // follow-ups share a session_id, not a run
       if (!payload?.keepResult) {
         r.result           = null;
         r.previousSearches = [];

@@ -1,6 +1,6 @@
 
 import { getQuery, toSearch } from '../../helpers/url';
-import { actions, isAgenticSearchType, SEARCH_TYPES, selectors } from '../modules/search';
+import { actions, isAgenticSearchType, SEARCH_TYPES } from '../modules/search';
 import { settingsGetUILangSelector } from '../selectors';
 import { searchApi } from './search';
 
@@ -37,8 +37,7 @@ const combineFollowupQuery = (originalQuery, followupQuery) => [originalQuery, f
 
 export const sameSearchQuery = (a, b) => (a || '').trim() === (b || '').trim();
 
-const reasoningState  = getState => getState().search.reasoning;
-const reasoningStatus = getState => selectors.getReasoningStatus(getState().search);
+const reasoningState = getState => getState().search.reasoning;
 
 // What Chronicles logs about the run in the store.
 const currentRun = getState => {
@@ -46,7 +45,10 @@ const currentRun = getState => {
   return { sessionId: status?.session_id, query: status?.query, requestKind };
 };
 
-const isRunning = (getState, sessionId) => reasoningState(getState).wip && reasoningStatus(getState)?.session_id === sessionId;
+const isRunning = (getState, runId) => {
+  const { wip, runId: current } = reasoningState(getState);
+  return wip && current === runId;
+};
 
 const reasoningErrorMessage = err => {
   if (isConnectionRefused(err)) {
@@ -174,31 +176,17 @@ export const recoverFollowupRequest = async (dispatch, { originalQuery, followup
   };
 };
 
-// Polls until the session is done; null when another session took over.
-const pollReasoningStatus = async (dispatch, getState, sessionId) => {
-  for (;;) {
-    const current = reasoningStatus(getState);
-    if (current?.session_id !== sessionId) {
-      return null;
-    }
-
-    if (reasoningStatusTerminal(current)) {
-      return current;
-    }
-
+// Polls until the run is done; null when it was canceled, delivered or replaced meanwhile.
+const pollReasoningStatus = async (dispatch, getState, sessionId, runId) => {
+  while (isRunning(getState, runId)) {
     // Polling: each request waits for the one before.
     // eslint-disable-next-line no-await-in-loop
     const status = await fetchReasoningStatus(dispatch, sessionId);
+    if (!isRunning(getState, runId)) {
+      return null;
+    }
+
     if (status) {
-      const next = reasoningStatus(getState);
-      if (next?.session_id !== sessionId) {
-        return null;
-      }
-
-      if (reasoningStatusTerminal(next)) {
-        return next;
-      }
-
       // Canceled: elsewhere, e.g. in another tab.
       dispatch(reasoningStatusCanceled(status)
         ? actions.reasoningCanceled(currentRun(getState))
@@ -212,17 +200,16 @@ const pollReasoningStatus = async (dispatch, getState, sessionId) => {
     // eslint-disable-next-line no-await-in-loop
     await delay(timing.statusPollIntervalMs);
   }
+
+  return null;
 };
 
 // stale: a newer search started (it may not have reached the store yet).
 // restored: the session came from the url (a reload, a shared link) already done. One still running is not
 // restored: its answer was not logged yet.
 const fetchReasoningResult = async (dispatch, getState, sessionId, query, searchType, stale = () => false, restored = false) => {
-  if (stale() || reasoningStatus(getState)?.session_id !== sessionId) {
-    return;
-  }
-
-  const data = await request(dispatch, 'reasoningResult', sessionId);
+  const { runId } = reasoningState(getState);
+  const data      = await request(dispatch, 'reasoningResult', sessionId);
   if (stale()) {
     return;
   }
@@ -233,7 +220,7 @@ const fetchReasoningResult = async (dispatch, getState, sessionId, query, search
 
   // !wip: the result is already in (finish-now and the polling both fetch it),
   // or the run was canceled or failed meanwhile.
-  if (!isRunning(getState, sessionId)) {
+  if (!isRunning(getState, runId)) {
     return;
   }
 
@@ -243,31 +230,31 @@ const fetchReasoningResult = async (dispatch, getState, sessionId, query, search
 };
 
 // Only the run in progress can fail: not one that was delivered, canceled or replaced meanwhile.
-const reportFailure = (dispatch, getState, sessionId, err, restored = false) => {
-  if (!isRunning(getState, sessionId)) {
+const reportFailure = (dispatch, getState, runId, err, restored = false) => {
+  if (!isRunning(getState, runId)) {
     return;
   }
 
-  dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(sessionId, err, responseStatus(err))));
+  dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(currentRun(getState).sessionId, err, responseStatus(err))));
   // The payload is for Chronicles: it logs the failed run.
   dispatch(actions.reasoningFailure({ ...currentRun(getState), restored }));
 };
 
 // A new search replaces the running one: Chronicles logs the old run as canceled,
 // unless it ended while the new search was checking the cache.
-const cancelReplacedRun = (dispatch, getState, sessionId) => {
-  if (sessionId && isRunning(getState, sessionId)) {
+const cancelReplacedRun = (dispatch, getState, runId) => {
+  if (currentRun(getState).sessionId && isRunning(getState, runId)) {
     dispatch(actions.reasoningCanceled(currentRun(getState)));
   }
 };
 
 // Polls a started session to its result. Runs on its own: a newer search
-// doesn't stop it, it stops when the store moves to another session.
+// doesn't stop it, it stops when another run is in the store.
 const runReasoningSession = async (dispatch, getState, sessionId, query, searchType) => {
+  const { runId } = reasoningState(getState);
   try {
-    const finalStatus = await pollReasoningStatus(dispatch, getState, sessionId);
-    // Not running: canceled, replaced, or finish-now already delivered it.
-    if (!isRunning(getState, sessionId)) {
+    const finalStatus = await pollReasoningStatus(dispatch, getState, sessionId, runId);
+    if (!isRunning(getState, runId)) {
       return;
     }
 
@@ -277,7 +264,7 @@ const runReasoningSession = async (dispatch, getState, sessionId, query, searchT
 
     await fetchReasoningResult(dispatch, getState, sessionId, query, searchType);
   } catch (err) {
-    reportFailure(dispatch, getState, sessionId, err);
+    reportFailure(dispatch, getState, runId, err);
   }
 };
 
@@ -296,9 +283,11 @@ let latestRun = 0;
 export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSessionId }) => async (dispatch, getState) => {
   const run      = ++latestRun;
   const stale    = () => run !== latestRun;
+  // Once the run is in the store the user can cancel it, also before /start answers.
+  const stopped  = () => stale() || !reasoningState(getState).wip;
   const isFollowup = followupQuery !== undefined;
   const uiLang   = settingsGetUILangSelector(getState());
-  const { result: previousResult, previousSearches, status: previousStatus } = reasoningState(getState);
+  const { result: previousResult, previousSearches, status: previousStatus, runId: previousRunId } = reasoningState(getState);
 
   const sessionIdFromPrevious = previousResult?.session_id;
   const runningSessionId      = !reasoningStatusTerminal(previousStatus) ? previousStatus?.session_id : null;
@@ -329,17 +318,17 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
   try {
     if (restoreSessionId && !isFollowup) {
       if (runningSessionId !== restoreSessionId) {
-        cancelReplacedRun(dispatch, getState, runningSessionId);
+        cancelReplacedRun(dispatch, getState, previousRunId);
       }
 
       dispatch(actions.reasoningSearchStart({ sessionId: restoreSessionId, query: resultQuery }));
       const status = await fetchReasoningStatus(dispatch, restoreSessionId);
-      if (stale()) {
+      if (stopped()) {
         return;
       }
 
-      // Url sessions expire on the backend: a 404 starts the search over.
-      if (status && !isNotFound(status)) {
+      // Url sessions expire on the backend: a 404 starts the search over, and so does a canceled one.
+      if (status && !isNotFound(status) && !reasoningStatusCanceled(status)) {
         dispatch(actions.reasoningStatusUpdate(status));
         if (reasoningStatusCompleted(status)) {
           try {
@@ -352,7 +341,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
           }
         }
 
-        if (!reasoningStatusFailed(status) && !reasoningStatusCanceled(status)) {
+        if (!reasoningStatusFailed(status)) {
           runReasoningSession(dispatch, getState, restoreSessionId, query, searchType);
           return;
         }
@@ -369,7 +358,8 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
         cacheData = null;
       }
 
-      if (stale()) {
+      // Only a restore is in the store by now.
+      if (restoreSessionId ? stopped() : stale()) {
         return;
       }
 
@@ -378,7 +368,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
         if (runningSessionId && runningSessionId !== cacheSessionId) {
           // Best effort: the cached result is good either way.
           request(dispatch, 'reasoningCancel', runningSessionId).catch(() => null);
-          cancelReplacedRun(dispatch, getState, runningSessionId);
+          cancelReplacedRun(dispatch, getState, previousRunId);
         }
 
         dispatch(actions.reasoningSearchStart({ sessionId: cacheSessionId, query: resultQuery }));
@@ -388,7 +378,10 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
       }
     }
 
-    cancelReplacedRun(dispatch, getState, req.cancel_session_id);
+    if (!isFollowup) {
+      cancelReplacedRun(dispatch, getState, previousRunId);
+    }
+
     dispatch(actions.reasoningSearchStart({
       keepResult : isFollowup,
       sessionId  : req.session_id,
@@ -396,8 +389,6 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
       query      : resultQuery
     }));
 
-    // A follow-up has its session from the start, so it can be canceled before /start answers.
-    const stopped = () => stale() || !reasoningState(getState).wip;
     let startData;
     try {
       startData = await request(dispatch, 'reasoningStart', req);
@@ -447,20 +438,21 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
     runReasoningSession(dispatch, getState, sessionId, resultQuery, searchType);
   } catch (err) {
     if (!stale()) {
-      const sessionId = reasoningStatus(getState)?.session_id;
-      reportFailure(dispatch, getState, sessionId, err, !!restoreSessionId && sessionId === restoreSessionId);
+      const { runId, status } = reasoningState(getState);
+      reportFailure(dispatch, getState, runId, err, !!restoreSessionId && status?.session_id === restoreSessionId);
     }
   }
 };
 
 export const cancelAgenticSearch = () => async (dispatch, getState) => {
-  const sessionId = reasoningStatus(getState)?.session_id;
+  const { status, runId } = reasoningState(getState);
+  const sessionId         = status?.session_id;
   if (!sessionId) {
     return;
   }
 
-  // The request may end after a newer search, or a follow-up on the same session, started.
-  const stillCanceled = () => !reasoningState(getState).wip && reasoningStatus(getState)?.session_id === sessionId;
+  // The request may end after a newer search or follow-up started.
+  const stillCanceled = () => reasoningState(getState).runId === runId;
 
   // Shown at once; the polling sees it and stops.
   // The payload is for Chronicles: it logs the canceled run.
@@ -480,8 +472,8 @@ export const cancelAgenticSearch = () => async (dispatch, getState) => {
 
 // Ends the session with the draft result it has so far.
 export const finishAgenticSearchNow = searchType => async (dispatch, getState, { history }) => {
-  const status    = reasoningStatus(getState);
-  const sessionId = status?.session_id;
+  const { status, runId } = reasoningState(getState);
+  const sessionId         = status?.session_id;
   if (!sessionId) {
     return;
   }
@@ -494,10 +486,14 @@ export const finishAgenticSearchNow = searchType => async (dispatch, getState, {
       throw buildReasoningError(data?.error || 'Reasoning search draft result is not ready');
     }
 
+    if (!isRunning(getState, runId)) {
+      return;
+    }
+
     const { result } = reasoningState(getState);
     const query      = status.query || result?.display_query || result?.query || getQuery(history.location).q;
     await fetchReasoningResult(dispatch, getState, sessionId, query, searchType);
   } catch (err) {
-    reportFailure(dispatch, getState, sessionId, err);
+    reportFailure(dispatch, getState, runId, err);
   }
 };
