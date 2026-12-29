@@ -551,7 +551,10 @@ describe('agentic search', () => {
       expect(sent.map(([type]) => type)).toEqual(['reasoningStarted', 'reasoningCanceled']);
     });
 
-    it('a cancel that succeeds late keeps the next search in the url', async () => {
+    it.each([
+      ['search', 'new'],
+      ['follow-up', 'old']
+    ])('a cancel that succeeds late keeps the next %s in the url', async (_, sessionId) => {
       let endCancel;
       server = mockServer([
         [/reasoning\/cancel/, () => new Promise(r => {
@@ -563,11 +566,12 @@ describe('agentic search', () => {
 
       const canceling = store.dispatch(cancelAgenticSearch());
       await waitFor(store, () => endCancel);
-      history.replace('/en/search?q=love&search_type=agentic&session_id=new');
+      store.dispatch(actions.reasoningSearchStart({ sessionId, query: 'next' }));
+      history.replace(`/en/search?q=love&search_type=agentic&session_id=${sessionId}`);
       endCancel();
       await canceling;
 
-      expect(urlQuery(history).session_id).toBe('new');
+      expect(urlQuery(history).session_id).toBe(sessionId);
     });
 
     it('a cancel that fails late does not touch the next search', async () => {

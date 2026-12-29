@@ -199,11 +199,10 @@ const pollReasoningStatus = async (dispatch, getState, sessionId) => {
         return next;
       }
 
-      dispatch(actions.reasoningStatusUpdate(status));
-      if (reasoningStatusCanceled(status)) {
-        // Canceled elsewhere, e.g. in another tab.
-        dispatch(actions.reasoningCanceled(currentRun(getState)));
-      }
+      // Canceled: elsewhere, e.g. in another tab.
+      dispatch(reasoningStatusCanceled(status)
+        ? actions.reasoningCanceled(currentRun(getState))
+        : actions.reasoningStatusUpdate(status));
 
       if (reasoningStatusTerminal(status)) {
         return status;
@@ -454,26 +453,26 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
   }
 };
 
-export const cancelAgenticSearch = () => async (dispatch, getState, { history }) => {
+export const cancelAgenticSearch = () => async (dispatch, getState) => {
   const sessionId = reasoningStatus(getState)?.session_id;
   if (!sessionId) {
     return;
   }
+
+  // The request may end after a newer search, or a follow-up on the same session, started.
+  const stillCanceled = () => !reasoningState(getState).wip && reasoningStatus(getState)?.session_id === sessionId;
 
   // Shown at once; the polling sees it and stops.
   // The payload is for Chronicles: it logs the canceled run.
   dispatch(actions.reasoningCanceled(currentRun(getState)));
   try {
     await request(dispatch, 'reasoningCancel', sessionId);
-    // A newer search may have put its own session there.
-    if (getQuery(history.location).session_id === sessionId) {
+    if (stillCanceled()) {
       dispatch(setUrlSession(null));
     }
   } catch (err) {
     // Shows the error only: Chronicles already has the run as canceled.
-    // Not over a newer search, or a follow-up on the same session.
-    const { status, wip } = reasoningState(getState);
-    if (!wip && status?.session_id === sessionId) {
+    if (stillCanceled()) {
       dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(sessionId, err, responseStatus(err))));
     }
   }
