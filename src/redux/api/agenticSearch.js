@@ -46,6 +46,8 @@ const currentRun = getState => {
   return { sessionId: status?.session_id, query: status?.query, requestKind };
 };
 
+const isRunning = (getState, sessionId) => reasoningState(getState).wip && reasoningStatus(getState)?.session_id === sessionId;
+
 const reasoningErrorMessage = err => {
   if (isConnectionRefused(err)) {
     return connectionRefusedMessage;
@@ -226,7 +228,7 @@ const fetchReasoningResult = async (dispatch, getState, sessionId, query, search
 
   // !wip: the result is already in (finish-now and the polling both fetch it),
   // or the run was canceled or failed meanwhile.
-  if (reasoningStatus(getState)?.session_id !== sessionId || !reasoningState(getState).wip) {
+  if (!isRunning(getState, sessionId)) {
     return;
   }
 
@@ -235,7 +237,12 @@ const fetchReasoningResult = async (dispatch, getState, sessionId, query, search
   dispatch(actions.reasoningSearchSuccess({ searchResults: data, query, searchType, requestKind, restored, finishedEarly }));
 };
 
+// Only the run in progress can fail: not one that was delivered, canceled or replaced meanwhile.
 const reportFailure = (dispatch, getState, sessionId, err, restored = false) => {
+  if (!isRunning(getState, sessionId)) {
+    return;
+  }
+
   dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(sessionId, err, responseStatus(err))));
   // The payload is for Chronicles: it logs the failed run.
   dispatch(actions.reasoningFailure({ ...currentRun(getState), restored }));
@@ -244,7 +251,7 @@ const reportFailure = (dispatch, getState, sessionId, err, restored = false) => 
 // A new search replaces the running one: Chronicles logs the old run as canceled,
 // unless it ended while the new search was checking the cache.
 const cancelReplacedRun = (dispatch, getState, sessionId) => {
-  if (sessionId && reasoningState(getState).wip && reasoningStatus(getState)?.session_id === sessionId) {
+  if (sessionId && isRunning(getState, sessionId)) {
     dispatch(actions.reasoningCanceled(currentRun(getState)));
   }
 };
@@ -254,12 +261,8 @@ const cancelReplacedRun = (dispatch, getState, sessionId) => {
 const runReasoningSession = async (dispatch, getState, sessionId, query, searchType) => {
   try {
     const finalStatus = await pollReasoningStatus(dispatch, getState, sessionId);
-    if (!finalStatus || reasoningStatusCanceled(finalStatus)) {
-      return;
-    }
-
-    const { result, wip } = reasoningState(getState);
-    if (!wip && result?.session_id === sessionId) {
+    // Not running: canceled, or finish-now already delivered it.
+    if (!finalStatus || !isRunning(getState, sessionId)) {
       return;
     }
 
@@ -269,9 +272,7 @@ const runReasoningSession = async (dispatch, getState, sessionId, query, searchT
 
     await fetchReasoningResult(dispatch, getState, sessionId, query, searchType);
   } catch (err) {
-    if (reasoningStatus(getState)?.session_id === sessionId) {
-      reportFailure(dispatch, getState, sessionId, err);
-    }
+    reportFailure(dispatch, getState, sessionId, err);
   }
 };
 
@@ -381,7 +382,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
     cancelReplacedRun(dispatch, getState, req.cancel_session_id);
     dispatch(actions.reasoningSearchStart({
       keepResult : isFollowup,
-      sessionId  : sessionIdFromPrevious,
+      sessionId  : req.session_id,
       requestKind: isFollowup ? 'followup' : 'initial',
       query      : resultQuery
     }));
@@ -455,7 +456,9 @@ export const cancelAgenticSearch = () => async (dispatch, getState) => {
     dispatch(setUrlSession(null));
   } catch (err) {
     // Shows the error only: Chronicles already has the run as canceled.
-    dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(sessionId, err, responseStatus(err))));
+    if (reasoningStatus(getState)?.session_id === sessionId) {
+      dispatch(actions.reasoningStatusUpdate(failedReasoningStatus(sessionId, err, responseStatus(err))));
+    }
   }
 };
 

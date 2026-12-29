@@ -518,15 +518,90 @@ describe('agentic search', () => {
     });
 
     it('a cancel whose request fails is logged once, and the error is shown', async () => {
-      server = mockServer([[/reasoning\/cancel/, reply(500, { error: 'boom' })]]);
+      server = mockServer([
+        [/reasoning\/cache/, { cache_hit: false }],
+        [/reasoning\/start/, { session_id: 's1' }],
+        [/reasoning\/status/, running('s1')],
+        [/reasoning\/cancel/, reply(500, { error: 'boom' })]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('love'));
+      await store.dispatch(cancelAgenticSearch());
+      await new Promise(r => setTimeout(r, 20));   // the polling wakes up
+
+      expect(sent.map(([type]) => type)).toEqual(['reasoningStarted', 'reasoningCanceled']);
+      expect(sent[1][1]).toEqual({ sessionId: 's1', query: 'love', requestKind: 'initial' });
+      expect(reasoning(store)).toMatchObject({ wip: false, status: { state: 'failed', message: 'boom' } });
+    });
+
+    it('a cancel that fails late does not touch the next search', async () => {
+      let failCancel;
+      server = mockServer([
+        [/reasoning\/cancel/, () => new Promise(r => {
+          failCancel = () => r(reply(500, { error: 'boom' }));
+        })]
+      ]);
+      const { store } = makeStore();
+      store.dispatch(actions.reasoningSearchStart({ sessionId: 'old', query: 'old' }));
+
+      const canceling = store.dispatch(cancelAgenticSearch());
+      await waitFor(store, () => failCancel);
+      store.dispatch(actions.reasoningSearchStart({ sessionId: 'new', query: 'new' }));
+      failCancel();
+      await canceling;
+
+      expect(reasoning(store)).toMatchObject({ wip: true, status: { session_id: 'new', state: 'pending' } });
+    });
+
+    it('a finish-now that fails after the result is in changes nothing', async () => {
+      let failFinish;
+      server = mockServer([
+        [/reasoning\/finish-now/, () => new Promise(r => {
+          failFinish = () => r(reply(409, { error: 'done' }));
+        })]
+      ]);
       const { store } = makeStore();
       store.dispatch(actions.reasoningSearchStart({ sessionId: 's1', query: 'love' }));
       const sent = recordActions(store);
 
-      await store.dispatch(cancelAgenticSearch());
+      const finishing = store.dispatch(finishAgenticSearchNow(SEARCH_TYPES.AGENTIC));
+      await waitFor(store, () => failFinish);
+      store.dispatch(actions.reasoningSearchSuccess({ searchResults: resultFor('s1', 'love'), query: 'love' }));
+      failFinish();
+      await finishing;
 
-      expect(sent).toEqual([['reasoningCanceled', { sessionId: 's1', query: 'love', requestKind: 'initial' }]]);
-      expect(reasoning(store)).toMatchObject({ wip: false, status: { state: 'failed', message: 'boom' } });
+      expect(sent.map(([type]) => type)).toEqual(['reasoningSearchSuccess']);
+      expect(reasoning(store).status.state).toBe('completed');
+    });
+
+    it('a search replaced before it got its session does not cancel the earlier, completed one', async () => {
+      let releaseStart;
+      server = mockServer([
+        [/reasoning\/cache/, { cache_hit: false }],
+        [/reasoning\/start/, (url, { body }) => (body.q === 'second'
+          ? new Promise(r => {
+            releaseStart = () => r({ session_id: 'second' });
+          })
+          : { session_id: body.q })],
+        [/reasoning\/status/, url => completed(url.includes('first') ? 'first' : 'third')],
+        [/reasoning\/result/, url => (url.includes('first') ? resultFor('first', 'first') : resultFor('third', 'third'))]
+      ]);
+      const { store } = makeStore();
+      const sent      = recordActions(store);
+
+      await store.dispatch(search('first'));
+      await waitFor(store, s => s.search.reasoning.result?.session_id === 'first');
+      const second = store.dispatch(search('second'));
+      await waitFor(store, () => releaseStart);
+      await store.dispatch(search('third'));
+      await waitFor(store, s => s.search.reasoning.result?.session_id === 'third');
+      releaseStart();
+      await second;
+
+      expect(sent.map(([type]) => type))
+        .toEqual(['reasoningStarted', 'reasoningSearchSuccess', 'reasoningStarted', 'reasoningSearchSuccess']);
     });
   });
 });
