@@ -200,6 +200,11 @@ const pollReasoningStatus = async (dispatch, getState, sessionId) => {
       }
 
       dispatch(actions.reasoningStatusUpdate(status));
+      if (reasoningStatusCanceled(status)) {
+        // Canceled elsewhere, e.g. in another tab.
+        dispatch(actions.reasoningCanceled(currentRun(getState)));
+      }
+
       if (reasoningStatusTerminal(status)) {
         return status;
       }
@@ -211,7 +216,8 @@ const pollReasoningStatus = async (dispatch, getState, sessionId) => {
 };
 
 // stale: a newer search started (it may not have reached the store yet).
-// restored: the session came from the url (a reload, a shared link), not from a run in this page.
+// restored: the session came from the url (a reload, a shared link) already done. One still running is not
+// restored: its answer was not logged yet.
 const fetchReasoningResult = async (dispatch, getState, sessionId, query, searchType, stale = () => false, restored = false) => {
   if (stale() || reasoningStatus(getState)?.session_id !== sessionId) {
     return;
@@ -414,7 +420,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
         originalIsRapid,
         followupIsRapid: reasoningSearchIsRapid(searchType)
       });
-      if (stale()) {
+      if (stopped()) {
         return;
       }
 
@@ -448,7 +454,7 @@ export const agenticSearch = ({ query, searchType, deb, followupQuery, restoreSe
   }
 };
 
-export const cancelAgenticSearch = () => async (dispatch, getState) => {
+export const cancelAgenticSearch = () => async (dispatch, getState, { history }) => {
   const sessionId = reasoningStatus(getState)?.session_id;
   if (!sessionId) {
     return;
@@ -459,7 +465,10 @@ export const cancelAgenticSearch = () => async (dispatch, getState) => {
   dispatch(actions.reasoningCanceled(currentRun(getState)));
   try {
     await request(dispatch, 'reasoningCancel', sessionId);
-    dispatch(setUrlSession(null));
+    // A newer search may have put its own session there.
+    if (getQuery(history.location).session_id === sessionId) {
+      dispatch(setUrlSession(null));
+    }
   } catch (err) {
     // Shows the error only: Chronicles already has the run as canceled.
     // Not over a newer search, or a follow-up on the same session.
