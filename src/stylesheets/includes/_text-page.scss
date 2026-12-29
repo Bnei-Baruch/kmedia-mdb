@@ -1061,6 +1061,14 @@
 
 .pdf_page {
   overflow-x: auto;
+
+  // The text layer lies invisible over the drawn page. Without a selection style of its own,
+  // Chrome paints selected text in the system colours, so the hidden text shows over the page.
+  // Same rule as pdf.js's own viewer.
+  .textLayer ::selection {
+    background: rgb(0 0 255 / 25%);
+    background: color-mix(in srgb, AccentColor, transparent 75%);
+  }
 }
 
 .pdf_download {
