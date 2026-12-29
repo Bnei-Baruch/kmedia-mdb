@@ -27,6 +27,8 @@ const PlayPauseBg = () => {
   return (
     <div
       className="controls__pause_bg"
+      role="button"
+      aria-label={t(`player.controls.${isPlay ? 'pause' : 'play'}`)}
       onClick={handleClick}
       onMouseMove={handleMouseMove}
     >
