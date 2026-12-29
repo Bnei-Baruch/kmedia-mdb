@@ -31,7 +31,7 @@ const LessonsByLikutBtn = () => {
 
   return (
     <Popover className="relative">
-      <ToolbarPopoverButton textKey="lessons">
+      <ToolbarPopoverButton textKey="lessons" disabled={isEmpty(lessons)}>
         {trigger}
       </ToolbarPopoverButton>
       <Popover.Panel className="absolute z-10 bg-white shadow-lg rounded border">

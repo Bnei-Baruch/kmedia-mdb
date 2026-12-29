@@ -13,7 +13,7 @@ const CardTemplate = ({ unit, withCCUInfo, link, ccu, description, children, pla
     <div className="cu_item_info_co">
       <UnitLogo collectionId={ccu.id} className="circular" height={80} width={80} />
       <Popover className="cu_item_popover">
-        <PopoverButton as="div" role="button" tabIndex={0}>
+        <PopoverButton as="div">
           <h4>{ccu.name || NO_NAME}</h4>
         </PopoverButton>
         <PopoverPanel className="cu_item_popover_panel">
