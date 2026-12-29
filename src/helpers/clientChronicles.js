@@ -268,8 +268,9 @@ export default class ClientChronicles {
     }
 
     if (searchActions.reasoningStarted.match(action)) {
-      const isRapid = action.payload.searchType === SEARCH_TYPES.AGENTIC_RAPID;
-      this.append('reasoning-search-state', reasoningRunState('started', action.payload, { is_rapid: isRapid }));
+      this.append('reasoning-search-state', reasoningRunState('started', action.payload, {
+        is_rapid: action.payload.searchType === SEARCH_TYPES.AGENTIC_RAPID
+      }));
     }
 
     if (searchActions.reasoningSearchSuccess.match(action)) {
