@@ -93,3 +93,11 @@ jobs:
             cd /root/archive-docker
             docker compose pull kmedia_mdb
             docker compose up -d --no-deps kmedia_mdb
+
+  # The whole browser suite against staging once the new image is up
+  e2e:
+    needs: deploy
+    if: inputs.environment == 'staging'
+    uses: ./.github/workflows/e2e.yml
+    with:
+      base_url: https://staging-archive.kabbalahmedia.info
