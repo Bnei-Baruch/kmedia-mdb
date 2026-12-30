@@ -25,7 +25,8 @@ permissions:
 jobs:
   smoke:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no browsers for ubuntu-latest (26.04) yet
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
       group: e2e-smoke-${{ github.ref }}
@@ -80,7 +81,8 @@ jobs:
 
   suite:
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no browsers for ubuntu-latest (26.04) yet
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
