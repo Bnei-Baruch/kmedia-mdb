@@ -7,8 +7,9 @@
 
   <title>Kabbalah Media</title>
 
-  <!-- Google Tag Manager -->
+  <!-- Google Tag Manager. Not in embeds (embed=1|2): it loads the CookieYes banner, which would cover the player on other sites -->
   <script>(function (w, d, s, l, i) {
+    if (/[?&]embed=[12](&|$)/.test(w.location.search)) return;
     w[l] = w[l] || [];
     w[l].push({
       'gtm.start'                    :

@@ -51,7 +51,7 @@ const Footer = () => {
               <span className="material-symbols-outlined small">rss_feed</span>
             </a>
 
-            {/* Reopens the CookieYes preferences; hides its floating widget where this footer is shown (not in embeds) */}
+            {/* Reopens the CookieYes preferences; hides its floating widget (embeds have no CookieYes, see index.html) */}
             {hasCky && (
               <>
                 <style>{'.cky-btn-revisit-wrapper { display: none !important; }'}</style>
