@@ -232,6 +232,7 @@ const OmniBox = ({ isHomePage = false }) => {
               <button
                 type="button"
                 onClick={() => doSearch()}
+                aria-label={t('buttons.search')}
                 className={clsx('flex items-center gap-1.5 ps-[15px] py-[11px] font-bold bg-[#e0e1e2] hover:bg-[#cacbcd] rounded-e text-[14px] leading-none text-black/60 whitespace-nowrap cursor-pointer', isMobile ? 'pe-[12px] me-[5px]' : 'pe-[21px] me-[45px]')}
               >
                 {wip ? (

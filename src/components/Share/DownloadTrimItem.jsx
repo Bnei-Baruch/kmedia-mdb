@@ -1,6 +1,6 @@
 import { useState, useContext } from 'react';
 import { faDownload, faCopy } from '@fortawesome/free-solid-svg-icons';
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
+import { Popover, PopoverPanel } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
 import CopyToClipboard from '../shared/CopyToClipboard';
 import { DeviceInfoContext } from '../../helpers/app-contexts';
@@ -35,6 +35,7 @@ const DownloadTrimItem = ({ item, pos }) => {
         >
           <a
             href={download}
+            aria-label={t('player.download.download-button')}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center justify-center px-2 py-1 border border-blue-500 text-blue-500 rounded hover:bg-blue-50"
@@ -51,15 +52,16 @@ const DownloadTrimItem = ({ item, pos }) => {
           )}
         </div>
         <Popover className="relative inline-block">
-          <PopoverButton as="div" className="inline-block">
+          <div className="inline-block">
             <CopyToClipboard text={link} onCopy={handleCopy}>
               <button
+                aria-label={t('buttons.copy')}
                 className="inline-flex items-center justify-center px-2 py-1 border border-blue-500 text-blue-500 rounded hover:bg-blue-50"
               >
                 <Icon icon={faCopy} />
               </button>
             </CopyToClipboard>
-          </PopoverButton>
+          </div>
           {open && (
             <PopoverPanel
               static

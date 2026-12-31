@@ -19,7 +19,10 @@ const CollectionPageHeader = ({ collection = null }) => {
 
   return (
     <div className="collection-header">
-      <Helmets.Basic title={collection.name} description={collection.description} />
+      <Helmets.Basic
+        title={collection.name}
+        description={collection.description || t('pages.collection.description', { name: collection.name })}
+      />
       <Helmets.Image unitOrUrl={assetUrl(`logos/collections/${collection.id}.jpg`)} />
 
       <div className="p-[14px]">

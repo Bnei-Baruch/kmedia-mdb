@@ -1,4 +1,5 @@
 import { Popover } from '@headlessui/react';
+import ToolbarPopoverButton from '../../Pages/WithText/Buttons/ToolbarPopoverButton';
 
 import { ToolbarMenuContext } from '../../Pages/WithText/Buttons/ToolbarBtnTooltip';
 import AddCommentBtn from '../../Pages/WithText/Buttons/AddCommentBtn';
@@ -42,9 +43,9 @@ const LikutToolbarWeb = () => (
       <LessonsByLikutBtn />
       <FullscreenTextBtn />
       <Popover className="text_toolbar__dropdown xl:hidden!">
-        <Popover.Button as="div">
+        <ToolbarPopoverButton textKey="more-buttons">
           <MoreOptionsBtn />
-        </Popover.Button>
+        </ToolbarPopoverButton>
         <ToolbarMenuContext value={true}>
           <Popover.Panel className="menu">
             <div className="item"><DownloadTextBtn /></div>
