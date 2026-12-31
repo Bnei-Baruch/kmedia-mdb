@@ -36,7 +36,7 @@ const FeedBurner = () => {
         title={t('nav.sidebar.subscribe')}
         className="px-3 py-1.5 bg-gray-200 text-gray-700 rounded-r small disabled:opacity-50 hover:bg-blue-dark transition-colors"
       >
-        <span className="material-symbols-outlined text-base">mail</span>
+        <span className="material-symbols-outlined text-base" data-icon="mail" aria-hidden="true" />
       </button>
     </form>
   );

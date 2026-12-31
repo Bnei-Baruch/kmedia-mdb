@@ -21,9 +21,7 @@ const BreadcrumbTextPage = () => {
   const current = fullPath.pop();
 
   const divider = (
-    <span className="material-symbols-outlined divider">
-      {isLanguageRtl(uiLang) ? 'chevron_left' : 'chevron_right'}
-    </span>
+    <span className="material-symbols-outlined divider" data-icon={isLanguageRtl(uiLang) ? 'chevron_left' : 'chevron_right'} aria-hidden="true" />
   );
 
   return (

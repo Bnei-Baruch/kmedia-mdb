@@ -25,6 +25,12 @@
 }
 
 @layer base {
+  /* Material Symbols: the ligature name is in data-icon, not in the DOM text, so agents,
+     crawlers and screen readers don't read "chevron_right" as part of the page. */
+  .material-symbols-outlined[data-icon]::before {
+    content: attr(data-icon);
+  }
+
   /* Semantic UI heading defaults (preflight resets them to inherit) */
   h1, h2, h3, h4, h5 {
     font-weight: 700;

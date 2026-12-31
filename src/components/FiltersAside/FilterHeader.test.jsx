@@ -8,10 +8,10 @@ describe('FilterHeader', () => {
     expect(screen.getByText('filters.aside-filter.language-filter')).toBeInTheDocument();
     expect(screen.getByText('content')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('arrow_drop_up'));
+    fireEvent.click(document.querySelector('[data-icon="arrow_drop_up"]'));
     expect(screen.queryByText('content')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('arrow_drop_down'));
+    fireEvent.click(document.querySelector('[data-icon="arrow_drop_down"]'));
     expect(screen.getByText('content')).toBeInTheDocument();
   });
 });

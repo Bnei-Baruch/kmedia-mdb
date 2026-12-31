@@ -1,7 +1,9 @@
 /* This component __HAVE__ to be __BEFORE__ content */
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const BackToTop = ({ isRTL }) => {
+  const { t } = useTranslation();
   const [backToTop, setBackToTop] = useState(false);
   const sentinelRef = useRef(null);
 
@@ -34,11 +36,12 @@ const BackToTop = ({ isRTL }) => {
       <div ref={sentinelRef} />
       {backToTop && (
         <button
+          aria-label={t('buttons.back-to-top')}
           className="border border-gray-300 bg-white rounded px-2 py-1 small hover:bg-gray-50"
           onClick={handleBackToTop}
           style={style}
         >
-          <span className="material-symbols-outlined">arrow_upward</span>
+          <span className="material-symbols-outlined" data-icon="arrow_upward" aria-hidden="true" />
         </button>
       )}
     </>

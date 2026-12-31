@@ -40,7 +40,7 @@ const NotesByPos = ({ pos, ids }) => {
         className="clear_button position_relative"
         onClick={handleToggle}
       >
-        <span className="material-symbols-outlined">mode_comment</span>
+        <span className="material-symbols-outlined" data-icon="mode_comment" aria-hidden="true" />
         <span className="absolute -top-2 -end-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
           {ids.length}
         </span>

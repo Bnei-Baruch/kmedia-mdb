@@ -64,7 +64,7 @@ const Page      = ({ location }) => {
       <div className="px-4 bg-gray-100">
         <div className="summary-container gap-4">
           <div className="gap-2 flex items-center py-4">
-            <span className="material-symbols-outlined">favorite_border</span>
+            <span className="material-symbols-outlined" data-icon="favorite_border" aria-hidden="true" />
             <h2 className="my_header !p-0">
               {t('personal.reactions')}
               <span className="text-gray-500 text-lg font-normal ms-2">
@@ -77,7 +77,7 @@ const Page      = ({ location }) => {
           (total > 0) && (
             <Link to={`/${MY_NAMESPACE_PLAYLISTS}/${MY_NAMESPACE_REACTIONS}`}>
               <button className="clear_button inline-flex items-center border-none bg-transparent">
-                <span className="material-symbols-outlined text-3xl margin-left-8 margin-right-8">play_circle</span>
+                <span className="material-symbols-outlined text-3xl margin-left-8 margin-right-8" data-icon="play_circle" aria-hidden="true" />
                 {t('personal.playAll')}
               </button>
             </Link>

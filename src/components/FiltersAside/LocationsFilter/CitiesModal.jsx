@@ -47,10 +47,11 @@ const CitiesModal = ({ country, namespace, open, onClose }) => {
             </button>
           </div>
           <button
+            aria-label={t('buttons.close')}
             className="absolute top-2 end-2 text-gray-400 hover:text-gray-600"
             onClick={onClose}
           >
-            <span className="material-symbols-outlined">cancel</span>
+            <span className="material-symbols-outlined" data-icon="cancel" aria-hidden="true" />
           </button>
         </Dialog.Panel>
       </div>

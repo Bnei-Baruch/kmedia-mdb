@@ -7,7 +7,7 @@ const NoteCopyBtn = ({ text }) => {
   return (
     <CopyWithPopupBtn text={text}>
       <button className="clear_button" aria-label={t('buttons.copy')}>
-        <span className="material-symbols-outlined">file_copy</span>
+        <span className="material-symbols-outlined" data-icon="file_copy" aria-hidden="true" />
       </button>
     </CopyWithPopupBtn>
   );

@@ -75,8 +75,8 @@ export const FullscreenBtn = ({ fullscreenRef }) => {
         content={t(`player.controls.${isFullScreen ? 'fullscreen-exit' : 'fullscreen'}`)}
         position="top right"
         trigger={
-          <div onClick={handleClick}>
-            <div className="material-symbols-outlined">{isFullScreen ? 'fullscreen_exit' : 'fullscreen'}</div>
+          <div role="button" aria-label={t(`player.controls.${isFullScreen ? 'fullscreen-exit' : 'fullscreen'}`)} onClick={handleClick}>
+            <div className="material-symbols-outlined" data-icon={isFullScreen ? 'fullscreen_exit' : 'fullscreen'} aria-hidden="true" />
           </div>
         }/>
     </div>
@@ -102,8 +102,8 @@ export const ShareBtn = () => {
       <WebWrapTooltip
         content={t('player.controls.share')}
         trigger={
-          <div onClick={handleOpen}>
-            <div className="material-symbols-outlined">share</div>
+          <div role="button" aria-label={t('player.controls.share')} onClick={handleOpen}>
+            <div className="material-symbols-outlined" data-icon="share" aria-hidden="true" />
           </div>
         }
       />
@@ -127,8 +127,8 @@ export const SettingsBtn = () => {
       <WebWrapTooltip
         content={t('player.controls.settings')}
         trigger={
-          <div onClick={handleOpen}>
-            <div className="material-symbols-outlined">settings</div>
+          <div role="button" aria-label={t('player.controls.settings')} onClick={handleOpen}>
+            <div className="material-symbols-outlined" data-icon="settings" aria-hidden="true" />
           </div>
         }
       />

@@ -22,7 +22,7 @@ export class BasePage {
   // On phones the filters open from this button (lessons: icon and text; topics: icon only).
   get filterButton() {
     return this.page.locator('.layout__content button').filter({
-      has: this.page.locator('.material-symbols-outlined', { hasText: /^filter_(alt|list)$/ }),
+      has: this.page.locator('.material-symbols-outlined:is([data-icon="filter_alt"], [data-icon="filter_list"])'),
     }).first();
   }
 

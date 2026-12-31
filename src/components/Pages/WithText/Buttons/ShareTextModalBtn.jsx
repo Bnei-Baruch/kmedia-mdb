@@ -59,7 +59,7 @@ const ShareTextModalBtn = () => {
       <ToolbarBtnTooltip
         textKey="share"
         onClick={handleOpen}
-        icon={<span className="material-symbols-outlined">share</span>}
+        icon={<span className="material-symbols-outlined" data-icon="share" aria-hidden="true" />}
       />
       <Dialog
         open={isPopupOpen}

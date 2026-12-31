@@ -42,7 +42,7 @@ describe('CollectionsByCtBtn', () => {
 
   it('opens the collections of its type, sorted by name, with counts; the search box narrows them', async () => {
     render();
-    fireEvent.click(screen.getByText(/^arrow_/));
+    fireEvent.click(document.querySelector('[data-icon^="arrow_"]'));
 
     const dialog = within(screen.getByRole('dialog'));
     await waitFor(() => expect(dialog.getAllByRole('checkbox').map(x => x.parentElement.textContent)).toEqual(['Arava 2026', 'Zurich 2025']));
@@ -62,13 +62,13 @@ describe('CollectionsByCtBtn', () => {
 
   it('a chosen collection makes the type half-checked', async () => {
     const { store } = render();
-    fireEvent.click(screen.getByText(/^arrow_/));
+    fireEvent.click(document.querySelector('[data-icon^="arrow_"]'));
     const dialog = within(screen.getByRole('dialog'));
     await waitFor(() => expect(dialog.getByText('(4)')).toBeInTheDocument());
 
     fireEvent.click(dialog.getByRole('checkbox', { name: 'Arava 2026' }));
     expect(values(store, 'events', FN_COLLECTION_MULTI)).toEqual(['c1']);
-    fireEvent.click(dialog.getByRole('button', { name: 'buttons.close' }));
+    fireEvent.click(dialog.getAllByRole('button', { name: 'buttons.close' })[0]);
 
     expect(typeBox().indeterminate).toBe(true);
   });

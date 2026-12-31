@@ -28,7 +28,7 @@ const PdfPager = ({ page, first = 1, last, onPage, withButtons = true }) => {
       {
         withButtons && (
           <button type="button" onClick={() => onPage(page - 1)} disabled={!last || page <= first}>
-            <span className="material-symbols-outlined" aria-hidden="true">{back}</span>
+            <span className="material-symbols-outlined" data-icon={back} aria-hidden="true" />
             <span>{t('simple-mode.prev')}</span>
           </button>
         )
@@ -42,13 +42,13 @@ const PdfPager = ({ page, first = 1, last, onPage, withButtons = true }) => {
           placeholder={`${page}/${last ?? '…'}`}
           aria-label={last ? t('pdf.page-of', { page, total: last }) : t('pdf.go-to-page')}
         />
-        <button type="submit" className="material-symbols-outlined" aria-label={t('pdf.go-to-page')}>search</button>
+        <button type="submit" className="material-symbols-outlined" data-icon="search" aria-label={t('pdf.go-to-page')} />
       </div>
       {
         withButtons && (
           <button type="button" onClick={() => onPage(page + 1)} disabled={!last || page >= last}>
             <span>{t('simple-mode.next')}</span>
-            <span className="material-symbols-outlined" aria-hidden="true">{forward}</span>
+            <span className="material-symbols-outlined" data-icon={forward} aria-hidden="true" />
           </button>
         )
       }

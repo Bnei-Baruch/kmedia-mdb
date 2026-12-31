@@ -118,12 +118,13 @@ const MultiSelectDropdown = ({ upward, value, onChange, options }) => {
                     e.stopPropagation();
                     toggleValue(o.value);
                   }}
-                >close</span>
+                  data-icon="close"
+                />
               </div>
             ))
           }
         </div>
-        <span className="material-symbols-outlined opacity-80">arrow_drop_down</span>
+        <span className="material-symbols-outlined opacity-80" data-icon="arrow_drop_down" aria-hidden="true" />
       </div>
       {isOpen && (
         <div className={clsx('absolute z-20 bg-white border rounded shadow-lg max-h-60 overflow-y-auto w-full', { 'bottom-full mb-1': upward })}>

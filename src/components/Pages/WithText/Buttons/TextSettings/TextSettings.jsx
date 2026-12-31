@@ -20,7 +20,7 @@ const TextSettings = ({ popPos = 'bottom' }) => {
               textKey="text-settings"
               active={open}
               disabled={noFile}
-              icon={<span className="material-symbols-outlined">text_fields</span>}
+              icon={<span className="material-symbols-outlined" data-icon="text_fields" aria-hidden="true" />}
             />
           </ToolbarPopoverButton>
           {/* Semantic "basic flowing popup" with "fluid item menu" rows; menu order stays LTR as on prod */}

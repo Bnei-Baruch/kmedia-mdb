@@ -76,25 +76,21 @@ const LessonDatePickerContainer = () => {
             to={prevTo}
             className="avbox__playlist-prev-button material-symbols-outlined text-4xl"
             title={t('buttons.previous-lesson')}
-          >
-            {isLtr ? 'arrow_left' : 'arrow_right'}
-          </Link>
+            data-icon={isLtr ? 'arrow_left' : 'arrow_right'}
+          />
         )
       }
       <CollectionDatePicker />
       {
         !nextTo ? (
-          <span className="avbox__playlist-next-button material-symbols-outlined text-4xl opacity-50">
-            {isLtr ? 'arrow_right' : 'arrow_left'}
-          </span>
+          <span className="avbox__playlist-next-button material-symbols-outlined text-4xl opacity-50" data-icon={isLtr ? 'arrow_right' : 'arrow_left'} aria-hidden="true" />
         ) : (
           <Link
             to={nextTo}
             className="avbox__playlist-next-button material-symbols-outlined text-4xl"
             title={t('buttons.next-lesson')}
-          >
-            {isLtr ? 'arrow_right' : 'arrow_left'}
-          </Link>
+            data-icon={isLtr ? 'arrow_right' : 'arrow_left'}
+          />
 
         )
       }

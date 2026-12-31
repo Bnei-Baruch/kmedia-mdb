@@ -29,7 +29,7 @@ const BookmarkHeader = () => {
       <div className="w-1/4" />
       <div className="w-5/16 px-[14px]">
         <h2 className="my_header justify-start! p-0! mb-[4px]! leading-[1.28571429em]">
-          <span className="material-symbols-outlined">bookmark</span>
+          <span className="material-symbols-outlined" data-icon="bookmark" aria-hidden="true" />
           {t('personal.bookmark.title')}
         </h2>
       </div>

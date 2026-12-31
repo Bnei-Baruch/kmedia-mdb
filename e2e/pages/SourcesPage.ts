@@ -51,7 +51,7 @@ export class SourcesPage extends BasePage {
     // desktop: the toolbar button (the closed TOC drawer, moved off screen, has its own .toc_trigger);
     // phones: "Content" in the toolbar at the bottom
     return this.page.locator('.toc_trigger:not(.toc *)').or(
-      this.page.locator('.text_toolbar .button').filter({ has: this.page.locator('.material-symbols-outlined', { hasText: /^view_list$/ }) })
+      this.page.locator('.text_toolbar .button').filter({ has: this.page.locator('.material-symbols-outlined[data-icon="view_list"]') })
     ).first();
   }
 

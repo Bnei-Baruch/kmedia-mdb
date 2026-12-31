@@ -7,7 +7,7 @@ afterEach(cleanup);
 it('renders like ErrorSplash', () => {
   const text = 'Server Error', subtext = 'No response from server';
 
-  const { getByText, getByTestId } = render(<Splash
+  const { getByText, getByTestId, container } = render(<Splash
     icon='warning sign'
     color='red'
     text={text}
@@ -17,7 +17,7 @@ it('renders like ErrorSplash', () => {
   expect(getByText(text)).toBeInTheDocument();
   expect(getByTestId('header.subHeader')).toHaveTextContent(subtext);
 
-  const icon = getByText('warning');
+  const icon = container.querySelector('[data-icon="warning"]');
   expect(icon).toHaveClass('text-red-500');
   expect(icon).not.toHaveClass('animate-spin');
 });
@@ -25,7 +25,7 @@ it('renders like ErrorSplash', () => {
 it('does not render the subheader when subtext is not supplied', () => {
   const text = 'Server Error';
 
-  const { getByText, queryByTestId } = render(<Splash
+  const { getByText, queryByTestId, container } = render(<Splash
     icon='circle notch'
     color='red'
     text={text}
@@ -33,5 +33,5 @@ it('does not render the subheader when subtext is not supplied', () => {
   />);
   expect(getByText(text)).toBeInTheDocument();
   expect(queryByTestId('header.subHeader')).toBeNull();
-  expect(getByText('progress_activity')).toHaveClass('animate-spin');
+  expect(container.querySelector('[data-icon="progress_activity"]')).toHaveClass('animate-spin');
 });

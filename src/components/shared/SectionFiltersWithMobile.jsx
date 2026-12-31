@@ -36,7 +36,7 @@ const SectionFiltersWithMobile = ({ filters, children, namespace }) => {
           className="shadow-[inset_0_0_0_1px_#2185d0] text-[#2185d0] rounded px-[21px] py-[11px] leading-[14px] hover:bg-blue-50 inline-flex items-center"
           onClick={toggleFilters}
         >
-          <span className="material-symbols-outlined text-[16px]! leading-[14px]! -ms-[3px] me-[6px] [font-variation-settings:'FILL'_1]">filter_alt</span>
+          <span className="material-symbols-outlined text-[16px]! leading-[14px]! -ms-[3px] me-[6px] [font-variation-settings:'FILL'_1]" data-icon="filter_alt" aria-hidden="true" />
           {t('filters.aside-filter.filters-title')}
         </button>
       </div>

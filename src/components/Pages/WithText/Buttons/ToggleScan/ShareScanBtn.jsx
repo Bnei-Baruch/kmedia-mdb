@@ -49,7 +49,7 @@ const ShareScanBtn = () => {
   return (
     <Popover className="share-bar relative">
       <Popover.Button className="scan_btn">
-        <span className="material-symbols-outlined" aria-hidden="true">share</span>
+        <span className="material-symbols-outlined" data-icon="share" aria-hidden="true" />
         {t('page-with-text.buttons.web.share')}
       </Popover.Button>
       <Popover.Panel className="absolute z-10 mt-2">

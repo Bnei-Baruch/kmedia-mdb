@@ -78,7 +78,7 @@ const HandleLanguages = () => {
                 onClick={() => setUiLangOpen(!uiLangOpen)}
               >
                 {LANGUAGES[origUILang].name}
-                <span className="material-symbols-outlined small">arrow_drop_down</span>
+                <span className="material-symbols-outlined small" data-icon="arrow_drop_down" aria-hidden="true" />
               </button>
               {uiLangOpen && (
                 <div className="absolute z-20 bg-white border rounded shadow-lg max-h-60 overflow-y-auto min-w-[150px]">

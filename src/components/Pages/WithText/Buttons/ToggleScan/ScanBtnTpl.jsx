@@ -14,7 +14,7 @@ const ScanBtnTpl = ({ onClick, icon, textKey, text, label, disabled }) => {
       disabled={disabled}
       aria-label={text ? undefined : label}
     >
-      <span className="material-symbols-outlined" aria-hidden="true">{icon}</span>
+      <span className="material-symbols-outlined" data-icon={icon} aria-hidden="true" />
       {text}
     </button>
   );

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 import { textPageGetFileSelector } from '../../../../redux/selectors';
+import { InPopoverButtonContext } from './ToolbarBtnTooltip';
 
 // Popover trigger of a text toolbar button. It stays a div by default (the ToolbarBtnTooltip inside is one too),
 // so it gets role="button" — Headless UI sets aria-expanded, which a plain div may not have — and tabIndex
@@ -28,7 +29,7 @@ const ToolbarPopoverButton = ({ textKey, as = 'div', disabled, children, ...rest
       aria-label={t(`page-with-text.buttons.web.${textKey}`)}
       {...rest}
     >
-      {children}
+      <InPopoverButtonContext value={true}>{children}</InPopoverButtonContext>
     </PopoverButton>
   );
 };

@@ -22,7 +22,7 @@ const ShowNeedToLogin = () => {
           onClick={login}
           rel="noreferrer"
         >
-          <span className="material-symbols-outlined">account_circle</span>
+          <span className="material-symbols-outlined" data-icon="account_circle" aria-hidden="true" />
           {t('personal.login')}
         </a>
       </div>

@@ -307,7 +307,7 @@ const TOC = () => {
     const toc         = {
       title: {
         content: title,
-        icon: <span className="material-symbols-outlined">{icon}</span>
+        icon: <span className="material-symbols-outlined" data-icon={icon} aria-hidden="true" />
       },
       content: {
         content: (

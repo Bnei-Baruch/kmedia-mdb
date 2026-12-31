@@ -42,7 +42,7 @@ const ScanPDF = () => {
                 disabled={page < 2}
                 aria-label={t('simple-mode.prev')}
               >
-                <span className="material-symbols-outlined" aria-hidden="true">{iconBack}</span>
+                <span className="material-symbols-outlined" data-icon={iconBack} aria-hidden="true" />
               </button>
             )
           }
@@ -60,7 +60,7 @@ const ScanPDF = () => {
                 disabled={page >= numPages}
                 aria-label={t('simple-mode.next')}
               >
-                <span className="material-symbols-outlined" aria-hidden="true">{iconForward}</span>
+                <span className="material-symbols-outlined" data-icon={iconForward} aria-hidden="true" />
               </button>
             )
           }

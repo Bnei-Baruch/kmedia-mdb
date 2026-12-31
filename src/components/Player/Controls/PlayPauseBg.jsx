@@ -27,6 +27,8 @@ const PlayPauseBg = () => {
   return (
     <div
       className="controls__pause_bg"
+      role="button"
+      aria-label={t(`player.controls.${isPlay ? 'pause' : 'play'}`)}
       onClick={handleClick}
       onMouseMove={handleMouseMove}
     >
@@ -36,7 +38,7 @@ const PlayPauseBg = () => {
             content={t(`player.controls.${isPlay ? 'pause' : 'play'}`)}
             trigger={
               <div className="controls__pause">
-                <span className="material-symbols-outlined">{isPlay ? 'pause' : 'play_arrow'}</span>
+                <span className="material-symbols-outlined" data-icon={isPlay ? 'pause' : 'play_arrow'} aria-hidden="true" />
               </div>
             }
           />

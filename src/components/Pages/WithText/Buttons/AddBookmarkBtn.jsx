@@ -76,7 +76,7 @@ const AddBookmarkBtn = () => {
       <ToolbarBtnTooltip
         textKey="add-bookmark"
         className="text_mark_on_select_btn"
-        icon={<span className="material-symbols-outlined">bookmark</span>}
+        icon={<span className="material-symbols-outlined" data-icon="bookmark" aria-hidden="true" />}
         onClick={handleOpen}
       />
       <Dialog open={open} onClose={handleClose} className="relative">

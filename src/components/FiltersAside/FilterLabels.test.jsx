@@ -49,13 +49,13 @@ describe('FilterLabels', () => {
     set(store, FN_LANGUAGES, ['he', 'en']);
     set(store, FN_DATE_FILTER, [{ from: new Date('2026-03-01T12:00'), to: new Date('2026-03-01T12:00') }]);
 
-    const [he] = screen.getAllByText('cancel');
+    const [he] = [...document.querySelectorAll('[data-icon="cancel"]')];
     fireEvent.click(he);
     expect(values(store, 'lessons', FN_LANGUAGES)).toEqual(['en']);
 
-    fireEvent.click(screen.getAllByText('cancel').at(-1));
+    fireEvent.click([...document.querySelectorAll('[data-icon="cancel"]')].at(-1));
     expect(values(store, 'lessons', FN_DATE_FILTER)).toEqual([]);
-    expect(screen.getAllByText('cancel')).toHaveLength(1);
+    expect([...document.querySelectorAll('[data-icon="cancel"]')]).toHaveLength(1);
   });
 
   it('a collection not loaded yet (a page opened from a link) is loaded for its name', async () => {

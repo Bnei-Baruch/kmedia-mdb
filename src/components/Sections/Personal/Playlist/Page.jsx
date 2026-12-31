@@ -87,29 +87,32 @@ const Page = () => {
       >
         <div className="my_playlist_actions" onClick={stopBubbling}>
           <button
+            aria-label={t('buttons.move-up')}
             className="no-shadow inline-flex items-center px-2 cursor-pointer"
             disabled={i === 0}
             onClick={() => changeItemPosition(i, true)}
           >
-            <span className="material-symbols-outlined">arrow_upward</span>
+            <span className="material-symbols-outlined" data-icon="arrow_upward" aria-hidden="true" />
           </button>
           <div className="relative inline-block group/remove">
             <button
+              aria-label={t('personal.removeFromPlaylist')}
               className="no-shadow inline-flex items-center px-2 cursor-pointer"
               onClick={() => removeItem(x.id)}
             >
-              <span className="material-symbols-outlined">cancel</span>
+              <span className="material-symbols-outlined" data-icon="cancel" aria-hidden="true" />
             </button>
             <div className="absolute top-full end-1 mt-1 hidden group-hover/remove:block rounded bg-white p-2 shadow-lg whitespace-nowrap text-xs z-10 pointer-events-none">
               {t('personal.removeFromPlaylist')}
             </div>
           </div>
           <button
+            aria-label={t('buttons.move-down')}
             className="no-shadow inline-flex items-center px-2 cursor-pointer"
             disabled={i === items.length - 1}
             onClick={() => changeItemPosition(i, false)}
           >
-            <span className="material-symbols-outlined">arrow_downward</span>
+            <span className="material-symbols-outlined" data-icon="arrow_downward" aria-hidden="true" />
           </button>
         </div>
       </ContentItemContainer>

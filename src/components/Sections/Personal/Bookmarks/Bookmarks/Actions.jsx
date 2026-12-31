@@ -87,10 +87,11 @@ const Actions = ({ bookmark }) => {
       </Dialog>
       <div className="relative flex" ref={menuRef}>
         <button
+          aria-label={t('buttons.more')}
           className="me-[8px] mt-[6px] flex leading-none"
           onClick={open ? handleClose : handleOpen}
         >
-          <span className="material-symbols-outlined text-[#767676] leading-none!">more_vert</span>
+          <span className="material-symbols-outlined text-[#767676] leading-none!" data-icon="more_vert" aria-hidden="true" />
         </button>
         {open && (
           <div className="absolute inset-e-0 z-10 mt-1 w-48 rounded border border-gray-200 bg-white shadow-lg">
@@ -98,14 +99,14 @@ const Actions = ({ bookmark }) => {
               className="flex w-full items-center gap-2 px-4 py-2 text-left small hover:bg-gray-100"
               onClick={handleOpenEdit}
             >
-              <span className="material-symbols-outlined text-base">edit</span>
+              <span className="material-symbols-outlined text-base" data-icon="edit" aria-hidden="true" />
               {t('personal.bookmark.editBookmark')}
             </button>
             <button
               className="flex w-full items-center gap-2 px-4 py-2 text-left small hover:bg-gray-100"
               onClick={removeItem}
             >
-              <span className="material-symbols-outlined text-base">cancel</span>
+              <span className="material-symbols-outlined text-base" data-icon="cancel" aria-hidden="true" />
               {t('personal.bookmark.removeBookmark')}
             </button>
           </div>

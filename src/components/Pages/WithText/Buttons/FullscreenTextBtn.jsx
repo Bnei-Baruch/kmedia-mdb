@@ -42,7 +42,7 @@ const FullscreenTextBtn = () => {
     <ToolbarBtnTooltip
       textKey={tooltip}
       onClick={toggleFullscreen}
-      icon={<span className="material-symbols-outlined">{icon}</span>}
+      icon={<span className="material-symbols-outlined" data-icon={icon} aria-hidden="true" />}
     />
   );
 };

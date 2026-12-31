@@ -25,9 +25,8 @@ const LanguageItem = ({ idx, language, disabled }) => {
         <span
           className={`material-symbols-outlined text-[17px]! leading-none cursor-pointer ${(!!urlLang || disabled) ? 'opacity-50 pointer-events-none' : ''}`}
           onClick={() => removeLanguage(idx)}
-        >
-          close
-        </span>
+          data-icon="close"
+        />
       </div>
     </li>
   );

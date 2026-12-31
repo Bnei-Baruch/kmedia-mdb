@@ -104,9 +104,7 @@ const TagSourceItem = props => {
           </span>
           {
             (deep === 0) && (childrenIDs.length > 0) && (
-              <span className="material-symbols-outlined text-[#2185d0] cursor-pointer text-[20px]! leading-4! h-4 shrink-0" onClick={toggleOpen}>
-                {arrowIcon}
-              </span>
+              <span className="material-symbols-outlined text-[#2185d0] cursor-pointer text-[20px]! leading-4! h-4 shrink-0" onClick={toggleOpen} data-icon={arrowIcon} />
             )
           }
         </div>

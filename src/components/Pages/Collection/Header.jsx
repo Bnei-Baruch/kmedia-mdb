@@ -36,10 +36,11 @@ const CollectionPageHeader = ({ collection = null }) => {
             <p className="section-header__description font-lato text-[14px] min-[1200px]:text-[16px] leading-[1.4285em] text-black/60 mt-[3.2px] mb-[1em]">{collection.description}</p>
             <div className="flex gap-[3px] items-center mt-2 mb-[7px]">
               <a
+                aria-label={t('buttons.rss')}
                 className="inline-flex items-center justify-center w-[26px] h-[24px] bg-[#f2711c] rounded-[4px] hover:bg-[#f26202]"
                 href={getRSSLinkByTopic(collection.id, contentLanguages)}
               >
-                <span className="material-symbols-outlined text-white text-[14px]!">rss_feed</span>
+                <span className="material-symbols-outlined text-white text-[14px]!" data-icon="rss_feed" aria-hidden="true" />
               </a>
               <ShareForm collection={collection} />
               <div className="display-iblock">

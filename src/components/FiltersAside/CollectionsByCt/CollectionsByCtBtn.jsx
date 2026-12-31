@@ -58,9 +58,7 @@ const CollectionsByCtBtn = ({ namespace, ct, modalCt = ct }) => {
             <input ref={checkboxRef} type="checkbox" checked={isSelected} onChange={handleSelect} disabled={stat === 0} />
             {t(`filters.content-types.${ct}`)}
           </label>
-          <span className="filters-aside-ct__caret material-symbols-outlined text-blue-600" onClick={() => setOpen(true)}>
-            {arrowIcon}
-          </span>
+          <span className="filters-aside-ct__caret material-symbols-outlined text-blue-600" onClick={() => setOpen(true)} data-icon={arrowIcon} />
         </div>
         <span className="stat">{`(${stat})`}</span>
       </div>

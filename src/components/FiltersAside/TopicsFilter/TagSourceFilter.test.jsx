@@ -43,7 +43,7 @@ describe('Topics filter', () => {
 
   it('opens the third level in a dialog', () => {
     render();
-    fireEvent.click(within(row('Kabbalah')).getByText(/^arrow_/));
+    fireEvent.click(row('Kabbalah').querySelector('[data-icon^="arrow_"]'));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Ten Sefirot')).toBeInTheDocument();
     expect(within(dialog).getByText('Freedom')).toBeInTheDocument();
@@ -52,11 +52,11 @@ describe('Topics filter', () => {
   it('selecting a topic replaces its selected children', () => {
     const { store } = render();
     const openKabbalah = () => {
-      fireEvent.click(within(row('Kabbalah')).getByText(/^arrow_/));
+      fireEvent.click(row('Kabbalah').querySelector('[data-icon^="arrow_"]'));
       return within(screen.getByRole('dialog'));
     };
     // the page behind an open dialog is inert
-    const close = dialog => fireEvent.click(dialog.getByRole('button', { name: 'buttons.close' }));
+    const close = dialog => fireEvent.click(dialog.getAllByRole('button', { name: 'buttons.close' })[0]);
 
     const dialog = openKabbalah();
     fireEvent.click(box('Ten Sefirot', dialog));

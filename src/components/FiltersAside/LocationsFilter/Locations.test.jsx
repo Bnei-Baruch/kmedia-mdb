@@ -25,14 +25,14 @@ const render = () => renderPage(<Locations namespace="events" />, { preloadedSta
 
 const openCities = name => {
   const row = country(name).closest('.filters-aside-ct');
-  fireEvent.click(within(row).getByText(/^arrow_/));
+  fireEvent.click(row.querySelector('[data-icon^="arrow_"]'));
   return screen.getByRole('dialog');
 };
 
 const city = (dialog, name) => within(dialog).getByRole('checkbox', { name: new RegExp(name) });
 
 // the page behind an open dialog is inert
-const close = dialog => fireEvent.click(within(dialog).getByRole('button', { name: 'buttons.close' }));
+const close = dialog => fireEvent.click(within(dialog).getAllByRole('button', { name: 'buttons.close' })[0]);
 
 describe('Locations filter', () => {
   it('lists countries in order with their totals; a country with no items is disabled', () => {

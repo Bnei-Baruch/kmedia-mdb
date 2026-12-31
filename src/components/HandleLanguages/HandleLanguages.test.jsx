@@ -58,7 +58,7 @@ describe('HandleLanguages', () => {
     });
 
     fireEvent.click(screen.getByText('languages.language'));
-    fireEvent.click(within(container.ownerDocument.body).getAllByText('close')[0]);
+    fireEvent.click(container.ownerDocument.body.querySelectorAll('[data-icon="close"]')[0]);
 
     expect(store.getState().settings.contentLanguages).toEqual(['he']);
   });
