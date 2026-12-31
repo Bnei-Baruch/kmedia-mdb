@@ -1,4 +1,5 @@
 import { Popover } from '@headlessui/react';
+import ToolbarPopoverButton from '../../Pages/WithText/Buttons/ToolbarPopoverButton';
 
 import LanguageTextBtn from '../../Pages/WithText/Buttons/LanguageTextBtn';
 import TextSettings from '../../Pages/WithText/Buttons/TextSettings/TextSettings';
@@ -19,9 +20,9 @@ const LikutToolbarMobile = () => (
       <SearchOnPageBtn />
       <LessonsByLikutBtn />
       <Popover className="text_toolbar__dropdown">
-        <Popover.Button as="div">
+        <ToolbarPopoverButton textKey="more-buttons">
           <MoreOptionsBtn popPos="top" />
-        </Popover.Button>
+        </ToolbarPopoverButton>
         <ToolbarMenuContext value={true}>
           <Popover.Panel className="menu bottom-15! top-auto!">
             <div className="item"><AddBookmarkBtn /></div>

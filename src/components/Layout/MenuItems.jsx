@@ -53,15 +53,10 @@ const MenuItems = ({ simple = false, visible = false, onItemClick = identity }) 
         {t('nav.sidebar.personal')}
         <span className="block mx-1 text-[14px] leading-[1.2]">{t('personal.needToLogin')}</span>
       </h3>
-      <a
-        className="sidebar-nav__login"
-        onClick={login}
-        target="_blank"
-        rel="noreferrer"
-      >
+      <button type="button" className="sidebar-nav__login" onClick={login}>
         <Icon icon={faUser} />
         {t('personal.login')}
-      </a>
+      </button>
     </div>
   ) : (
     <NavLink
