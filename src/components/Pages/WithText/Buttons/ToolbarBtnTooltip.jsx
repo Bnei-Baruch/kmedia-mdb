@@ -7,12 +7,15 @@ import { DeviceInfoContext } from '../../../../helpers/app-contexts';
 import { clsx } from 'clsx';
 
 export const ToolbarMenuContext = createContext(false);
+// true inside ToolbarPopoverButton: that one is the button and has the name
+export const InPopoverButtonContext = createContext(false);
 
 const ToolbarBtnTooltip = ({ textKey, disabled, icon, className: extraClass, active, content, as: As = 'div', ...rest }) => {
   const { t } = useTranslation();
 
   const { isMobile } = useContext(DeviceInfoContext);
   const inMenu             = useContext(ToolbarMenuContext);
+  const inPopoverButton    = useContext(InPopoverButtonContext);
   const dir                = useSelector(settingsGetUIDirSelector);
   const noFile             = !useSelector(textPageGetFileSelector);
 
@@ -43,11 +46,17 @@ const ToolbarBtnTooltip = ({ textKey, disabled, icon, className: extraClass, act
     );
   }
 
+  // icon only: its name is the tooltip's text (a caller's own aria-label wins). A plain div may not have a name.
+  const a11yProps = inPopoverButton ? {} : {
+    role: As === 'div' ? 'button' : undefined,
+    'aria-label': content ? undefined : t(`page-with-text.buttons.web.${textKey}`),
+    'aria-disabled': disabled || undefined,
+  };
+
   return (
     <div className="relative inline-block group">
       <As
-        // icon only: its name is the tooltip's text (a caller's own aria-label wins)
-        aria-label={content ? undefined : t(`page-with-text.buttons.web.${textKey}`)}
+        {...a11yProps}
         {...rest}
         className={clsx('button', extraClass, { active, disabled })}
       >
