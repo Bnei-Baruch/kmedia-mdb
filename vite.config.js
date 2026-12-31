@@ -26,7 +26,9 @@ function criticalCss() {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
+  // Everything here is written into the public bundle, so only our own variables:
+  // an empty prefix would also take the build machine's environment (PATH, tokens).
+  const env = { ...loadEnv(mode, process.cwd(), ["REACT_APP_", "LOG_VERBOSE"]), NODE_ENV: process.env.NODE_ENV || mode };
   return {
     plugins: [
       tailwindcss(),
