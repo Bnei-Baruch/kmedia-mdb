@@ -26,17 +26,17 @@ const FLOWS = [
   {
     start   : 'page-enter',
     end     : 'page-leave',
-    subFlows: ['recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download']
+    subFlows: ['recommend', 'search', 'reasoning-search', 'reasoning-search-state', 'autocomplete', 'user-inactive', 'download']
   },
   {
     start   : 'unit-page-enter',
     end     : 'unit-page-leave',
-    subFlows: ['player-play', 'recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
+    subFlows: ['player-play', 'recommend', 'search', 'reasoning-search', 'reasoning-search-state', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   {
     start   : 'collection-page-enter',
     end     : 'collection-page-leave',
-    subFlows: ['collection-unit-selected', 'recommend', 'search', 'reasoning-search', 'autocomplete', 'user-inactive', 'download', 'tab-select']
+    subFlows: ['collection-unit-selected', 'recommend', 'search', 'reasoning-search', 'reasoning-search-state', 'autocomplete', 'user-inactive', 'download', 'tab-select']
   },
   { start: 'collection-unit-selected', end: 'collection-unit-unselected', subFlows: ['player-play', 'user-inactive'] },
   { start: 'player-play', end: 'player-stop', subFlows: ['mute-unmute', 'user-inactive'] },
@@ -67,18 +67,28 @@ const reasoningRunKey = (sessionId, followupsUsed) => `${sessionId}:${followupsU
 
 // Compact reasoning (AI) search result: no highlights, summary or reasons.
 // session_id joins this event with the backend run log and with reasoning-search-selected events.
-export const reduceReasoningSearch = ({ searchResults = {}, query, searchType, requestKind, restored }) => ({
+export const reduceReasoningSearch = ({ searchResults = {}, query, searchType, requestKind, restored, finishedEarly }) => ({
   state         : 'completed',
   session_id    : searchResults.session_id || '',
   query         : query || searchResults.query || '',
   is_rapid      : searchType === SEARCH_TYPES.AGENTIC_RAPID,
   request_kind  : requestKind || 'initial',
   restored      : !!restored,
+  finished_early: !!finishedEarly,
   cache_hit     : !!searchResults.cache_hit,
   no_results    : !!searchResults.no_results,
   followups_used: searchResults.followups_used || 0,
   results       : (Array.isArray(searchResults.results) ? searchResults.results : [])
     .map(({ mdb_uid, result_type, content_type, relevance }) => ({ mdb_uid, result_type, content_type, relevance }))
+});
+
+// A run that started, or ended without an answer. Its own event type: clicks join reasoning-search, the answers.
+const reasoningRunState = (state, { sessionId, query, requestKind }, extra) => ({
+  state,
+  session_id  : sessionId || '',
+  query       : query || '',
+  request_kind: requestKind || 'initial',
+  ...extra
 });
 
 const MAX_INACTIVITY_MS = 60 * 1000; // Minute in milliseconds.
@@ -257,6 +267,12 @@ export default class ClientChronicles {
       this.append('search', appendData);
     }
 
+    if (searchActions.reasoningStarted.match(action)) {
+      this.append('reasoning-search-state', reasoningRunState('started', action.payload, {
+        is_rapid: action.payload.searchType === SEARCH_TYPES.AGENTIC_RAPID
+      }));
+    }
+
     if (searchActions.reasoningSearchSuccess.match(action)) {
       const data    = reduceReasoningSearch(action.payload);
       const eventId = this.append('reasoning-search', data);
@@ -266,12 +282,12 @@ export default class ClientChronicles {
     }
 
     if (searchActions.reasoningCanceled.match(action) && action.payload?.sessionId) {
-      this.append('reasoning-search', { state: 'canceled', session_id: action.payload.sessionId });
+      this.append('reasoning-search-state', reasoningRunState('canceled', action.payload));
     }
 
     // Only a failed run (agenticSearch's reportFailure) carries a payload.
     if (searchActions.reasoningFailure.match(action) && action.payload) {
-      this.append('reasoning-search', { state: 'failed', session_id: action.payload.sessionId || '' });
+      this.append('reasoning-search-state', reasoningRunState('failed', action.payload, { restored: !!action.payload.restored }));
     }
 
     if (action.type === CHRONICLES_AUTOCOMPLETE) {

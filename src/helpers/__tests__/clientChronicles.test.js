@@ -162,6 +162,7 @@ describe('clientChronicles reasoning search events', () => {
       is_rapid      : true,
       request_kind  : 'followup',
       restored      : false,
+      finished_early: false,
       cache_hit     : true,
       no_results    : false,
       followups_used: 1,
@@ -169,14 +170,24 @@ describe('clientChronicles reasoning search events', () => {
     });
   });
 
-  test('appends canceled and failed terminal states', () => {
-    expect(onAction(actions.reasoningCanceled({ sessionId: 'session-2' })))
-      .toHaveBeenCalledWith('reasoning-search', { state: 'canceled', session_id: 'session-2' });
-    expect(onAction(actions.reasoningFailure({ sessionId: 'session-3' })))
-      .toHaveBeenCalledWith('reasoning-search', { state: 'failed', session_id: 'session-3' });
-    // A run that failed before it got a session.
-    expect(onAction(actions.reasoningFailure({ sessionId: undefined })))
-      .toHaveBeenCalledWith('reasoning-search', { state: 'failed', session_id: '' });
+  test('marks a run the user finished early', () => {
+    const append = onAction(actions.reasoningSearchSuccess({ query: 'q', searchResults: {}, finishedEarly: true }));
+    expect(append.mock.calls[0][1].finished_early).toBe(true);
+  });
+
+  test.each([
+    ['started', actions.reasoningStarted({ sessionId: 's1', query: 'q', requestKind: 'initial', searchType: SEARCH_TYPES.AGENTIC_RAPID }),
+      { session_id: 's1', query: 'q', request_kind: 'initial', is_rapid: true }],
+    ['canceled', actions.reasoningCanceled({ sessionId: 's1', query: 'q', requestKind: 'followup' }),
+      { session_id: 's1', query: 'q', request_kind: 'followup' }],
+    ['failed', actions.reasoningFailure({ sessionId: 's1', query: 'q', requestKind: 'followup', restored: true }),
+      { session_id: 's1', query: 'q', request_kind: 'followup', restored: true }],
+    ['failed', actions.reasoningFailure({ sessionId: undefined }),
+      { session_id: '', query: '', request_kind: 'initial', restored: false }]
+  ])('appends a %s run as reasoning-search-state', (state, action, data) => {
+    const append = onAction(action);
+    expect(append).toHaveBeenCalledTimes(1);
+    expect(append).toHaveBeenCalledWith('reasoning-search-state', { state, ...data });
   });
 
   test('ignores a cancel or failure without a run', () => {
