@@ -50,6 +50,18 @@ const pickSerial = () => {
 const UNREGISTERED_HOST = /^Looks like your website URL has changed/;
 const isProduction      = new URL(BASE).hostname === 'kabbalahmedia.info';
 export const isOwnPageError = (message: string) => isProduction || !UNREGISTERED_HOST.test(message);
+// staging-archive.kabbalahmedia.info and the other staging hosts.
+export const isStaging = /^staging/.test(new URL(BASE).hostname);
+
+// Where CookieYes is registered (production) its consent banner shows until a choice is made, and on
+// phones it covers the bottom of the page, so taps on the text toolbar land on the banner. Every test
+// starts as if the reader had clicked "Reject All": CookieYes's own cookie, nothing else changes.
+const CONSENT_COOKIE = {
+  name : 'cookieyes-consent',
+  // Not url-encoded: CookieYes reads the value as is and shows the banner for an encoded one.
+  value: 'consentid:e2e,consent:no,action:yes,necessary:yes,functional:no,analytics:no,performance:no,advertisement:no,other:no',
+  url  : new URL(BASE).origin,
+};
 
 type TestFixtures = {
   // Uncaught errors on the page since the test started, without third-party noise (see isOwnPageError).
@@ -114,11 +126,13 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   // still created in a local headless browser, but nothing uses it.)
   context: async ({ _android: android, context, baseURL }, use) => {
     if (!android) {
+      await context.addCookies([CONSENT_COOKIE]);
       await use(context);
       return;
     }
 
     const ctx = await android.browser.newContext({ viewport: null, hasTouch: true, baseURL });
+    await ctx.addCookies([CONSENT_COOKIE]);
     await use(ctx);
     await ctx.close();
   },

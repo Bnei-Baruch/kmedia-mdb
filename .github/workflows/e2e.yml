@@ -1,0 +1,118 @@
+name: E2E
+
+# Browser tests (Playwright, e2e/). Screenshots are never compared: no baselines are committed and the
+# pages change daily (see e2e/TODO.md).
+#   - every PR to master: a smoke set against a local build of the PR on the production backends
+#   - after a staging deploy (called from cicd.yml) or by hand: the whole suite against a running site
+on:
+  pull_request:
+    branches: [master]
+  workflow_call:
+    inputs:
+      base_url:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Site to test'
+        default: https://staging-archive.kabbalahmedia.info
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    # Playwright 1.60 has no browsers for ubuntu-latest (26.04) yet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: e2e-smoke-${{ github.ref }}
+      cancel-in-progress: true
+
+    env:
+      # Same build as the Lighthouse workflow: production backends, served locally
+      REACT_APP_ENV: production
+      REACT_APP_BASE_URL: http://localhost:3001/
+      REACT_APP_LOCALES_BACKEND: http://localhost:3001/
+      REACT_APP_API_BACKEND: https://kabbalahmedia.info/backend/
+      REACT_APP_ASSETS_BACKEND: https://kabbalahmedia.info/assets/
+      REACT_APP_IMAGINARY_URL: https://kabbalahmedia.info/imaginary/
+      REACT_APP_CDN_URL: https://cdn.kabbalahmedia.info/
+      REACT_APP_CDN_HLS_URL: https://cdn.kab.info/
+      REACT_APP_PUBLIC_BASE: https://kabbalahmedia.info/
+      REACT_APP_PERSONAL_API_BACKEND: https://kabbalahmedia.info/backend/my/
+      REACT_APP_FEED: https://kabbalahmedia.info/feed_api/
+      # No REACT_APP_CHRONICLES_BACKEND: CI page loads must not land in production analytics
+      REACT_APP_FILE_TRIMMER_API: https://trim.kab.sh/rest/trim
+      REACT_APP_MDB_REST_API_URL: https://kabbalahmedia.info/mdb-api/
+      BASE_URL: http://localhost:3001
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: corepack enable && yarn install --immutable
+
+      - run: yarn playwright install --with-deps chromium webkit
+
+      - run: yarn build
+
+      - name: Start production server
+        run: |
+          NODE_ENV=production node server/app-server.mjs > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3001/en/ && exit 0; sleep 2; done
+          cat server.log; exit 1
+
+      - run: yarn e2e:smoke --project=desktop-en --project=mobile-en --workers=2
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-smoke-report
+          path: playwright-report/
+          retention-days: 14
+
+  suite:
+    if: github.event_name != 'pull_request'
+    # Playwright 1.60 has no browsers for ubuntu-latest (26.04) yet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-en, desktop-he, mobile-en, mobile-he]
+
+    env:
+      BASE_URL: ${{ inputs.base_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: corepack enable && yarn install --immutable
+
+      - run: yarn playwright install --with-deps ${{ startsWith(matrix.project, 'mobile') && 'webkit' || 'chromium' }}
+
+      # Right after a deploy the new container may still be starting
+      - name: Wait for the site
+        run: for i in $(seq 1 30); do curl -sf -o /dev/null "$BASE_URL/en/" && exit 0; sleep 10; done; exit 1
+
+      - run: yarn playwright test --project=${{ matrix.project }} --ignore-snapshots --workers=2
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 14

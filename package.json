@@ -23,6 +23,7 @@
     "prepare": "husky install",
     "preview": "vite preview",
     "e2e": "playwright test",
+    "e2e:smoke": "playwright test e2e/home/home.spec.ts e2e/search e2e/lessons/lessons-list.spec.ts e2e/with-text/text-layout.spec.ts e2e/sources/source-item.spec.ts e2e/player/player-responsive-desktop.spec.ts e2e/player/player-responsive-mobile.spec.ts e2e/seo e2e/static --ignore-snapshots",
     "e2e:update": "BASE_URL=https://kabbalahmedia.info playwright test --update-snapshots",
     "e2e:ios": "wdio run e2e/ios/wdio.conf.ts",
     "e2e:android": "ANDROID_E2E=1 playwright test --project=android-en --project=android-he",

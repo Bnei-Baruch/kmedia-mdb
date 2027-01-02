@@ -1,5 +1,5 @@
 import type { APIRequestContext } from '@playwright/test';
-import { test, expect } from '../fixtures';
+import { test, expect, isStaging } from '../fixtures';
 
 // Server-side rendering for crawlers (see server/renderer.js isBot()).
 // Bots get fully rendered HTML, so content markers must be present in the raw response.
@@ -40,6 +40,10 @@ async function getAsBot(request: APIRequestContext, path: string): Promise<strin
 test.describe.configure({ mode: 'default' });
 
 test.describe('Bot user-agent SSR rendering', () => {
+  // Staging's nginx answers 429 to a bot user agent after its first request, so these requests
+  // never reach our server there. They run on production and on a local build.
+  test.skip(isStaging, 'staging limits bot user agents to one request');
+
   test('bot gets server-rendered HTML for key routes', async ({ request }) => {
     test.setTimeout(180_000);
     for (const { path, marker } of ROUTES) {
