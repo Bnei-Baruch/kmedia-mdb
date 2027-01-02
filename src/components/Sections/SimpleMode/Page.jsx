@@ -10,7 +10,7 @@ import { ALL_LANGUAGES } from '../../../helpers/consts';
 import { today } from '../../../helpers/date';
 import { getDayPickerLocale } from '../../../helpers/dayPickerLocale';
 import { isToday } from '../../../helpers/utils';
-import { settingsGetUILangSelector } from '../../../redux/selectors';
+import { settingsGetUIDirSelector, settingsGetUILangSelector } from '../../../redux/selectors';
 import MenuLanguageSelector from '../../Language/Selector/MenuLanguageSelector';
 import SectionHeader from '../../shared/SectionHeader';
 import SimpleModeList from './SimpleModeList';
@@ -62,6 +62,7 @@ const SimpleModePage = (
 ) => {
   const { t } = useTranslation();
   const uiLang = useSelector(settingsGetUILangSelector);
+  const uiDir  = useSelector(settingsGetUIDirSelector);
   const locale = getDayPickerLocale(uiLang);
 
   const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
@@ -87,6 +88,7 @@ const SimpleModePage = (
     isClient &&
     <div className="simple-mode-calendar">
       <DayPicker
+        dir={uiDir}
         mode="single"
         captionLayout="dropdown"
         locale={locale}

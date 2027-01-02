@@ -39,6 +39,7 @@ const ButtonDayPickerDesktop = ({ value = null, label = '', onDayChange = noop }
       >
         {({ close }) => (
           <DayPicker
+            dir={uiDir}
             mode="single"
             captionLayout="dropdown"
             locale={locale}
