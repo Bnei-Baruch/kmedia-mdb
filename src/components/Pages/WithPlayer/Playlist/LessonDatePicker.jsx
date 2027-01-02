@@ -46,20 +46,24 @@ const LessonDatePicker = () => {
     return null;
   }
 
+  // date is the picked calendar day at local midnight: format it in local time, not UTC
   const fetchNextCO = date => {
-    const filmDate = dayjs.utc(date);
+    const filmDate = dayjs(date);
     dispatch(loadDatepickerCO({
       start_date: filmDate.format(DATE_FORMAT),
       end_date  : filmDate.format(DATE_FORMAT)
     }));
   };
 
+  // Local midnight too: new Date('YYYY-MM-DD') is UTC midnight, which is the day before west of UTC
+  const filmDay = collection.film_date ? dayjs(collection.film_date).toDate() : null;
+
   return (
     <ButtonDayPicker
       label={isMobile ? collection.film_date : t('values.date', { date: collection.film_date })}
       uiLang={uiLang}
       onDayChange={fetchNextCO}
-      value={new Date(collection.film_date)}
+      value={filmDay}
       withLabel={true}
     />
   );

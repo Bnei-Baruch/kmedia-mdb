@@ -165,6 +165,7 @@ class FastDayPicker extends Component {
             <div className="absolute z-50 bottom-full mb-1 bg-white border border-gray-300 rounded shadow-lg p-2">
               <div dir={getLanguageDirection(language)}>
                 <DayPicker
+                  dir={getLanguageDirection(language)}
                   mode="single"
                   captionLayout="dropdown"
                   locale={getDayPickerLocale(language)}
